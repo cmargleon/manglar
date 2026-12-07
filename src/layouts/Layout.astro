@@ -18,6 +18,12 @@ interface Props {
   schema?: Record<string, unknown>[];
   noindex?: boolean;
   nav?: 'home' | 'landing' | 'minimal' | 'inner';
+  /** Imagen Open Graph propia (URL absoluta). Por defecto, og-image.jpg. */
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article';
+  /** Desactiva el WebPage genérico cuando la página aporta su propio schema principal. */
+  webPage?: boolean;
 }
 
 const {
@@ -29,11 +35,15 @@ const {
   schema = [],
   noindex = false,
   nav = 'home',
+  ogImage: ogImageProp,
+  ogImageAlt: ogImageAltProp,
+  ogType = 'website',
+  webPage = true,
 } = Astro.props;
 
 const canonicalHref = new URL(path, `${site.url}/`).href;
-const ogImage = `${site.url}/og-image.jpg`;
-const ogImageAlt = 'Agencia Manglar: operación de catálogos para SHEIN, Mercado Libre y TikTok Shop';
+const ogImage = ogImageProp ?? `${site.url}/og-image.jpg`;
+const ogImageAlt = ogImageAltProp ?? 'Agencia Manglar: operación de catálogos para SHEIN, Mercado Libre y TikTok Shop';
 const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 const ga4Id = import.meta.env.PUBLIC_GA4_ID as string | undefined;
 const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN as string | undefined;
@@ -103,7 +113,7 @@ const faqSchema =
       }
     : undefined;
 
-const structuredData = [organizationSchema, websiteSchema, webPageSchema, ...schema, faqSchema].filter(Boolean);
+const structuredData = [organizationSchema, websiteSchema, webPage ? webPageSchema : undefined, ...schema, faqSchema].filter(Boolean);
 ---
 
 <!doctype html>
@@ -121,14 +131,18 @@ const structuredData = [organizationSchema, websiteSchema, webPageSchema, ...sch
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {googleSiteVerification && <meta name="google-site-verification" content={googleSiteVerification} />}
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalHref} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    {!ogImageProp && (
+      <>
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+      </>
+    )}
     <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content="es_MX" />
@@ -136,6 +150,8 @@ const structuredData = [organizationSchema, websiteSchema, webPageSchema, ...sch
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <link rel="alternate" type="application/rss+xml" title={`Blog de ${site.name}`} href={`${site.url}/blog/rss.xml`} />
+    <slot name="head" />
 
     <script is:inline>
       if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -147,6 +163,8 @@ const structuredData = [organizationSchema, websiteSchema, webPageSchema, ...sch
 
     <Font cssVariable="--font-jakarta" preload={[{ weight: 500 }]} />
     <Font cssVariable="--font-manrope" preload={[{ weight: 400 }]} />
+    <Font cssVariable="--font-anton" />
+    <Font cssVariable="--font-tiktok" />
 
     {ga4Id && (
       <>

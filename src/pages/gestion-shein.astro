@@ -11,6 +11,7 @@ import Pricing from '../components/sections/Pricing.astro';
 import CtaBand from '../components/sections/CtaBand.astro';
 import Faq from '../components/sections/Faq.astro';
 import Contact from '../components/sections/Contact.astro';
+import PhotoGuide from '../components/sections/PhotoGuide.astro';
 import { faqs } from '../data/site';
 
 const pageFaqs = faqs.filter((f) =>
@@ -24,15 +25,15 @@ const pageFaqs = faqs.filter((f) =>
 ---
 
 <Layout
-  title="Gestión de catálogo en SHEIN México | Agencia Manglar"
-  description="¿Ya vendes en SHEIN? Delega fotografías, fichas y publicación de productos a un equipo especializado. Solicita un diagnóstico de tu catálogo."
+  title="Agencia SHEIN México: gestión de catálogo | Agencia Manglar"
+  description="Agencia especializada en SHEIN México. ¿Ya vendes en SHEIN? Delega fotografías, fichas y publicación de productos a un equipo especializado. Solicita un diagnóstico de tu catálogo."
   path="/gestion-shein/"
   faqItems={pageFaqs}
   pageEvent="landing_view_gestion_shein"
   nav="landing"
 >
   <Hero
-    eyebrow="Para empresas que ya venden en SHEIN"
+    eyebrow="Agencia SHEIN México · Para empresas que ya venden en SHEIN"
     title="Externaliza la operación de tu catálogo en SHEIN."
     subtitle="Preparamos tus fotografías, organizamos tus fichas y publicamos tus productos nuevos para que tu equipo deje de hacer trabajo repetitivo y se concentre en vender."
     primaryLabel="Solicitar diagnóstico de mi catálogo"
@@ -60,6 +61,7 @@ const pageFaqs = faqs.filter((f) =>
     title="Lo que hacemos por tu catálogo en SHEIN."
     lead="Trabajamos con tu cuenta, tus productos y tus criterios. Tú mantienes el control; nosotros nos encargamos de la ejecución."
   />
+  <PhotoGuide marketplace="shein" muted />
   <Gallery />
   <Process />
   <CtaBand

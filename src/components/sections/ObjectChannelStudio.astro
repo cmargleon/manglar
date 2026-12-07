@@ -1,0 +1,582 @@
+---
+// Un objeto, tres marketplaces: la foto simple que envía el cliente y cómo queda su ficha
+// en el celular en SHEIN, TikTok Shop y Mercado Libre. Las tomas alternan solas.
+import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
+import { whatsappLink } from '../../data/site';
+
+import botellaDeportiva from '../../assets/images/manglar-galeria-botella-deportiva.webp';
+import prensaCafe from '../../assets/images/manglar-galeria-prensa-francesa-cafe.webp';
+import vasosCristal from '../../assets/images/manglar-galeria-vasos-cristal-rosa.webp';
+
+// Estructura lista para conectar tus fotos reales por objeto y por marketplace:
+// - `inputSrc`: foto sencilla del objeto tomada por el cliente
+// - `shots.{shein|tiktok|ml}`: arreglo de 3 fotos adaptadas a cada canal
+const products = [
+  {
+    id: 'termo',
+    short: 'Termo',
+    title: 'Termo deportivo 1L',
+    price: '289',
+    inputSrc: botellaDeportiva,
+    inputAlt: 'Foto simple de referencia: termo deportivo azul',
+    shots: {
+      shein: [
+        { src: botellaDeportiva, label: 'Portada', crop: 'center 25%', zoom: '1' },
+        { src: botellaDeportiva, label: 'En uso', crop: 'center 55%', zoom: '1.18' },
+        { src: botellaDeportiva, label: 'Detalle', crop: '65% 42%', zoom: '1.4' },
+      ],
+      tiktok: [
+        { src: botellaDeportiva, label: 'En uso', crop: 'center 35%', zoom: '1.14' },
+        { src: botellaDeportiva, label: 'Detalle', crop: '50% 50%', zoom: '1.35' },
+        { src: botellaDeportiva, label: 'LIVE', crop: 'center 18%', zoom: '1.05' },
+      ],
+      ml: [
+        { src: botellaDeportiva, label: 'Portada', crop: 'center 42%', zoom: '1.08' },
+        { src: botellaDeportiva, label: 'Tapa', crop: '55% 32%', zoom: '1.42' },
+        { src: botellaDeportiva, label: 'Escala', crop: 'center 25%', zoom: '1' },
+      ],
+    },
+  },
+  {
+    id: 'prensa',
+    short: 'Prensa',
+    title: 'Prensa francesa 800 ml',
+    price: '449',
+    inputSrc: prensaCafe,
+    inputAlt: 'Foto simple de referencia: prensa francesa negra',
+    shots: {
+      shein: [
+        { src: prensaCafe, label: 'Portada', crop: 'center 40%', zoom: '1' },
+        { src: prensaCafe, label: 'Detalle', crop: '45% 60%', zoom: '1.35' },
+        { src: prensaCafe, label: 'Mesa', crop: 'center 25%', zoom: '1.12' },
+      ],
+      tiktok: [
+        { src: prensaCafe, label: 'En uso', crop: '50% 45%', zoom: '1.18' },
+        { src: prensaCafe, label: 'Textura', crop: '52% 62%', zoom: '1.4' },
+        { src: prensaCafe, label: 'Feed', crop: 'center 30%', zoom: '1.06' },
+      ],
+      ml: [
+        { src: prensaCafe, label: 'Portada', crop: 'center 48%', zoom: '1.1' },
+        { src: prensaCafe, label: 'Émbolo', crop: '48% 35%', zoom: '1.38' },
+        { src: prensaCafe, label: 'Escala', crop: 'center 40%', zoom: '1' },
+      ],
+    },
+  },
+  {
+    id: 'vasos',
+    short: 'Vasos',
+    title: 'Set de vasos de cristal',
+    price: '399',
+    inputSrc: vasosCristal,
+    inputAlt: 'Foto simple de referencia: set de vasos de cristal rosa',
+    shots: {
+      shein: [
+        { src: vasosCristal, label: 'Portada', crop: 'center 35%', zoom: '1' },
+        { src: vasosCristal, label: 'Cristal', crop: '55% 58%', zoom: '1.36' },
+        { src: vasosCristal, label: 'Empaque', crop: 'center 65%', zoom: '1.15' },
+      ],
+      tiktok: [
+        { src: vasosCristal, label: 'Unboxing', crop: 'center 42%', zoom: '1.15' },
+        { src: vasosCristal, label: 'Detalle', crop: '45% 50%', zoom: '1.35' },
+        { src: vasosCristal, label: 'Escena', crop: 'center 25%', zoom: '1.02' },
+      ],
+      ml: [
+        { src: vasosCristal, label: 'Portada', crop: 'center 55%', zoom: '1.12' },
+        { src: vasosCristal, label: 'Caja', crop: '62% 72%', zoom: '1.34' },
+        { src: vasosCristal, label: 'Escala', crop: 'center 35%', zoom: '1' },
+      ],
+    },
+  },
+] as const;
+
+type ChannelId = 'shein' | 'tiktok' | 'ml';
+
+const channels: { id: ChannelId; name: string; headline: string; rules: string[] }[] = [
+  {
+    id: 'shein',
+    name: 'SHEIN',
+    headline: 'Foto vertical 3:4 con estética editorial',
+    rules: [
+      'Encuadre vertical 3:4 homologado',
+      'Sin textos ni sellos sobre la portada',
+      'Ambientación acorde a la categoría',
+    ],
+  },
+  {
+    id: 'tiktok',
+    name: 'TikTok Shop',
+    headline: 'Producto en uso pensado para el feed móvil',
+    rules: [
+      'Formato cuadrado 1:1 de alto contraste',
+      'Escenas reales que detienen el scroll',
+      'Lista para ficha, clips y TikTok LIVE',
+    ],
+  },
+  {
+    id: 'ml',
+    name: 'Mercado Libre',
+    headline: 'Portada limpia enfocada en claridad y confianza',
+    rules: [
+      'Fondo limpio, sin bordes ni marcas de agua',
+      'Producto centrado que evita rechazos',
+      'Galería clara con detalles y escala',
+    ],
+  },
+];
+
+const shotIndices = [0, 1, 2];
+const shotsPerChannel = shotIndices.length;
+const totalShots = channels.length * shotsPerChannel;
+const initialProduct = products[0];
+
+const clientData = Object.fromEntries(
+  products.map((p) => [
+    p.id,
+    {
+      short: p.short,
+      title: p.title,
+      price: p.price,
+      labels: {
+        shein: p.shots.shein.map((s) => s.label),
+        tiktok: p.shots.tiktok.map((s) => s.label),
+        ml: p.shots.ml.map((s) => s.label),
+      },
+    },
+  ])
+);
+---
+
+<section
+  id="objetos-marketplaces"
+  class="section obj-studio cp cp--dark"
+  aria-labelledby="obj-studio-title"
+  data-ocp
+  data-product={initialProduct.id}
+  data-channel="shein"
+  data-ocp-meta={JSON.stringify(clientData)}
+>
+  <div class="obj-studio__glow" aria-hidden="true"></div>
+  <div class="container">
+    <div class="studio__head" data-reveal>
+      <div>
+        <p class="eyebrow">También para objetos · Reglas por canal</p>
+        <h2 id="obj-studio-title" class="section-title">
+          Mismo producto. <span class="text-accent-tint">Fotos adaptadas a cada marketplace.</span>
+        </h2>
+      </div>
+      <p class="section-lead">
+        Adaptamos tus productos físicos a las reglas de SHEIN, TikTok Shop y Mercado Libre. Tú envías una foto simple;
+        nosotros armamos la ficha.
+      </p>
+    </div>
+
+    <div class="cp__stage" data-reveal>
+      <!-- 1 · Lo que manda el cliente -->
+      <div class="cp__input">
+        <span class="cp-step">1 · Tú nos envías</span>
+        <div class="cp-ref" aria-roledescription="carrusel" aria-label="Fotos de referencia por objeto">
+          <div class="cp-ref__viewport">
+            <div class="cp-ref__track" data-ocp-track>
+              {products.map((p) => (
+                <Image
+                  src={p.inputSrc}
+                  alt={p.inputAlt}
+                  widths={[280, 480]}
+                  sizes="240px"
+                  format="webp"
+                  quality={80}
+                  loading="lazy"
+                />
+              ))}
+            </div>
+            <span class="cp-ref__stamp">Referencia · <b data-ocp-short>{initialProduct.short}</b></span>
+          </div>
+          <div class="cp-ref__nav">
+            <div class="cp-obj-pills" role="group" aria-label="Seleccionar objeto">
+              {products.map((p, i) => (
+                <button
+                  type="button"
+                  class:list={['cp-obj-pill', i === 0 && 'is-active']}
+                  data-ocp-product={p.id}
+                  aria-pressed={i === 0 ? 'true' : 'false'}
+                >
+                  {p.short}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <p class="cp-note">Una foto simple de tu objeto. Sin estudio ni edición.</p>
+      </div>
+
+      <!-- Conector visual -->
+      <div class="cp__flow" aria-hidden="true">
+        <span class="cp-flow__badge">
+          <span>IA + revisión</span>
+          <Icon name="arrowRight" size={14} class="cp-flow__arrow" />
+        </span>
+      </div>
+
+      <!-- 2 · La ficha en el celular -->
+      <div class="cp__phone-col">
+        <div class="cp-pills" role="group" aria-label="Marketplace">
+          {channels.map((ch, i) => (
+            <button
+              type="button"
+              class:list={['cp-pill', i === 0 && 'is-active']}
+              data-ocp-channel={ch.id}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+            >
+              {ch.name}
+            </button>
+          ))}
+        </div>
+
+        <div class="cp-phone">
+          <span class="cp-phone__notch" aria-hidden="true"></span>
+          <div class="cp-phone__screen">
+            {channels.map((ch, chIdx) => (
+              <div
+                class:list={['cp-screen', `cp-screen--${ch.id}`, chIdx === 0 && 'is-active']}
+                data-ocp-screen={ch.id}
+                inert={chIdx !== 0}
+              >
+                <div class="cp-top cp-anim" style="--i:0" aria-hidden="true">
+                  <span class="cp-top__back">‹</span>
+                  <span class="cp-top__search" data-ocp-search={ch.id === 'ml' ? undefined : ''}>
+                    {ch.id === 'ml' ? 'Buscar productos' : initialProduct.title}
+                  </span>
+                  <Icon name="bag" size={16} class="cp-top__cart" />
+                </div>
+
+                {ch.id === 'ml' && (
+                  <div class="cp-mlhead cp-anim" style="--i:1">
+                    <small>Nuevo</small>
+                    <p data-ocp-title>{initialProduct.title}</p>
+                  </div>
+                )}
+
+                <div class="cp-shot cp-anim" style={`--i:${ch.id === 'ml' ? 2 : 1}`}>
+                  {products.flatMap((p, pIdx) =>
+                    p.shots[ch.id].map((s, sIdx) => (
+                      <Image
+                        src={s.src}
+                        alt={`${p.title}, ${s.label.toLowerCase()}, para ${ch.name}`}
+                        widths={[320, 640]}
+                        sizes="300px"
+                        format="webp"
+                        quality={80}
+                        loading="lazy"
+                        class:list={['cp-shot__img', pIdx === 0 && sIdx === 0 && 'is-on']}
+                        style={`--crop:${s.crop}; --zoom:${s.zoom};`}
+                        data-ocp-img
+                        data-p={p.id}
+                        data-s={sIdx}
+                      />
+                    ))
+                  )}
+                  <span class="cp-shot__count" aria-hidden="true">
+                    <b data-ocp-shotnum>1</b>/{shotsPerChannel}
+                  </span>
+                  <span class="cp-shot__dots">
+                    {shotIndices.map((sIdx) => (
+                      <button
+                        type="button"
+                        class:list={[sIdx === 0 && 'is-active']}
+                        data-ocp-shot={sIdx}
+                        aria-label={`Ver toma ${sIdx + 1}`}
+                        aria-pressed={sIdx === 0 ? 'true' : 'false'}
+                      ></button>
+                    ))}
+                  </span>
+                </div>
+
+                <div class="cp-info">
+                  <p class="cp-price cp-anim" style="--i:3">
+                    $<span data-ocp-price>{initialProduct.price}</span> <small>MXN</small>
+                  </p>
+                  {ch.id !== 'ml' && (
+                    <p class="cp-title cp-anim" style="--i:4" data-ocp-title>{initialProduct.title}</p>
+                  )}
+                  <div class="cp-colors cp-anim" style="--i:5">
+                    <span>Vista: <b data-ocp-shotlabel={ch.id}>{initialProduct.shots[ch.id][0].label}</b></span>
+                    {products.map((p, pIdx) => (
+                      <div data-ocp-thumbs={p.id} hidden={pIdx !== 0}>
+                        {p.shots[ch.id].map((s, sIdx) => (
+                          <button
+                            type="button"
+                            class:list={['cp-colors__btn', sIdx === 0 && 'is-active']}
+                            data-ocp-shot={sIdx}
+                            aria-label={s.label}
+                            aria-pressed={sIdx === 0 ? 'true' : 'false'}
+                          >
+                            <Image
+                              src={s.src}
+                              alt=""
+                              widths={[80, 140]}
+                              sizes="44px"
+                              format="webp"
+                              quality={70}
+                              loading="lazy"
+                              style={`object-position:${s.crop};`}
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div class="cp-buy cp-anim" style="--i:6" aria-hidden="true">
+                  {ch.id === 'shein' && <span class="cp-buy__main">Agregar a la bolsa</span>}
+                  {ch.id === 'tiktok' && (
+                    <>
+                      <span class="cp-buy__alt">Agregar al carrito</span>
+                      <span class="cp-buy__main">Comprar ahora</span>
+                    </>
+                  )}
+                  {ch.id === 'ml' && (
+                    <>
+                      <span class="cp-buy__main">Comprar ahora</span>
+                      <span class="cp-buy__alt">Agregar al carrito</span>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 · Qué cambia en cada canal -->
+      <div class="cp__rules">
+        <span class="cp-step">2 · Entregamos</span>
+        {channels.map((ch, i) => (
+          <div class="cp-rules" data-ocp-text={ch.id} hidden={i !== 0}>
+            <span class="cp-rules__eyebrow">Reglas de {ch.name}</span>
+            <h3>{ch.headline}</h3>
+            <ul class="check-list" role="list">
+              {ch.rules.map((r) => (
+                <li><Icon name="check" size={16} />{r}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <div class="cp-metrics">
+          <p class="cp-count"><b>1</b> foto tuya <span aria-hidden="true">→</span> <b>{totalShots}</b> fotos listas</p>
+          <p class="cp-breakdown">{channels.length} canales × {shotsPerChannel} tomas por producto</p>
+        </div>
+        <p class="cp-note">Fotos con IA revisadas por nuestro equipo. Vista ilustrativa de la ficha en el celular.</p>
+      </div>
+    </div>
+
+    <div class="obj-studio__foot" data-reveal>
+      <p>
+        ¿Vendes termos, hogar, accesorios, fitness o belleza? Te decimos qué fotos y canales convienen más en el
+        diagnóstico.
+      </p>
+      <a
+        href={whatsappLink('Hola, vendo productos físicos / objetos y me gustaría ver cómo adaptarían mis fotos a SHEIN, TikTok Shop y Mercado Libre.')}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn--primary btn--lg"
+        data-track="cta_diagnostico_click"
+        data-track-label="object_channel_studio"
+      >
+        Probar con mis productos<Icon name="arrowRight" size={18} />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* Ajustes de la variante oscura de ChannelPhone para objetos */
+  .cp--dark .cp__stage {
+    background: var(--bg-soft);
+    border-color: var(--line);
+  }
+  .cp--dark .cp-step {
+    background: var(--bg-sunk);
+    border: 1px solid var(--line);
+  }
+  .cp--dark .cp-ref__viewport {
+    background: #121216;
+  }
+  .cp--dark .cp-ref__track img {
+    mix-blend-mode: normal;
+  }
+  .cp--dark .cp-pills {
+    background: var(--bg-sunk);
+    border: 1px solid var(--line);
+  }
+  .cp--dark .cp-phone {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 28px 54px -24px rgba(0, 0, 0, 0.85);
+  }
+  .cp--dark .cp-rules__eyebrow {
+    color: var(--brand-tint);
+  }
+  .cp--dark .cp-shot__img {
+    object-position: var(--crop, center);
+    transform: scale(calc(var(--zoom, 1) * 1.04));
+  }
+  .cp--dark .cp-shot__img.is-on {
+    transform: scale(var(--zoom, 1));
+  }
+  .cp--dark .cp-colors [data-ocp-thumbs][hidden] {
+    display: none;
+  }
+
+  /* Selector compacto de objetos debajo de la foto de referencia */
+  .cp-obj-pills {
+    display: inline-flex;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--bg-sunk);
+    border: 1px solid var(--line);
+  }
+  .cp-obj-pill {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font: 600 0.74rem var(--font-body);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s, color 0.2s;
+  }
+  .cp-obj-pill:hover {
+    color: var(--ink);
+  }
+  .cp-obj-pill.is-active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  @media (max-width: 767px) {
+    .cp--dark .cp-phone {
+      border-color: var(--line-strong);
+      box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.75);
+    }
+  }
+</style>
+
+<script>
+  type ChannelId = 'shein' | 'tiktok' | 'ml';
+  type ProductMeta = {
+    short: string;
+    title: string;
+    price: string;
+    labels: Record<ChannelId, string[]>;
+  };
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CHANNELS: ChannelId[] = ['shein', 'tiktok', 'ml'];
+
+  document.querySelectorAll<HTMLElement>('[data-ocp]').forEach((root) => {
+    const meta: Record<string, ProductMeta> = JSON.parse(root.dataset.ocpMeta || '{}');
+    const order = Object.keys(meta);
+    if (!order.length) return;
+
+    const state: { product: string; channel: ChannelId; shot: number } = {
+      product: order[0],
+      channel: 'shein',
+      shot: 0,
+    };
+
+    const track = root.querySelector<HTMLElement>('[data-ocp-track]');
+    const all = <T extends HTMLElement>(sel: string) => root.querySelectorAll<T>(sel);
+    const mark = (el: HTMLElement, active: boolean) => {
+      el.classList.toggle('is-active', active);
+      el.setAttribute('aria-pressed', String(active));
+    };
+
+    const apply = () => {
+      const current = meta[state.product];
+      if (!current) return;
+
+      root.dataset.product = state.product;
+      root.dataset.channel = state.channel;
+
+      all('[data-ocp-product]').forEach((b) => mark(b, b.dataset.ocpProduct === state.product));
+      all('[data-ocp-channel]').forEach((b) => mark(b, b.dataset.ocpChannel === state.channel));
+      all('[data-ocp-shot]').forEach((b) => mark(b, Number(b.dataset.ocpShot) === state.shot));
+
+      all('[data-ocp-screen]').forEach((s) => {
+        const active = s.dataset.ocpScreen === state.channel;
+        s.classList.toggle('is-active', active);
+        s.inert = !active;
+      });
+
+      all('[data-ocp-img]').forEach((i) =>
+        i.classList.toggle('is-on', i.dataset.p === state.product && Number(i.dataset.s) === state.shot)
+      );
+
+      all('[data-ocp-thumbs]').forEach((g) => {
+        g.hidden = g.dataset.ocpThumbs !== state.product;
+      });
+
+      all('[data-ocp-text]').forEach((t) => {
+        t.hidden = t.dataset.ocpText !== state.channel;
+      });
+
+      all('[data-ocp-short]').forEach((n) => (n.textContent = current.short));
+      all('[data-ocp-title]').forEach((n) => (n.textContent = current.title));
+      all('[data-ocp-price]').forEach((n) => (n.textContent = current.price));
+      all('[data-ocp-search]').forEach((n) => (n.textContent = current.title));
+      all('[data-ocp-shotnum]').forEach((n) => (n.textContent = String(state.shot + 1)));
+
+      CHANNELS.forEach((ch) => {
+        const label = current.labels[ch]?.[state.shot] ?? '';
+        all(`[data-ocp-shotlabel="${ch}"]`).forEach((n) => (n.textContent = label));
+      });
+
+      if (track) track.style.transform = `translateX(-${order.indexOf(state.product) * 100}%)`;
+    };
+
+    let timer = 0;
+    const restart = () => {
+      window.clearInterval(timer);
+      if (reduced) return;
+      timer = window.setInterval(() => {
+        const count = meta[state.product]?.labels[state.channel]?.length || 3;
+        state.shot = (state.shot + 1) % count;
+        apply();
+      }, 3200);
+    };
+
+    all('[data-ocp-product]').forEach((b) =>
+      b.addEventListener('click', () => {
+        state.product = b.dataset.ocpProduct!;
+        state.shot = 0;
+        apply();
+        restart();
+      })
+    );
+
+    all('[data-ocp-channel]').forEach((b) =>
+      b.addEventListener('click', () => {
+        state.channel = b.dataset.ocpChannel as ChannelId;
+        state.shot = 0;
+        apply();
+        restart();
+      })
+    );
+
+    all('[data-ocp-shot]').forEach((b) =>
+      b.addEventListener('click', () => {
+        state.shot = Number(b.dataset.ocpShot);
+        apply();
+        restart();
+      })
+    );
+
+    new IntersectionObserver(
+      ([entry]) => (entry.isIntersecting ? restart() : window.clearInterval(timer)),
+      { threshold: 0.2 }
+    ).observe(root);
+  });
+</script>

@@ -21,14 +21,15 @@ const links =
     : [
         { href: `${prefix}#trabajo`, label: 'Trabajo visual' },
         { href: `${prefix}#servicios`, label: 'Servicios' },
-        { href: `${prefix}#tiktok-live`, label: 'TikTok LIVE' },
+        { href: '/tiktok-live/', label: 'TikTok LIVE' },
         { href: `${prefix}#planes`, label: 'Planes' },
         { href: `${prefix}#preguntas`, label: 'Preguntas' },
+        { href: '/blog/', label: 'Blog' },
       ];
 
 // Las landings de campaña mantienen un menú enfocado, sin desplegable.
 // Desplegable de marketplaces pausado hasta publicar sus páginas.
-const showMarketplaces = false;
+const showMarketplaces = mode !== 'landing';
 const marketplaceLinks = marketplaces.map((m) => ({ href: marketplaceHref(m.id), label: m.name }));
 const currentPath = Astro.url.pathname;
 

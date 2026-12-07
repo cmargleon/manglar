@@ -1,0 +1,51 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import SectionHeader from '../SectionHeader.astro';
+import Icon from '../Icon.astro';
+import { photoGuides, type MarketplaceId } from '../../data/site';
+
+interface Props {
+  marketplace: MarketplaceId;
+  muted?: boolean;
+}
+const { marketplace, muted = false } = Astro.props;
+const guide = photoGuides[marketplace];
+
+const images = import.meta.glob<{ default: ImageMetadata }>('../../assets/images/*.webp', { eager: true });
+const img = (name: string) => images[`../../assets/images/${name}.webp`].default;
+const id = `guia-${marketplace}`;
+---
+
+<section class:list={['section', { 'section--muted': muted }]} aria-labelledby={id}>
+  <div class="container">
+    <SectionHeader id={id} eyebrow="Fotos y fichas" title={guide.title} lead={guide.lead} />
+
+    <div class="live__phases guide-rules">
+      {guide.photoRules.map((r, i) => (
+        <article class="benefit" data-reveal style={`--delay:${i * 60}ms`}>
+          <p class="live-phase__label">0{i + 1}</p>
+          <h3>{r.title}</h3>
+          <p>{r.desc}</p>
+        </article>
+      ))}
+    </div>
+
+    <ul class="guide-photos" role="list">
+      {guide.examples.map((ex, i) => (
+        <li data-reveal style={`--delay:${i * 60}ms`}>
+          <figure>
+            <div class="market-card__photo"><Image src={img(ex.image)} alt={ex.alt} widths={[300, 600]} sizes="(min-width: 768px) 25vw, 50vw" loading="lazy" /></div>
+            <figcaption>{ex.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+
+    <h3 class="live-includes__title">En la ficha de producto</h3>
+    <ul class="check-list live-includes" role="list">
+      {guide.listingRules.map((item) => <li><Icon name="check" size={16} />{item}</li>)}
+    </ul>
+    <p class="fine-print">Cada marketplace actualiza sus lineamientos. Antes de publicar revisamos los requisitos vigentes de tu categoría. Algunas imágenes pueden prepararse con apoyo de IA; siempre se revisan y te lo informamos.</p>
+  </div>
+</section>

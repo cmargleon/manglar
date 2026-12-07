@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Hero from '../components/sections/Hero.astro';
+import HeroWorld from '../components/sections/HeroWorld.astro';
+import MarqueeStrip from '../components/sections/MarqueeStrip.astro';
+import ChannelPhone from '../components/sections/ChannelPhone.astro';
 import Marketplaces from '../components/sections/Marketplaces.astro';
 import Problems from '../components/sections/Problems.astro';
 import Services from '../components/sections/Services.astro';
@@ -8,7 +10,7 @@ import Live from '../components/sections/Live.astro';
 import Gallery from '../components/sections/Gallery.astro';
 import Pricing from '../components/sections/Pricing.astro';
 import Faq from '../components/sections/Faq.astro';
-import { faqs, plans, site } from '../data/site';
+import { faqs, liveService, plans, site, whatsappLink } from '../data/site';
 
 const serviceSchema = {
   '@context': 'https://schema.org',
@@ -57,19 +59,29 @@ const liveSchema = {
   faqItems={faqs}
   schema={[serviceSchema, liveSchema]}
 >
-  <Hero
-    eyebrow="Catálogos para marketplaces y TikTok LIVE en México"
-    title={"Vende en marketplaces y en TikTok LIVE.\nNosotros hacemos el trabajo pesado."}
-    subtitle="En Agencia Manglar nos encargamos de preparar fotografías, organizar productos y gestionar publicaciones en SHEIN, Mercado Libre y TikTok Shop. También producimos y conducimos tus transmisiones de TikTok LIVE."
-    primaryLabel="Solicitar diagnóstico gratuito"
-    secondaryLabel="Conocer TikTok LIVE"
-    secondaryHref="#tiktok-live"
-    trackLabel="hero_home"
+  <HeroWorld
+    eyebrow="TikTok LIVE en México"
+    titleLines={['Tu TikTok', 'LIVE']}
+    subtitle={liveService.lead}
+    primaryLabel={liveService.cta}
+    primaryHref={whatsappLink(liveService.whatsappMessage)}
+    secondaryLabel="Cómo funciona el servicio"
+    secondaryHref="/tiktok-live/"
+    trackLabel="hero_home_live"
+    pillarsLabel="Qué incluye la gestión de TikTok LIVE"
+    pillars={[
+      { name: 'Presentador', note: 'De nuestro equipo' },
+      { name: 'Guion', note: 'Y orden de productos' },
+      { name: 'Operación', note: 'Detrás de cámara' },
+      { name: 'Análisis', note: 'Después de cada sesión' },
+    ]}
   />
-  <Gallery />
-  <Live />
-  <Marketplaces />
+  <MarqueeStrip />
+  <Live showMoreLink showPhases={false} />
+  <ChannelPhone />
   <Problems />
+  <Gallery />
+  <Marketplaces paper />
   <Services intro={false} />
   <Pricing liveNote />
   <Faq items={faqs} />

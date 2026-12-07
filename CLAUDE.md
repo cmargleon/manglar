@@ -19,6 +19,7 @@ Reglas de contenido:
 
 - Astro 6, Tailwind CSS 4 (solo como base/preflight; el diseño vive en `src/styles/global.css`), TypeScript estricto.
 - Sin dependencias de UI ni fuentes de íconos: íconos SVG en `src/components/Icon.astro`.
+- Three.js solo en el hero del home (`HeroWorld.astro` + `hero-world-scene.ts`): set de estudio 3D construido con geometría (aro de luz, teléfono con ficha, pantalla de LIVE, portal de neón). La cámara lo recorre con el scroll y al cruzar el portal se revela un muro de fotos reales. Paleta vino/carmesí propia y titular en Anton (solo ahí). Carga diferida; sin WebGL o con reduced-motion queda un hero estático.
 
 ## Commands
 
@@ -32,15 +33,19 @@ npm run preview
 
 ```
 src/
+├── content/blog/*.md          # artículos del blog (frontmatter validado en src/content.config.ts)
+├── lib/blog.ts                # helpers: artículos publicados, rutas, fecha, tiempo de lectura
 ├── data/site.ts               # contacto, marketplaces, servicios, planes, FAQs (editar contenido aquí)
 ├── layouts/Layout.astro       # <head>, SEO, JSON-LD, analítica opcional, header/footer
 ├── components/
 │   ├── Header.astro, Footer.astro, Logo.astro, Icon.astro, SectionHeader.astro
-│   └── sections/              # Hero, Marketplaces, Problems, Services, Live, Paths, Process, Gallery, Pricing, Faq, Contact, Benefits, CtaBand
+│   └── sections/              # HeroWorld, Hero, Marketplaces, Problems, Services, ChannelPhone, ObjectChannelStudio, Live, Paths, Process, Gallery, Pricing, Faq, Contact, Benefits, CtaBand
+│                              # ChannelPhone (#como-funciona-visual): ropa → ficha en SHEIN/TikTok Shop/Mercado Libre, fotos manglar-sueter-basico-*
 ├── pages/
 │   ├── index.astro
 │   ├── gestion-shein.astro    # landing A (ya venden en SHEIN)
 │   ├── vender-en-shein.astro  # landing B (quieren comenzar en SHEIN)
+│   ├── blog/                  # index.astro (listado), [slug].astro (artículo), rss.xml.ts
 │   └── aviso-de-privacidad.astro  # datos legales pendientes en el objeto `legal`
 ├── scripts/analytics.ts       # eventos de conversión
 └── styles/global.css          # tokens y estilos de todo el sitio
@@ -53,6 +58,6 @@ src/
 - Estilo minimal premium: mucho aire, filetes de 1px en lugar de tarjetas rellenas, sin sombras, radios pequeños (2–6px) y botones tipo píldora.
 - Tipografía: Plus Jakarta Sans (titulares, peso 500), Manrope (texto). Etiquetas en mayúsculas con tracking amplio.
 - Breakpoints: 640px, 768/900px, 960px (nav de escritorio), 1024px.
-- Imágenes: si una imagen llega en PNG, convertirla a JPG antes de usarla. Las de la galería van en proporción 3:4 (1200×1600) para que todas midan lo mismo.
+- Imágenes: toda imagen de contenido (PNG o JPG) se convierte a WebP antes de usarla (excepto og-image.jpg, logo.png y apple-touch-icon.png, por compatibilidad). Las de la galería van en proporción 3:4 (1200×1600) para que todas midan lo mismo.
 - Animaciones: `data-reveal` + `prefers-reduced-motion` respetado.
 - Configuración de entorno: ver `.env.example` y README.

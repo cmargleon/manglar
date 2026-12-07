@@ -1,0 +1,82 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/sections/Hero.astro';
+import Benefits from '../components/sections/Benefits.astro';
+import PhotoGuide from '../components/sections/PhotoGuide.astro';
+import Process from '../components/sections/Process.astro';
+import CtaBand from '../components/sections/CtaBand.astro';
+import Pricing from '../components/sections/Pricing.astro';
+import Faq from '../components/sections/Faq.astro';
+import Contact from '../components/sections/Contact.astro';
+import Icon from '../components/Icon.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import { faqs, marketplacePages, whatsappLink, type MarketplaceId } from '../data/site';
+
+export function getStaticPaths() {
+  return (['mercado-libre', 'tiktok-shop'] as const).map((marketplace) => ({ params: { marketplace } }));
+}
+
+const id = Astro.params.marketplace as Exclude<MarketplaceId, 'shein'>;
+const page = marketplacePages[id];
+const isTikTok = id === 'tiktok-shop';
+
+const pageFaqs = faqs.filter((f) =>
+  [
+    '¿Puedo contratar varios marketplaces?',
+    '¿Por qué el primer mes se trabaja solo con SHEIN?',
+    '¿Quién mantiene el control de mis cuentas?',
+    '¿Qué incluye el precio mensual?',
+    ...(isTikTok ? ['¿Qué incluye la gestión de TikTok LIVE?'] : []),
+  ].includes(f.question)
+);
+---
+
+<Layout
+  title={page.seoTitle}
+  description={page.seoDescription}
+  path={`/${id}/`}
+  faqItems={pageFaqs}
+  pageEvent={`landing_view_${id.replace('-', '_')}`}
+  nav="inner"
+>
+  <Hero
+    eyebrow={page.eyebrow}
+    title={page.title}
+    subtitle={page.subtitle}
+    primaryLabel={page.cta}
+    primaryHref={whatsappLink(`Hola, me interesa la gestión de mi catálogo en ${id === 'tiktok-shop' ? 'TikTok Shop' : 'Mercado Libre'} con Agencia Manglar.`)}
+    secondaryLabel="Ver cómo preparamos tus fotos"
+    secondaryHref={`#guia-${id}`}
+    trackLabel={`hero_${id}`}
+  />
+
+  <Benefits eyebrow="Qué hacemos" title={page.benefitsTitle} lead={page.benefitsLead} items={page.benefits} />
+
+  <PhotoGuide marketplace={id} muted />
+
+  {isTikTok && (
+    <section class="section" aria-labelledby="live-link-title">
+      <div class="container">
+        <SectionHeader
+          id="live-link-title"
+          eyebrow="TikTok LIVE"
+          title="Vende en vivo con presentador incluido."
+          lead="Tu tienda en TikTok Shop es la base de tus transmisiones. Además del catálogo, planeamos, producimos y conducimos tus sesiones de TikTok LIVE."
+        >
+          <a class="live__more" href="/tiktok-live/">Conoce el servicio de TikTok LIVE<Icon name="arrowRight" size={16} /></a>
+        </SectionHeader>
+      </div>
+    </section>
+  )}
+
+  <Process />
+  <CtaBand
+    title={page.contactTitle}
+    text={page.availability}
+    label="Solicitar diagnóstico"
+    trackLabel={`banda_${id}`}
+  />
+  <Pricing />
+  <Faq items={pageFaqs} />
+  <Contact title={page.contactTitle} lead={page.contactLead} />
+</Layout>

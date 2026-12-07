@@ -2,10 +2,10 @@
 import { mailtoLink } from '../../data/site';
 import { Image } from 'astro:assets';
 import Icon from '../Icon.astro';
-import sueterAzul from '../../assets/images/manglar-ficha-sueter-navideno-azul.jpg';
-import sueterRojo from '../../assets/images/manglar-ficha-sueter-navideno-rojo.jpg';
-import sueterVerde from '../../assets/images/manglar-ficha-sueter-navideno-verde.jpg';
-import sueterBeige from '../../assets/images/manglar-ficha-sueter-navideno-beige.jpg';
+import sueterAzul from '../../assets/images/manglar-ficha-sueter-navideno-azul.webp';
+import sueterRojo from '../../assets/images/manglar-ficha-sueter-navideno-rojo.webp';
+import sueterVerde from '../../assets/images/manglar-ficha-sueter-navideno-verde.webp';
+import sueterBeige from '../../assets/images/manglar-ficha-sueter-navideno-beige.webp';
 
 const colorVariants = [
   { name: 'Azul', hex: '#1f6fd1', src: sueterAzul },
@@ -130,7 +130,7 @@ const {
       imgs.forEach((img) => img.classList.toggle('is-active', img.dataset.variantImg === idx));
     };
     // Cambio automático de color; se pausa un rato tras cualquier interacción
-    const INTERVAL = 3500;
+    const INTERVAL = 2000;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let timer: number | undefined;
     let visible = false;

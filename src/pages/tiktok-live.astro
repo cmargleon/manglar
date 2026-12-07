@@ -1,0 +1,186 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Live from '../components/sections/Live.astro';
+import Benefits from '../components/sections/Benefits.astro';
+import Faq from '../components/sections/Faq.astro';
+import Contact from '../components/sections/Contact.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import Icon from '../components/Icon.astro';
+import { faqs, liveFaqs, liveProcess, whatsappLink } from '../data/site';
+
+const pageFaqs = [...liveFaqs, ...faqs.filter((f) =>
+  [
+    '¿Qué incluye la gestión de TikTok LIVE?',
+    '¿Quién conduce las transmisiones de TikTok LIVE?',
+    '¿Necesito contratar la gestión de catálogo para tener TikTok LIVE?',
+    '¿Cuánto cuesta la gestión de TikTok LIVE?',
+    '¿Cuánto debe durar una transmisión de TikTok LIVE?',
+    '¿En qué horario conviene transmitir?',
+    '¿Quién mantiene el control de mis cuentas?',
+  ].includes(f.question)
+)];
+
+const formats = [
+  { label: 'Sesión de 4 horas', title: 'Nuestro formato base', desc: 'Un bloque continuo con tiempo suficiente para que el algoritmo encuentre a tu público y el presentador muestre todo tu producto.' },
+  { label: 'Personalizable', title: 'A la medida de tu producto', desc: 'Ajustamos duración, frecuencia y turnos según tu categoría, tu inventario y tus objetivos.' },
+  { label: 'Maratón', title: 'Para fechas clave', desc: 'Transmisiones de varias horas continuas para lanzamientos, liquidaciones y temporadas de alta demanda.' },
+];
+
+const includes = [
+  'Set ambientado para la transmisión',
+  'Equipo completo de producción',
+  'Presentador y operación detrás de cámara (back-office)',
+  'Guion de cada sesión',
+  'Reporte de resultados después de cada transmisión',
+];
+
+const shopServices = [
+  { icon: 'upload', title: 'Catálogo listo para vender', desc: 'Carga y optimización de tus productos en TikTok Shop para anclarlos durante el LIVE.' },
+  { icon: 'rocket', title: 'Campañas y promociones', desc: 'Registro y gestión de las campañas de la plataforma en las que participa tu tienda.' },
+  { icon: 'camera', title: 'Fotos lifestyle', desc: 'Producción de fotografías de tus productos en contexto de uso.' },
+  { icon: 'refresh', title: 'Publicación diaria', desc: 'Una publicación de producto al día en formato foto para mantener tu cuenta activa entre transmisiones.' },
+] as const;
+---
+
+<Layout
+  title="Lives para TikTok Shop con presentador incluido | Agencia Manglar"
+  description="Live shopping para marcas: vendemos tus productos en vivo en TikTok Shop con estudio y presentador de nuestro equipo. Tú solo envías el producto. Diagnóstico sin costo en 48 horas."
+  path="/tiktok-live/"
+  faqItems={pageFaqs}
+  pageEvent="landing_view_tiktok_live"
+  nav="inner"
+>
+  <Live
+    hero
+    eyebrow="Live shopping para marcas · TikTok Shop"
+    title="Vendemos tus productos en vivo en TikTok Shop, con presentador incluido."
+    trackLabel="live_landing"
+  />
+
+  <Benefits
+    eyebrow="Qué necesitamos de ti"
+    title="Tú pones el producto. Nosotros, todo lo demás."
+    lead="Trabajamos para marcas, fabricantes y distribuidores que quieren vender producto en vivo. Para empezar solo necesitamos dos cosas de tu parte."
+    items={[
+      { icon: 'layers', title: 'Tu producto', desc: 'Nos envías las prendas o productos que quieres vender. El presentador los muestra y los prueba en cámara.' },
+      { icon: 'tag', title: 'Tu mínimo por prenda', desc: 'Nos dices cuánto es lo mínimo que quieres recibir por cada pieza. Con eso planeamos precios y promociones del LIVE.' },
+      { icon: 'video', title: 'El resto corre por nuestra cuenta', desc: 'Estudio, presentador, guion, producción, operación de la transmisión y reporte. No necesitas equipo ni espacio propio.' },
+    ]}
+  />
+
+  <section class="section" aria-labelledby="horarios-title">
+    <div class="container">
+      <SectionHeader
+        id="horarios-title"
+        eyebrow="Estrategia de horarios"
+        title="El mejor horario depende de lo que vendes."
+        lead="Cada categoría tiene su público y sus momentos de compra. Armamos el calendario de transmisiones según tu producto, en cualquier franja del día."
+      />
+      <div class="benefit-grid">
+        <article class="benefit" data-reveal>
+          <span class="icon-badge"><Icon name="clock" size={22} /></span>
+          <h3>Según tu categoría</h3>
+          <p>Hogar, moda, belleza o fitness no se compran a la misma hora. Ubicamos tus transmisiones en los momentos en que tu comprador está activo, de mañana, tarde o noche.</p>
+        </article>
+        <article class="benefit" data-reveal style="--delay:60ms">
+          <span class="icon-badge"><Icon name="layers" size={22} /></span>
+          <h3>Tiempo suficiente al aire</h3>
+          <p>En los primeros minutos el algoritmo apenas está encontrando a tu público. Por eso nuestra sesión base dura 4 horas, y la alargamos o la convertimos en maratón cuando la fecha lo pide.</p>
+        </article>
+        <article class="benefit" data-reveal style="--delay:120ms">
+          <span class="icon-badge"><Icon name="store" size={22} /></span>
+          <h3>Uno o varios turnos al día</h3>
+          <p>Podemos cubrir distintas franjas para llegar a audiencias diferentes y ajustar el calendario conforme vemos cómo responde tu producto. Lo definimos contigo en el diagnóstico.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--muted" aria-labelledby="formatos-title">
+    <div class="container">
+      <SectionHeader
+        id="formatos-title"
+        eyebrow="Formatos de transmisión"
+        title="Sesiones de 4 horas, personalizables o maratones."
+        lead="Elegimos el formato y la frecuencia según tus productos y tus objetivos. En cada sesión, nuestro equipo se encarga de todo."
+      />
+      <div class="live__phases">
+        {formats.map((f, i) => (
+          <article class="benefit live-phase" data-reveal style={`--delay:${i * 60}ms`}>
+            <p class="live-phase__label">{f.label}</p>
+            <h3>{f.title}</h3>
+            <p>{f.desc}</p>
+          </article>
+        ))}
+      </div>
+      <h3 class="live-includes__title">Cada sesión incluye</h3>
+      <ul class="check-list live-includes" role="list">
+        {includes.map((item) => <li><Icon name="check" size={16} />{item}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <Benefits
+    muted
+    eyebrow="Más que el LIVE"
+    title="El mismo equipo que prepara tu catálogo lo presenta en vivo."
+    lead="No somos solo un estudio de transmisiones. Fotografiamos tus productos, publicamos tu tienda en TikTok Shop y, si lo necesitas, operamos también tu catálogo en SHEIN y Mercado Libre."
+    items={[...shopServices]}
+  />
+
+  <Benefits
+    eyebrow="Qué ganas"
+    title="Un canal de venta en vivo sin armar un equipo propio."
+    items={[
+      { icon: 'clock', title: 'Sin contratar presentadores', desc: 'Nuestro equipo conduce las sesiones; tu empresa no necesita poner a nadie frente a la cámara.' },
+      { icon: 'rocket', title: 'Disponible desde el inicio', desc: 'Puedes comenzar con TikTok LIVE desde el primer mes del servicio.' },
+      { icon: 'refresh', title: 'Mejora sesión a sesión', desc: 'Revisamos cada transmisión y ajustamos guion, productos y promociones para la siguiente.' },
+    ]}
+  />
+
+  <section class="section section--dark" aria-labelledby="proceso-live-title">
+    <div class="container">
+      <SectionHeader
+        id="proceso-live-title"
+        eyebrow="Proceso"
+        title="Del diagnóstico a tu primer LIVE en cuatro pasos."
+      />
+      <ol class="process-list process-list--4" role="list">
+        {liveProcess.map((step, i) => (
+          <li class="process-step" data-reveal style={`--delay:${i * 70}ms`}>
+            <span class="process-step__n">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{step.title}</h3>
+            <p>{step.desc}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <Faq items={pageFaqs} />
+  <Contact
+    title="Hablemos de tu TikTok LIVE."
+    lead="Cuéntanos qué vendes y cómo usas hoy TikTok. En menos de 48 horas te entregamos tu diagnóstico sin costo."
+  />
+
+  <section class="cta-band" aria-labelledby="hosts-title">
+    <div class="container">
+      <div class="cta-band__inner" data-reveal>
+        <div>
+          <h2 id="hosts-title">¿Sabes vender frente a cámara?</h2>
+          <p>Buscamos presentadores con energía, facilidad de palabra y ganas de crecer en la venta en vivo. Escríbenos y envíanos un video de un minuto presentándote.</p>
+        </div>
+        <a
+          class="btn btn--outline btn--lg"
+          href={whatsappLink('Hola, me interesa ser presentador de TikTok LIVE en Agencia Manglar.')}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track="cta_host_click"
+          data-track-label="live_landing"
+        >
+          Quiero ser presentador<Icon name="arrowRight" size={18} />
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>

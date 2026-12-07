@@ -1,0 +1,249 @@
+---
+// Hero 3D del home. La escena (hero-world-scene.ts) es un set de estudio en Three.js que la
+// cámara recorre con el scroll; al cruzar el portal, un círculo revela el muro de fotos reales.
+// Sin WebGL o con reduced-motion queda un hero estático con el muro de fotos de fondo.
+import { Image, getImage } from 'astro:assets';
+import { whatsappLink } from '../../data/site';
+import Icon from '../Icon.astro';
+
+import sueterRojo from '../../assets/images/manglar-ficha-sueter-navideno-rojo.webp';
+import sueterVerde from '../../assets/images/manglar-ficha-sueter-navideno-verde.webp';
+import sueterAzul from '../../assets/images/manglar-ficha-sueter-navideno-azul.webp';
+import sueterBeige from '../../assets/images/manglar-ficha-sueter-navideno-beige.webp';
+import livePoster from '../../assets/images/manglar-live-presentadora.webp';
+// Exportación de hero-world-scene: 780 × 800, FOV 42, cámara (5.6, 4.9, 10),
+// mirando a (0.4, 2.9, 0). Si cambia el encuadre, actualizar también placeScreen.
+import mobileStage from '../../assets/images/manglar-live-mobile-stage.webp';
+import poloAzul from '../../assets/images/manglar-galeria-polo-azul-hombre.webp';
+import topDeportivo from '../../assets/images/manglar-galeria-top-deportivo-mujer.webp';
+import prensaCafe from '../../assets/images/manglar-galeria-prensa-francesa-cafe.webp';
+import sueterNavideno from '../../assets/images/manglar-galeria-sueter-navideno-mujer.webp';
+import mancuerna from '../../assets/images/manglar-galeria-mancuerna-fitness.webp';
+import vasos from '../../assets/images/manglar-galeria-vasos-cristal-rosa.webp';
+import sueterNegro from '../../assets/images/manglar-galeria-sueter-negro-mujer.webp';
+import botella from '../../assets/images/manglar-galeria-botella-deportiva.webp';
+import tenis from '../../assets/images/manglar-galeria-tenis-negros-mujer.webp';
+import mochila from '../../assets/images/manglar-galeria-mochila-skate-hombre.webp';
+import bolso from '../../assets/images/manglar-galeria-bolso-beige-mujer.webp';
+import sueterRayas from '../../assets/images/manglar-galeria-sueter-rayas-hombre.webp';
+
+interface Props {
+  eyebrow: string;
+  titleLines: string[];
+  subtitle: string;
+  primaryLabel: string;
+  primaryHref?: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+  trackLabel: string;
+  /** Franja inferior de la primera pantalla */
+  pillars: { name: string; note: string }[];
+  pillarsLabel: string;
+  /** A dónde lleva el atajo "Saltar recorrido" */
+  skipHref?: string;
+}
+
+const {
+  eyebrow,
+  titleLines,
+  subtitle,
+  primaryLabel,
+  primaryHref = whatsappLink(),
+  secondaryLabel,
+  secondaryHref = '#como-funciona-visual',
+  trackLabel,
+  pillars,
+  pillarsLabel,
+  skipHref = '#como-funciona-visual',
+} = Astro.props;
+
+const isExternal = primaryHref.startsWith('http');
+const mobilePoster = await getImage({ src: livePoster, width: 360, format: 'webp', quality: 75 });
+const tex = async (src: ImageMetadata, width: number) => (await getImage({ src, width, format: 'webp', quality: 80 })).src;
+
+const assets = {
+  variants: [
+    { name: 'Rojo', hex: '#c4161c', src: await tex(sueterRojo, 640) },
+    { name: 'Verde', hex: '#1f4a34', src: await tex(sueterVerde, 640) },
+    { name: 'Azul', hex: '#1f6fd1', src: await tex(sueterAzul, 640) },
+    { name: 'Beige', hex: '#e6dccb', src: await tex(sueterBeige, 640) },
+  ],
+  walls: await Promise.all([sueterNegro, poloAzul, bolso, tenis, topDeportivo].map((s) => tex(s, 512))),
+  livePoster: await tex(livePoster, 540),
+  liveVideo: ['/videos/manglar-live-presentadora.webm', '/videos/manglar-live-presentadora.mp4'],
+};
+
+const wallColumns = [
+  [sueterNavideno, tenis, prensaCafe, poloAzul],
+  [bolso, sueterNegro, botella, topDeportivo],
+  [mochila, vasos, sueterRayas, mancuerna],
+];
+
+---
+
+<section class="hero-world" data-hero-world aria-labelledby="hero-world-title">
+  <div class="hero-world__sticky">
+    <div class="hero-world__mobile" data-mobile-stage>
+      <picture>
+        <source media="(max-width: 900px)" srcset={mobileStage.src} />
+        <img class="hero-world__mobile-set" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" width="780" height="800" alt="Set de Manglar con iluminación rosa y una pantalla de TikTok LIVE" fetchpriority="high" />
+      </picture>
+      <div class="hero-world__mobile-screen" data-mobile-screen>
+        <video data-mobile-video muted loop playsinline preload="none" data-poster={mobilePoster.src} aria-label="Demostración de una presentadora de Manglar en TikTok LIVE, sin audio">
+          <source data-src="/videos/manglar-live-mobile.mp4" type="video/mp4" />
+        </video>
+        <span class="hero-world__mobile-live" aria-hidden="true">● EN VIVO</span>
+        <button class="hero-world__mobile-play" data-mobile-play type="button" aria-label="Reproducir demostración de TikTok LIVE" hidden>▶</button>
+      </div>
+      <button class="hero-world__mobile-toggle" data-mobile-toggle type="button" aria-label="Pausar demostración de TikTok LIVE" hidden>Pausar video</button>
+    </div>
+    <canvas class="hero-world__canvas" data-hero-canvas data-assets={JSON.stringify(assets)} aria-hidden="true"></canvas>
+    <div class="hero-world__shade" aria-hidden="true"></div>
+
+    <!-- Lo que hay detrás del portal: fotos comerciales reales -->
+    <div class="hero-world__reveal">
+      <div class="hero-world__wall" aria-hidden="true">
+        {wallColumns.map((col) => (
+          <div class="hero-world__col">
+            {[...col, ...col].map((src) => (
+              <Image src={src} alt="" widths={[240, 420]} sizes="(max-width: 900px) 34vw, 22vw" quality={70} loading="lazy" />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div class="container hero-world__end">
+        <p class="hero-world__chapter"><span class="hero-world__chapter-num">03</span>Ecommerce end-to-end</p>
+        <p class="hero-world__title hero-world__title--end">
+          <span>Nosotros nos</span>
+          <span>encargamos</span>
+          <span class="is-accent">de todo.</span>
+        </p>
+        <p class="hero-world__subtitle">Fotos, catálogo, operación de marketplaces y TikTok LIVE en un solo equipo.</p>
+      </div>
+    </div>
+
+    <div class="container hero-world__content" data-hero-fade>
+      <p class="hero-world__chapter hero-world__chapter--first"><span class="hero-world__chapter-num">01</span>{eyebrow}</p>
+      <h1 id="hero-world-title" class="hero-world__title">
+        {titleLines.map((line, i) => <span class:list={[i === titleLines.length - 1 && 'is-live']}>{line}</span>)}
+      </h1>
+      <p class="hero-world__subtitle">{subtitle}</p>
+      <div class="hero-world__actions">
+        <a
+          href={primaryHref}
+          class="btn btn--primary btn--lg hero-world__cta"
+          data-track="cta_diagnostico_click"
+          data-track-label={trackLabel}
+          {...(isExternal ? { target: '_blank', rel: 'noopener' } : {})}
+        >
+          {primaryLabel}<Icon name="arrowRight" size={18} />
+        </a>
+        {secondaryLabel && <a href={secondaryHref} class="hero-world__link">{secondaryLabel}<Icon name="arrowRight" size={16} /></a>}
+      </div>
+    </div>
+
+    <div class="container hero-world__stop" data-hero-chapter>
+      <div class="hero-world__stop-card">
+        <p class="hero-world__chapter"><span class="hero-world__chapter-num">02</span>Catálogos y marketplaces</p>
+        <p class="hero-world__title hero-world__title--stop">
+          <span>Fotos con IA</span>
+          <span class="is-accent">y gestión de</span>
+          <span class="is-accent">marketplaces.</span>
+        </p>
+        <p class="hero-world__subtitle">Tú nos mandas las fotos de tus productos. Nosotros creamos tus fotos comerciales con IA y gestionamos tus tiendas.</p>
+        <ul class="hero-world__channels" aria-label="Marketplaces que operamos">
+          <li>SHEIN</li>
+          <li>Mercado Libre</li>
+          <li>TikTok Shop</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container hero-world__bottom" data-hero-fade>
+      <p class="hero-world__hint"><span class="hero-world__hint-arrow" aria-hidden="true">↓</span>Desliza para recorrer el set</p>
+      <ul class="hero-world__pillars" aria-label={pillarsLabel}>
+        {pillars.map((p) => (
+          <li><strong>{p.name}</strong><span>{p.note}</span></li>
+        ))}
+      </ul>
+    </div>
+
+    <a href={skipHref} class="hero-world__skip">Saltar recorrido<Icon name="arrowRight" size={14} /></a>
+    <span class="hero-world__progress" data-hero-progress aria-hidden="true"></span>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-hero-world]');
+  const canvas = root?.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
+  const desktop = window.matchMedia('(min-width: 901px)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const stage = root?.querySelector<HTMLElement>('[data-mobile-stage]');
+  const screen = root?.querySelector<HTMLElement>('[data-mobile-screen]');
+  const video = root?.querySelector<HTMLVideoElement>('[data-mobile-video]');
+  const playButton = root?.querySelector<HTMLButtonElement>('[data-mobile-play]');
+  const toggle = root?.querySelector<HTMLButtonElement>('[data-mobile-toggle]');
+
+  if (stage && screen && video && playButton && toggle) {
+    // Proyección de la pantalla en la imagen exportada del set (390 × 400).
+    // El video HTML ocupa exactamente el mismo plano sin cargar WebGL.
+    const placeScreen = () => {
+      const s = stage.clientWidth / 390;
+      screen.style.transform = `matrix3d(${0.73810863*s},${0.02016353*s},0,0.000187482567,${0.04822776*s},${0.77566283*s},0,0.00024732186,0,0,1,0,${115.3916667*s},${18.7157932*s},0,1)`;
+      screen.classList.add('is-positioned');
+    };
+    new ResizeObserver(placeScreen).observe(stage);
+    placeScreen();
+
+    let visible = false;
+    let userPaused = false;
+    let loaded = false;
+    let pageLoaded = document.readyState === 'complete';
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const update = () => {
+      if (desktop.matches || !visible || document.hidden) { video.pause(); return; }
+      if (!video.poster) video.poster = video.dataset.poster!;
+      if (!pageLoaded || userPaused) return;
+      if (reducedMotion.matches || connection?.saveData) { playButton.hidden = false; return; }
+      play();
+    };
+    const play = () => {
+      if (!loaded) {
+        video.querySelectorAll<HTMLSourceElement>('source').forEach((source) => { source.src = source.dataset.src!; });
+        video.load();
+        loaded = true;
+      }
+      video.play().catch(() => { playButton.hidden = false; });
+    };
+    video.addEventListener('playing', () => { playButton.hidden = true; toggle.hidden = false; toggle.textContent = 'Pausar video'; toggle.setAttribute('aria-label', 'Pausar demostración de TikTok LIVE'); });
+    video.addEventListener('pause', () => { toggle.textContent = 'Reproducir video'; toggle.setAttribute('aria-label', 'Reproducir demostración de TikTok LIVE'); });
+    playButton.addEventListener('click', () => { userPaused = false; play(); });
+    toggle.addEventListener('click', () => { userPaused = !video.paused; if (userPaused) video.pause(); else play(); });
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }, { threshold: 0.1 }).observe(stage);
+    window.addEventListener('load', () => { pageLoaded = true; update(); }, { once: true });
+    document.addEventListener('visibilitychange', update);
+    desktop.addEventListener('change', update);
+    reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) video.pause(); update(); });
+  }
+
+  const hasWebGL = () => {
+    try {
+      const c = document.createElement('canvas');
+      return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    } catch {
+      return false;
+    }
+  };
+
+  if (root && canvas) {
+    const start = () => {
+      if (!desktop.matches || reducedMotion.matches || !hasWebGL()) return;
+      import('./hero-world-scene').then(({ mountHeroWorld }) => mountHeroWorld(root, canvas)).catch(() => { /* Mantener el hero HTML si falla WebGL. */ });
+    };
+    // Carga diferida para no competir con el primer render del texto
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1000 });
+    else setTimeout(start, 250);
+    desktop.addEventListener('change', start);
+  }
+</script>

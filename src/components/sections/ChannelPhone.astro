@@ -1,0 +1,686 @@
+---
+// Dos ejemplos en una sola sección: Ropa (suéter en 4 colores) y Objetos (termo deportivo).
+// La foto que envía el cliente y cómo queda su ficha en el celular en cada marketplace.
+// Dos tomas por canal que alternan solas, y rotación automática entre Ropa y Objetos (~4.5 s).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icon from '../Icon.astro';
+import termoImg from '../../assets/images/manglar-galeria-botella-deportiva.webp';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/images/manglar-sueter-basico-*.webp', { eager: true });
+const img = (name: string) => files[`../../assets/images/manglar-sueter-basico-${name}.webp`].default;
+
+// Fotos del termo en un solo lugar para reemplazarlas fácilmente por las reales:
+const TERMO_PHOTOS = {
+  referencia: termoImg,
+  shein: [
+    { id: 'frente', src: termoImg, label: 'portada', pos: 'center 25%' },
+    { id: '34', src: termoImg, label: 'detalle', pos: '62% 48%' },
+  ],
+  tiktok: [
+    { id: 'frente', src: termoImg, label: 'en uso', pos: 'center 35%' },
+    { id: '34', src: termoImg, label: 'primer plano', pos: '52% 52%' },
+  ],
+  ml: [
+    { id: 'frente', src: termoImg, label: 'portada', pos: 'center 42%' },
+    { id: '34', src: termoImg, label: 'detalle y escala', pos: '58% 30%' },
+  ],
+};
+
+type ChannelId = 'shein' | 'tiktok' | 'ml';
+
+const colors = [
+  { id: 'oliva', name: 'Oliva', hex: '#8f8a63' },
+  { id: 'negro', name: 'Negro', hex: '#16161a' },
+  { id: 'azul', name: 'Azul', hex: '#3f66a0' },
+  { id: 'crema', name: 'Crema', hex: '#f1ead9' },
+];
+
+const channels: {
+  id: ChannelId;
+  name: string;
+  ropa: { headline: string; rules: string[] };
+  objetos: { headline: string; rules: string[] };
+}[] = [
+  {
+    id: 'shein',
+    name: 'SHEIN',
+    ropa: {
+      headline: 'Foto vertical 3:4 con estilismo de temporada',
+      rules: ['Encuadre vertical 3:4', 'Misma toma en todos los colores', 'Sin textos sobre la portada'],
+    },
+    objetos: {
+      headline: 'Encuadre vertical 3:4 y escena limpia',
+      rules: ['Formato vertical 3:4', 'Ambientación limpia, sin textos', 'Producto protagonista en portada'],
+    },
+  },
+  {
+    id: 'tiktok',
+    name: 'TikTok Shop',
+    ropa: {
+      headline: 'Foto cuadrada sobre fondo blanco para el feed móvil',
+      rules: ['Formato cuadrado 1:1', 'Fondo blanco y prenda grande en la miniatura', 'Lista para clips y LIVE'],
+    },
+    objetos: {
+      headline: 'Foto cuadrada de alto impacto móvil',
+      rules: ['Formato cuadrado 1:1', 'Producto en uso, fácil de leer', 'Lista para clips y LIVE'],
+    },
+  },
+  {
+    id: 'ml',
+    name: 'Mercado Libre',
+    ropa: {
+      headline: 'Portada cuadrada con fondo blanco puro y prenda centrada',
+      rules: ['Fondo blanco puro, sin sombras', 'Prenda centrada, sin objetos ni marcas de agua', 'Cumple los lineamientos de portada'],
+    },
+    objetos: {
+      headline: 'Portada blanca, producto centrado',
+      rules: ['Fondo blanco puro', 'Sin textos ni marcas de agua', 'Detalle y escala en la galería'],
+    },
+  },
+];
+
+const shots = [
+  { id: 'frente', suffix: '', label: 'de frente' },
+  { id: '34', suffix: '-34', label: 'en tres cuartos' },
+];
+
+const ropaTitle = 'Suéter de punto cuello alto';
+const ropaTotal = colors.length * channels.length * shots.length;
+const objetoTitle = 'Termo deportivo 750 ml';
+const objetoTotal = channels.length * shots.length;
+---
+
+<section
+  id="como-funciona-visual"
+  class="section section--paper cp"
+  aria-labelledby="cp-title"
+  data-cp
+  data-example="ropa"
+  data-color="oliva"
+  data-channel="shein"
+>
+  <div class="container">
+    <div class="studio__head" data-reveal>
+      <div>
+        <p class="eyebrow">Ropa y objetos · Reglas por canal</p>
+        <h2 id="cp-title" class="section-title">
+          Mándanos una foto de tu producto. <span class="text-accent">La adaptamos a cada marketplace.</span>
+        </h2>
+      </div>
+      <p class="section-lead">
+        Creamos las fotos con IA, armamos las fichas y adaptamos cada prenda u objeto a las reglas de SHEIN, TikTok Shop
+        y Mercado Libre. Tú te olvidas de operar la tienda.
+      </p>
+    </div>
+
+    <div class="cp__stage" data-reveal>
+      <!-- 1 · Lo que manda el cliente -->
+      <div class="cp__input">
+        <span class="cp-step">1 · Tú nos envías</span>
+        <div class="cp-ref" aria-roledescription="carrusel" aria-label="Fotos de referencia">
+          <div class="cp-ref__viewport">
+            <!-- Referencia: Ropa -->
+            <div class="cp-ref__layer is-on" data-cp-ref="ropa">
+              <div class="cp-ref__track" data-cp-track>
+                {colors.map((c) => (
+                  <Image src={img(`prenda-${c.id}`)} alt={`Foto simple del suéter color ${c.name.toLowerCase()}`} widths={[280, 480]} sizes="240px" format="webp" quality={80} loading="lazy" />
+                ))}
+              </div>
+              <span class="cp-ref__stamp">Referencia · <b data-cp-colorname>Oliva</b></span>
+            </div>
+
+            <!-- Referencia: Objeto -->
+            <div class="cp-ref__layer cp-ref__layer--obj" data-cp-ref="objetos" inert>
+              <Image
+                src={TERMO_PHOTOS.referencia}
+                alt="Foto simple del termo deportivo"
+                widths={[280, 480]}
+                sizes="240px"
+                format="webp"
+                quality={80}
+                loading="lazy"
+                class="cp-ref__obj-img"
+              />
+              <span class="cp-ref__stamp">Referencia · <b>Termo</b></span>
+            </div>
+          </div>
+
+          <!-- Selector de ejemplo: miniaturas Ropa / Objetos con barra de progreso -->
+          <div class="cp-examples" role="group" aria-label="Tipo de ejemplo">
+            <button
+              type="button"
+              class="cp-ex is-active"
+              data-cp-example="ropa"
+              aria-pressed="true"
+              aria-label="Ver ejemplo de ropa"
+            >
+              <span class="cp-ex__thumb">
+                <Image src={img('prenda-oliva')} alt="" widths={[80, 140]} sizes="36px" format="webp" quality={70} loading="lazy" />
+              </span>
+              <span class="cp-ex__label">Ropa</span>
+              <span class="cp-ex__bar" aria-hidden="true"></span>
+            </button>
+            <button
+              type="button"
+              class="cp-ex"
+              data-cp-example="objetos"
+              aria-pressed="false"
+              aria-label="Ver ejemplo de objeto"
+            >
+              <span class="cp-ex__thumb cp-ex__thumb--obj">
+                <Image src={TERMO_PHOTOS.referencia} alt="" widths={[80, 140]} sizes="36px" format="webp" quality={70} loading="lazy" />
+              </span>
+              <span class="cp-ex__label">Objetos</span>
+              <span class="cp-ex__bar" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <!-- Colores (solo Ropa) -->
+          <div class="cp-ref__nav" data-cp-only="ropa">
+            <div class="cp-swatches" role="group" aria-label="Color de la prenda">
+              {colors.map((c, i) => (
+                <button type="button" class:list={['cp-swatch', i === 0 && 'is-active']} style={`--sw:${c.hex}`} data-cp-color={c.id} aria-label={`Ver color ${c.name}`} aria-pressed={i === 0 ? 'true' : 'false'}></button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <p class="cp-note" data-cp-only="ropa">Una foto simple por color. Sin modelo, sin estudio ni edición.</p>
+        <p class="cp-note" data-cp-only="objetos" hidden inert>Una foto simple de tu objeto. Sin estudio ni edición.</p>
+      </div>
+
+      <!-- Conector visual de transformación -->
+      <div class="cp__flow" aria-hidden="true">
+        <span class="cp-flow__badge">
+          <span>IA + revisión</span>
+          <Icon name="arrowRight" size={14} class="cp-flow__arrow" />
+        </span>
+      </div>
+
+      <!-- 2 · La ficha en el celular -->
+      <div class="cp__phone-col">
+        <div class="cp-pills" role="group" aria-label="Marketplace">
+          {channels.map((ch, i) => (
+            <button type="button" class:list={['cp-pill', i === 0 && 'is-active']} data-cp-channel={ch.id} aria-pressed={i === 0 ? 'true' : 'false'}>{ch.name}</button>
+          ))}
+        </div>
+
+        <div class="cp-phone">
+          <span class="cp-phone__notch" aria-hidden="true"></span>
+          <div class="cp-phone__screen">
+            {channels.map((ch, chIdx) => (
+              <div class:list={['cp-screen', `cp-screen--${ch.id}`, chIdx === 0 && 'is-active']} data-cp-screen={ch.id} inert={chIdx !== 0}>
+                <div class="cp-top cp-anim" style="--i:0" aria-hidden="true">
+                  <span class="cp-top__back">‹</span>
+                  <span class="cp-top__search" data-cp-search={ch.id === 'ml' ? undefined : ''}>
+                    {ch.id === 'ml' ? 'Buscar productos' : 'Suéter de punto'}
+                  </span>
+                  <Icon name="bag" size={16} class="cp-top__cart" />
+                </div>
+
+                {ch.id === 'ml' && (
+                  <div class="cp-mlhead cp-anim" style="--i:1">
+                    <small>Nuevo</small>
+                    <p data-cp-only="ropa">{ropaTitle} <span data-cp-colorname>Oliva</span></p>
+                    <p data-cp-only="objetos" hidden inert>{objetoTitle}</p>
+                  </div>
+                )}
+
+                <div class="cp-shot cp-anim" style={`--i:${ch.id === 'ml' ? 2 : 1}`}>
+                  {/* Fotos del suéter */}
+                  {colors.flatMap((c, cIdx) => shots.map((s, sIdx) => (
+                    <Image
+                      src={img(`${ch.id}-${c.id}${s.suffix}`)}
+                      alt={`Suéter ${c.name.toLowerCase()} en modelo, ${s.label}, para ${ch.name}`}
+                      widths={[320, 640]}
+                      sizes="300px"
+                      format="webp"
+                      quality={80}
+                      loading="lazy"
+                      class:list={['cp-shot__img', cIdx === 0 && sIdx === 0 && 'is-on']}
+                      data-cp-img="ropa"
+                      data-c={c.id}
+                      data-s={s.id}
+                    />
+                  )))}
+
+                  {/* Fotos del termo */}
+                  {TERMO_PHOTOS[ch.id].map((s) => (
+                    <Image
+                      src={s.src}
+                      alt={`${objetoTitle}, ${s.label}, para ${ch.name}`}
+                      widths={[320, 640]}
+                      sizes="300px"
+                      format="webp"
+                      quality={80}
+                      loading="lazy"
+                      class="cp-shot__img"
+                      style={`object-position:${s.pos};`}
+                      data-cp-img="objetos"
+                      data-s={s.id}
+                    />
+                  ))}
+
+                  <span class="cp-shot__count" aria-hidden="true"><b data-cp-shotnum>1</b>/2</span>
+                  <span class="cp-shot__dots">
+                    {shots.map((s, sIdx) => (
+                      <button type="button" class:list={[sIdx === 0 && 'is-active']} data-cp-shot={s.id} aria-label={`Ver toma ${sIdx + 1}`} aria-pressed={sIdx === 0 ? 'true' : 'false'}></button>
+                    ))}
+                  </span>
+                </div>
+
+                <div class="cp-info">
+                  <p class="cp-price cp-anim" style="--i:3">$<span data-cp-price>349</span> <small>MXN</small></p>
+                  {ch.id !== 'ml' && (
+                    <>
+                      <p class="cp-title cp-anim" style="--i:4" data-cp-only="ropa">{ropaTitle}</p>
+                      <p class="cp-title cp-anim" style="--i:4" data-cp-only="objetos" hidden inert>{objetoTitle}</p>
+                    </>
+                  )}
+                  <div class="cp-colors cp-anim" style="--i:5" data-cp-only="ropa">
+                    <span>Color: <b data-cp-colorname>Oliva</b></span>
+                    <div>
+                      {colors.map((c, i) => (
+                        <button type="button" class:list={['cp-colors__btn', i === 0 && 'is-active']} data-cp-color={c.id} aria-label={c.name} aria-pressed={i === 0 ? 'true' : 'false'}>
+                          <Image src={img(`${ch.id}-${c.id}`)} alt="" widths={[80, 140]} sizes="44px" format="webp" quality={70} loading="lazy" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="cp-buy cp-anim" style="--i:6" aria-hidden="true">
+                  {ch.id === 'shein' && <span class="cp-buy__main">Agregar a la bolsa</span>}
+                  {ch.id === 'tiktok' && <><span class="cp-buy__alt">Agregar al carrito</span><span class="cp-buy__main">Comprar ahora</span></>}
+                  {ch.id === 'ml' && <><span class="cp-buy__main">Comprar ahora</span><span class="cp-buy__alt">Agregar al carrito</span></>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 · Qué cambia en cada canal -->
+      <div class="cp__rules">
+        <span class="cp-step">2 · Entregamos</span>
+        {channels.map((ch, i) => (
+          <>
+            <div class="cp-rules" data-cp-text={`ropa:${ch.id}`} hidden={i !== 0} inert={i !== 0}>
+              <span class="cp-rules__eyebrow">Reglas de {ch.name}</span>
+              <h3>{ch.ropa.headline}</h3>
+              <ul class="check-list" role="list">
+                {ch.ropa.rules.map((r) => <li><Icon name="check" size={16} />{r}</li>)}
+              </ul>
+            </div>
+            <div class="cp-rules" data-cp-text={`objetos:${ch.id}`} hidden inert>
+              <span class="cp-rules__eyebrow">Reglas de {ch.name}</span>
+              <h3>{ch.objetos.headline}</h3>
+              <ul class="check-list" role="list">
+                {ch.objetos.rules.map((r) => <li><Icon name="check" size={16} />{r}</li>)}
+              </ul>
+            </div>
+          </>
+        ))}
+        <div class="cp-metrics" data-cp-only="ropa">
+          <p class="cp-count"><b>{colors.length}</b> fotos tuyas <span aria-hidden="true">→</span> <b>{ropaTotal}</b> fotos listas</p>
+          <p class="cp-breakdown">{colors.length} colores × {channels.length} canales × {shots.length} tomas</p>
+        </div>
+        <div class="cp-metrics" data-cp-only="objetos" hidden inert>
+          <p class="cp-count"><b>1</b> foto tuya <span aria-hidden="true">→</span> <b>{objetoTotal}</b> fotos listas</p>
+          <p class="cp-breakdown">1 objeto × {channels.length} canales × {shots.length} tomas</p>
+        </div>
+        <p class="cp-note">Fotos con IA revisadas por nuestro equipo. Vista ilustrativa de la ficha en el celular.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .cp [hidden] { display: none !important; }
+  .cp-step { display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--bg-soft); color: var(--ink); font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .cp-note { margin: 14px 0 0; font-size: .86rem; color: var(--text-muted); }
+
+  .cp__stage { display: grid; gap: 28px; padding: 24px 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-sunk); }
+  @media (min-width: 1180px) {
+    .cp__stage { grid-template-columns: 224px auto 276px minmax(240px, 1fr); align-items: center; gap: 22px 36px; padding: 32px 34px; }
+  }
+
+  /* ---- 1 · Carrusel de referencias + miniaturas Ropa / Objetos ---- */
+  .cp-ref { margin-top: 14px; max-width: 236px; }
+  @media (min-width: 768px) and (max-width: 1179px) { .cp-ref { max-width: 240px; } }
+  .cp-ref__viewport { position: relative; overflow: hidden; aspect-ratio: 3 / 4; border: 1px dashed var(--line-strong); border-radius: 6px; background: #f3f2ee; }
+  .cp-ref__layer { position: absolute; inset: 0; opacity: 0; visibility: hidden; transform: scale(1.035); transition: opacity .5s var(--ease), transform .7s var(--ease), visibility 0s .5s; }
+  .cp-ref__layer.is-on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .cp-ref__layer--obj { background: #16161a; }
+  .cp-ref__track { display: flex; height: 100%; transition: transform .5s var(--ease); }
+  .cp-ref__track img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+  .cp-ref__obj-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cp-ref__stamp { position: absolute; left: 10px; top: 10px; padding: 5px 10px; border-radius: 999px; background: rgba(18, 18, 22, .82); color: #fff; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; }
+  .cp-ref__nav:not([hidden]), .cp-metrics:not([hidden]), .cp-note[data-cp-only]:not([hidden]) { animation: cp-rise .42s var(--ease) both; }
+  .cp-screen.is-swapping .cp-info, .cp-screen.is-swapping .cp-mlhead { animation: cp-rise .45s var(--ease) both; }
+
+  /* Miniaturas selectoras Ropa / Objetos con barra de progreso */
+  .cp-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .cp-ex { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 8px 9px; overflow: hidden; border: 1.5px solid var(--line-strong); border-radius: 6px; background: var(--bg-soft); color: var(--text-muted); font: 600 .76rem var(--font-body); text-align: left; cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+  .cp-ex:hover { color: var(--ink); border-color: var(--ink); }
+  .cp-ex.is-active { border-color: var(--brand); color: var(--ink); background: #fff; }
+  .cp-ex__thumb { flex: none; width: 28px; height: 34px; border-radius: 4px; overflow: hidden; background: #f3f2ee; }
+  .cp-ex__thumb img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; display: block; }
+  .cp-ex__thumb--obj { background: #16161a; }
+  .cp-ex__thumb--obj img { mix-blend-mode: normal; }
+  .cp-ex__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cp-ex__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--brand); transform: scaleX(0); transform-origin: left; opacity: 0; pointer-events: none; }
+  .cp.is-rotating .cp-ex.is-active .cp-ex__bar { opacity: 1; animation: cp-prog 4.5s linear forwards; }
+  @keyframes cp-prog { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  .cp-ref__nav { display: flex; align-items: center; justify-content: center; margin-top: 14px; }
+  .cp-swatches { display: flex; align-items: center; gap: 12px; }
+  .cp-swatch { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--sw); cursor: pointer; outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .2s, transform .2s; }
+  .cp-swatch:hover { transform: scale(1.1); }
+  .cp-swatch.is-active { outline-color: var(--ink); }
+
+  /* ---- Conector visual 1 → 2 ---- */
+  .cp__flow { display: flex; align-items: center; justify-content: center; }
+  .cp-flow__badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-soft); color: var(--text-muted); font-size: .68rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .cp-flow__arrow { color: var(--brand); flex: none; }
+
+  /* ---- 2 · Celular ---- */
+  .cp__phone-col { display: grid; justify-items: center; gap: 16px; }
+  .cp-pills { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--bg-soft); }
+  .cp-pill { padding: 8px 11px; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted); font: 600 .78rem var(--font-body); cursor: pointer; white-space: nowrap; transition: background .25s, color .25s; }
+  .cp-pill:hover { color: var(--ink); }
+  .cp-pill.is-active { background: var(--brand); color: #fff; }
+  @media (max-width: 420px) { .cp-pill { padding: 8px 11px; font-size: .78rem; } }
+
+  .cp-phone { position: relative; width: 276px; max-width: 100%; height: 586px; padding: 8px; border-radius: 38px; background: #121216; box-shadow: 0 28px 54px -32px rgba(18, 18, 22, .55); }
+  .cp-phone__notch { position: absolute; top: 14px; left: 50%; z-index: 5; width: 66px; height: 18px; margin-left: -33px; border-radius: 999px; background: #121216; }
+  .cp-phone__screen { position: relative; height: 100%; overflow: hidden; border-radius: 30px; background: #fff; color: #121216; }
+
+  .cp-screen { position: absolute; inset: 0; display: flex; flex-direction: column; padding-top: 34px; background: #fff; opacity: 0; visibility: hidden; transform: translateX(26px) scale(.97); transition: opacity .35s var(--ease), transform .45s var(--ease), visibility 0s .45s; }
+  .cp-screen.is-active { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .cp-screen.is-active .cp-anim { animation: cp-rise .55s var(--ease) both; animation-delay: calc(var(--i) * 65ms + 80ms); }
+  @keyframes cp-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .cp-top { display: flex; align-items: center; gap: 8px; padding: 4px 12px 8px; }
+  .cp-top__back { font-size: 1.35rem; line-height: 1; color: #121216; }
+  .cp-top__search { flex: 1; padding: 6px 11px; border-radius: 999px; background: #f1f1f3; font-size: .7rem; color: #77777f; }
+  .cp-top__cart { flex: none; color: #121216; }
+
+  .cp-shot { position: relative; flex: none; overflow: hidden; background: #fff; }
+  .cp-shot__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity .6s var(--ease), transform .9s var(--ease); }
+  .cp-shot__img.is-on { opacity: 1; transform: none; }
+  .cp-shot__count { position: absolute; right: 10px; bottom: 10px; padding: 3px 9px; border-radius: 999px; background: rgba(18, 18, 22, .6); color: #fff; font-size: .68rem; }
+  .cp-shot__dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 6px; }
+  .cp-shot__dots button { width: 18px; height: 4px; padding: 0; border: 0; border-radius: 999px; background: rgba(18, 18, 22, .25); cursor: pointer; transition: background .3s, width .3s; }
+  .cp-shot__dots button.is-active { width: 28px; background: #121216; }
+
+  .cp-info { padding: 10px 12px 0; }
+  .cp-price { margin: 0; font: 700 1.2rem var(--font-head); color: #121216; }
+  .cp-price small { font-size: .68rem; font-weight: 500; color: #77777f; }
+  .cp-title { margin: 3px 0 0; font-size: .78rem; color: #3a3a42; }
+  .cp-colors { margin-top: 8px; }
+  .cp-colors > span { display: block; margin-bottom: 5px; font-size: .7rem; color: #55555f; }
+  .cp-colors > span b { color: #121216; }
+  .cp-colors > div { display: flex; gap: 6px; }
+  .cp-colors__btn { width: 36px; height: 36px; padding: 0; border: 1px solid #dcdce2; border-radius: 4px; overflow: hidden; background: #fff; cursor: pointer; outline: 2px solid transparent; outline-offset: 1px; transition: outline-color .2s; }
+  .cp-colors__btn img { width: 100%; height: 100%; object-fit: cover; object-position: center 45%; }
+  .cp-colors__btn.is-active { outline-color: #121216; }
+
+  .cp-buy { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 8px 12px 14px; background: #fff; border-top: 1px solid #ececf0; }
+  .cp-buy span { flex: 1; padding: 9px 6px; text-align: center; font-size: .74rem; font-weight: 700; }
+
+  /* SHEIN: foto vertical, botón negro recto */
+  .cp-screen--shein .cp-shot { aspect-ratio: 3 / 4; }
+  .cp-screen--shein .cp-buy__main { background: #121216; color: #fff; }
+  .cp-screen--shein .cp-info { padding-top: 8px; }
+  .cp-screen--shein .cp-title { margin-top: 1px; }
+  .cp-screen--shein .cp-colors { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+  .cp-screen--shein .cp-colors > span { margin: 0; }
+  .cp-screen--shein .cp-colors__btn { width: 30px; height: 38px; }
+
+  /* TikTok Shop: foto cuadrada, precio de acento, dos botones píldora */
+  .cp-screen--tiktok .cp-shot { aspect-ratio: 1 / 1; }
+  .cp-screen--tiktok .cp-price { color: #e6204a; font-size: 1.35rem; }
+  .cp-screen--tiktok .cp-colors__btn { width: 44px; height: 44px; border-radius: 8px; }
+  .cp-screen--tiktok .cp-colors__btn.is-active { outline-color: #e6204a; }
+  .cp-screen--tiktok .cp-buy span { border-radius: 999px; }
+  .cp-screen--tiktok .cp-buy__alt { border: 1px solid #121216; color: #121216; }
+  .cp-screen--tiktok .cp-buy__main { background: #e6204a; color: #fff; }
+  .cp-screen--tiktok .cp-shot__dots button.is-active { background: #e6204a; }
+
+  /* Mercado Libre: barra amarilla, título arriba, botones azules apilados */
+  .cp-screen--ml { padding-top: 0; }
+  .cp-screen--ml .cp-top { padding-top: 36px; background: #ffe600; }
+  .cp-screen--ml .cp-top__search { background: #fff; }
+  .cp-mlhead { padding: 8px 12px 6px; }
+  .cp-mlhead small { font-size: .64rem; color: #77777f; }
+  .cp-mlhead p { margin: 2px 0 0; font-size: .8rem; line-height: 1.3; color: #121216; }
+  .cp-screen--ml .cp-shot { aspect-ratio: 1 / 1; margin-inline: 12px; }
+  .cp-screen--ml .cp-shot__dots { display: none; }
+  .cp-screen--ml .cp-shot__count { right: auto; left: 0; top: 0; bottom: auto; background: #ececf0; color: #121216; }
+  .cp-screen--ml .cp-price { font-weight: 500; font-size: 1.35rem; }
+  .cp-screen--ml .cp-colors__btn { border-radius: 6px; }
+  .cp-screen--ml .cp-colors__btn.is-active { outline-color: #3483fa; }
+  .cp-screen--ml .cp-buy { flex-direction: column; gap: 6px; border-top: 0; padding-bottom: 12px; }
+  .cp-screen--ml .cp-buy span { border-radius: 6px; padding-block: 8px; }
+  .cp-screen--ml .cp-buy__main { background: #3483fa; color: #fff; }
+  .cp-screen--ml .cp-buy__alt { background: #e3edfb; color: #3483fa; }
+  .cp-screen:not(.cp-screen--ml) .cp-shot__count { display: none; }
+
+  /* ---- 3 · Reglas ---- */
+  .cp-rules { margin-top: 16px; }
+  .cp-rules__eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--brand); }
+  .cp-rules h3 { margin: 10px 0 14px; font: 500 1.3rem/1.25 var(--font-head); }
+  .cp-rules:not([hidden]) { animation: cp-rise .45s var(--ease) both; }
+  .cp-metrics { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .cp-count { margin: 0; font-size: .95rem; color: var(--text-muted); }
+  .cp-count b { font: 500 1.5rem var(--font-head); color: var(--ink); }
+  .cp-count span { margin-inline: 6px; color: var(--brand); }
+  .cp-breakdown { margin: 4px 0 0; font-size: .78rem; color: var(--text-muted); letter-spacing: .01em; }
+
+  /* Tablet / iPad: fila 1 = referencia → celular, fila 2 = reglas y métricas abajo sin encimarse */
+  @media (min-width: 768px) and (max-width: 1179px) {
+    .cp__stage { grid-template-columns: minmax(0, 240px) minmax(80px, 150px) 276px; justify-content: center; align-items: center; gap: 32px 20px; padding: 32px 28px; }
+    .cp__rules { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px 32px; align-items: start; padding-top: 24px; border-top: 1px solid var(--line); }
+    .cp__rules .cp-step { grid-column: 1 / -1; justify-self: start; }
+    .cp__rules .cp-rules { grid-column: 1; grid-row: 2 / span 2; }
+    .cp__rules .cp-metrics { grid-column: 2; grid-row: 2; margin-top: 16px; padding-top: 0; border-top: 0; }
+    .cp__rules .cp-note { grid-column: 2; grid-row: 3; margin-top: 4px; }
+  }
+  @media (min-width: 768px) and (max-width: 899px) {
+    .cp__stage { column-gap: 12px; padding: 28px 18px; }
+    .cp-flow__badge { padding: 6px 8px; font-size: .62rem; }
+  }
+
+  /* En móvil: apilado vertical y sin marco de celular, directo como se ve en la tienda */
+  @media (max-width: 767px) {
+    .cp__input, .cp__rules { max-width: 420px; margin-inline: auto; width: 100%; }
+    .cp-ref { margin-inline: auto; }
+    .cp__input { text-align: center; }
+    .cp-flow__arrow { transform: rotate(90deg); }
+    .cp__phone-col { width: 100%; }
+    .cp-phone { width: 100%; max-width: 420px; height: auto; padding: 0; border-radius: 12px; background: #fff; border: 1px solid var(--line); box-shadow: 0 14px 32px -20px rgba(18, 18, 22, .25); }
+    .cp-phone__notch { display: none; }
+    .cp-phone__screen { height: auto; border-radius: 11px; }
+    .cp-screen { padding-top: 6px; }
+    .cp-screen.is-active { position: relative; inset: auto; }
+    .cp-screen--ml { padding-top: 0; }
+    .cp-screen--ml .cp-top { padding-top: 10px; }
+    .cp-buy { position: static; margin-top: 14px; padding: 10px 12px 14px; }
+    .cp-screen--shein .cp-colors__btn { width: 36px; height: 46px; }
+    .cp-screen--tiktok .cp-colors__btn { width: 48px; height: 48px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cp-screen, .cp-shot__img, .cp-ref__track, .cp-ref__layer { transition: none; }
+    .cp-screen.is-active .cp-anim, .cp-screen.is-swapping .cp-info, .cp-screen.is-swapping .cp-mlhead, .cp-rules:not([hidden]), .cp-ref__nav:not([hidden]), .cp-metrics:not([hidden]), .cp-note[data-cp-only]:not([hidden]), .cp.is-rotating .cp-ex.is-active .cp-ex__bar { animation: none; }
+  }
+</style>
+
+<script>
+  type Example = 'ropa' | 'objetos';
+  type ChannelId = 'shein' | 'tiktok' | 'ml';
+
+  const NAMES: Record<string, string> = { oliva: 'Oliva', negro: 'Negro', azul: 'Azul', crema: 'Crema' };
+  const ORDER = Object.keys(NAMES);
+  const SHOTS = ['frente', '34'];
+  const EXAMPLES: Example[] = ['ropa', 'objetos'];
+  const EXAMPLE_MS = 4500;
+  const SHOT_MS = 2250;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-cp]').forEach((root) => {
+    const state: { example: Example; color: string; channel: ChannelId; shot: string } = {
+      example: 'ropa',
+      color: 'oliva',
+      channel: 'shein',
+      shot: 'frente',
+    };
+
+    let autoLocked = reduced;
+    let isVisible = false;
+    let exampleTimer = 0;
+    let shotTimer = 0;
+
+    const track = root.querySelector<HTMLElement>('[data-cp-track]');
+    const all = <T extends HTMLElement>(sel: string) => root.querySelectorAll<T>(sel);
+    const mark = (el: HTMLElement, active: boolean) => {
+      el.classList.toggle('is-active', active);
+      el.setAttribute('aria-pressed', String(active));
+    };
+
+    const restartProgressBar = () => {
+      root.classList.remove('is-rotating');
+      if (autoLocked || !isVisible) return;
+      void root.offsetWidth;
+      root.classList.add('is-rotating');
+    };
+
+    const apply = (exampleChanged = false) => {
+      const isRopa = state.example === 'ropa';
+      root.dataset.example = state.example;
+      root.dataset.color = state.color;
+      root.dataset.channel = state.channel;
+
+      all('[data-cp-example]').forEach((b) => mark(b, b.dataset.cpExample === state.example));
+      all('[data-cp-ref]').forEach((layer) => {
+        const on = layer.dataset.cpRef === state.example;
+        layer.classList.toggle('is-on', on);
+        layer.inert = !on;
+      });
+      all('[data-cp-only]').forEach((el) => {
+        const show = el.dataset.cpOnly === state.example;
+        el.hidden = !show;
+        el.inert = !show;
+      });
+      all('[data-cp-color]').forEach((b) => mark(b, b.dataset.cpColor === state.color));
+      all('[data-cp-channel]').forEach((b) => mark(b, b.dataset.cpChannel === state.channel));
+      all('[data-cp-shot]').forEach((b) => mark(b, b.dataset.cpShot === state.shot));
+
+      all('[data-cp-screen]').forEach((s) => {
+        const active = s.dataset.cpScreen === state.channel;
+        s.classList.toggle('is-active', active);
+        s.inert = !active;
+        if (exampleChanged && active && !reduced) {
+          s.classList.remove('is-swapping');
+          void s.offsetWidth;
+          s.classList.add('is-swapping');
+        }
+      });
+
+      all('[data-cp-img]').forEach((i) => {
+        const on =
+          i.dataset.cpImg === state.example &&
+          (isRopa ? i.dataset.c === state.color && i.dataset.s === state.shot : i.dataset.s === state.shot);
+        i.classList.toggle('is-on', on);
+      });
+
+      all('[data-cp-text]').forEach((t) => {
+        const show = t.dataset.cpText === `${state.example}:${state.channel}`;
+        t.hidden = !show;
+        t.inert = !show;
+      });
+
+      all('[data-cp-colorname]').forEach((n) => (n.textContent = NAMES[state.color]));
+      all('[data-cp-price]').forEach((n) => (n.textContent = isRopa ? '349' : '299'));
+      all('[data-cp-search]').forEach((n) => (n.textContent = isRopa ? 'Suéter de punto' : 'Termo deportivo'));
+      all('[data-cp-shotnum]').forEach((n) => (n.textContent = String(SHOTS.indexOf(state.shot) + 1)));
+      if (track) track.style.transform = `translateX(-${ORDER.indexOf(state.color) * 100}%)`;
+    };
+
+    const stopTimers = () => {
+      window.clearInterval(exampleTimer);
+      window.clearInterval(shotTimer);
+      exampleTimer = 0;
+      shotTimer = 0;
+      root.classList.remove('is-rotating');
+    };
+
+    const lockForever = () => {
+      autoLocked = true;
+      stopTimers();
+    };
+
+    const startAuto = () => {
+      stopTimers();
+      if (autoLocked || !isVisible) return;
+      restartProgressBar();
+      shotTimer = window.setInterval(() => {
+        state.shot = SHOTS[(SHOTS.indexOf(state.shot) + 1) % SHOTS.length];
+        apply();
+      }, SHOT_MS);
+      exampleTimer = window.setInterval(() => {
+        state.example = EXAMPLES[(EXAMPLES.indexOf(state.example) + 1) % EXAMPLES.length];
+        state.shot = 'frente';
+        apply(true);
+        restartProgressBar();
+      }, EXAMPLE_MS);
+    };
+
+    all('[data-cp-example]').forEach((b) =>
+      b.addEventListener('click', () => {
+        lockForever();
+        const next = b.dataset.cpExample as Example;
+        const changed = next !== state.example;
+        state.example = next;
+        state.shot = 'frente';
+        apply(changed);
+      })
+    );
+
+    all('[data-cp-color]').forEach((b) =>
+      b.addEventListener('click', () => {
+        lockForever();
+        state.color = b.dataset.cpColor!;
+        state.shot = 'frente';
+        apply();
+      })
+    );
+
+    all('[data-cp-channel]').forEach((b) =>
+      b.addEventListener('click', () => {
+        lockForever();
+        state.channel = b.dataset.cpChannel as ChannelId;
+        state.shot = 'frente';
+        apply();
+      })
+    );
+
+    all('[data-cp-shot]').forEach((b) =>
+      b.addEventListener('click', () => {
+        lockForever();
+        state.shot = b.dataset.cpShot!;
+        apply();
+      })
+    );
+
+    new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) startAuto();
+        else stopTimers();
+      },
+      { threshold: 0.2 }
+    ).observe(root);
+  });
+</script>

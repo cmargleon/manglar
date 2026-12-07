@@ -1,9 +1,9 @@
 ---
 import { Image } from 'astro:assets';
-import a from '../../assets/images/manglar-galeria-polo-azul-hombre.jpg';
-import b from '../../assets/images/manglar-galeria-vasos-cristal-rosa.jpg';
-import c from '../../assets/images/manglar-galeria-tenis-negros-mujer.jpg';
-import d from '../../assets/images/manglar-galeria-mancuerna-fitness.jpg';
+import a from '../../assets/images/manglar-galeria-polo-azul-hombre.webp';
+import b from '../../assets/images/manglar-galeria-vasos-cristal-rosa.webp';
+import c from '../../assets/images/manglar-galeria-tenis-negros-mujer.webp';
+import d from '../../assets/images/manglar-galeria-mancuerna-fitness.webp';
 const strip = [
   { src: a, alt: 'Fotografía de catálogo: hombre con playera tipo polo azul marino sobre fondo de estudio' },
   { src: b, alt: 'Fotografía de producto: juego de vasos de cristal rosa con su empaque' },
@@ -39,7 +39,10 @@ const {
     <div class="service-grid">
       {services.map((s, i) => (
         <article class="service-card" data-reveal style={`--delay:${i * 60}ms`}>
-          <span class="icon-badge"><Icon name={s.icon} size={22} /></span>
+          <div class="service-card__top">
+            <span class="icon-badge"><Icon name={s.icon} size={22} /></span>
+            <span class="service-card__index" aria-hidden="true">0{i + 1}</span>
+          </div>
           <h3>{s.title}</h3>
           <p>{s.desc}</p>
           <ul class="check-list" role="list">

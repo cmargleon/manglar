@@ -1,55 +1,396 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import SectionHeader from '../SectionHeader.astro';
 import Icon from '../Icon.astro';
 import { liveService, whatsappLink } from '../../data/site';
-import presenter from '../../assets/images/manglar-tiktok-live-presentadora.webp';
+import posterSrc from '../../assets/images/manglar-live-presentadora.webp';
+import productSueterNegro from '../../assets/images/manglar-galeria-sueter-negro-mujer.webp';
+import productSueterNavideno from '../../assets/images/manglar-galeria-sueter-navideno-mujer.webp';
+import productBolso from '../../assets/images/manglar-galeria-bolso-beige-mujer.webp';
+
+interface Props {
+  trackLabel?: string;
+  showMoreLink?: boolean;
+  showPhases?: boolean;
+  hero?: boolean;
+  title?: string;
+  eyebrow?: string;
+}
+const {
+  trackLabel = 'live_home',
+  showMoreLink = false,
+  showPhases = true,
+  hero = false,
+  title = liveService.title,
+  eyebrow = liveService.eyebrow,
+} = Astro.props;
+
+const poster = await getImage({ src: posterSrc, width: 600, format: 'webp', quality: 76 });
+const imgNegro = await getImage({ src: productSueterNegro, width: 120, height: 120, fit: 'cover', format: 'webp', quality: 75 });
+const imgNavideno = await getImage({ src: productSueterNavideno, width: 120, height: 120, fit: 'cover', format: 'webp', quality: 75 });
+const imgBolso = await getImage({ src: productBolso, width: 120, height: 120, fit: 'cover', format: 'webp', quality: 75 });
+
+// Cuando agregues más videos de TikTok LIVE en public/videos/,
+// solo actualiza videoWebm y videoMp4 en cada escena de este arreglo.
+const liveDemos = [
+  {
+    id: 'sueter-negro',
+    shortLabel: 'Suéter negro',
+    productName: 'Suéter de punto negro para mujer',
+    price: '$549.00',
+    oldPrice: '$699.00',
+    deal: 'Oferta del LIVE',
+    img: imgNegro.src,
+    videoWebm: '/videos/manglar-live-presentadora.webm',
+    videoMp4: '/videos/manglar-live-presentadora.mp4',
+    poster: poster.src,
+    feed: [
+      ['Ana', '¿Tienen talla M?'],
+      ['Luis R.', '¿Hacen envíos a Monterrey?'],
+      ['Carlos M.', '¿El suéter es de algodón?'],
+      ['Paola R.', 'Ya lo agregué al carrito 🙌'],
+      ['Lucía M.', 'Muéstralo de espalda porfa'],
+    ],
+  },
+  {
+    id: 'sueter-navideno',
+    shortLabel: 'Suéter temporada',
+    productName: 'Suéter navideño tejido de punto',
+    price: '$489.00',
+    oldPrice: '$620.00',
+    deal: 'Flash · 2x en envío',
+    img: imgNavideno.src,
+    videoWebm: '/videos/manglar-live-presentadora.webm',
+    videoMp4: '/videos/manglar-live-presentadora.mp4',
+    poster: poster.src,
+    feed: [
+      ['Sofi G.', '¿Qué otros colores tienen?'],
+      ['Jorge T.', 'Me encanta el beige 😍'],
+      ['Dani', '¿Viene amplio o justo?'],
+      ['Fer', '¿Hay descuento por 2 piezas?'],
+      ['Karla S.', '¡Qué bonito tejido!'],
+    ],
+  },
+  {
+    id: 'bolso-beige',
+    shortLabel: 'Bolso beige',
+    productName: 'Bolso de hombro minimalista beige',
+    price: '$429.00',
+    oldPrice: '$540.00',
+    deal: 'Últimas piezas',
+    img: imgBolso.src,
+    videoWebm: '/videos/manglar-live-presentadora.webm',
+    videoMp4: '/videos/manglar-live-presentadora.mp4',
+    poster: poster.src,
+    feed: [
+      ['Valeria P.', '¿Le cabe una libreta o tablet?'],
+      ['Andrés', '¿Cuánto tarda el envío a CDMX?'],
+      ['Rocío', '¿Trae correa ajustable?'],
+      ['Miguel A.', 'Excelente precio para regalo'],
+      ['Itzel', 'Lo acabo de pedir ✨'],
+    ],
+  },
+];
+
+const initialChat = [
+  { name: 'Ana', msg: '¿Tienen talla M?', c: '#f4a3b5', star: true },
+  { name: 'Luis R.', msg: '¿Hacen envíos a Monterrey?', c: '#8fb3e8' },
+  { name: 'Sofi G.', msg: '¿Qué otros colores hay?', c: '#f6c48a' },
+  { name: 'Carlos M.', msg: '¿El suéter es de algodón?', c: '#9fd8b8' },
+];
 ---
 
-<section id="tiktok-live" class="section section--muted live" aria-labelledby="tiktok-live-title">
+<section id="tiktok-live" class:list={['section live', !hero && 'section--muted']} aria-labelledby="tiktok-live-title">
+  <div class="live__glow" aria-hidden="true"></div>
   <div class="container">
     <div class="live__top">
-      <SectionHeader id="tiktok-live-title" eyebrow={liveService.eyebrow} title={liveService.title} lead={liveService.lead}>
+      <SectionHeader as={hero ? 'h1' : 'h2'} id="tiktok-live-title" eyebrow={eyebrow} title={title} lead={liveService.lead}>
         <ul class="check-list live__highlights" role="list">
           {liveService.highlights.map((h) => <li><Icon name="check" size={16} />{h}</li>)}
         </ul>
-        <a
-          class="btn btn--primary btn--lg"
-          href={whatsappLink(liveService.whatsappMessage)}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-track="cta_live_click"
-          data-track-label="live_home"
-        >
-          {liveService.cta}<Icon name="arrowRight" size={18} />
-        </a>
+        <div class="live__cta-row">
+          <a
+            class="btn btn--primary btn--lg"
+            href={whatsappLink(liveService.whatsappMessage)}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="cta_live_click"
+            data-track-label={trackLabel}
+          >
+            {liveService.cta}<Icon name="arrowRight" size={18} />
+          </a>
+          {showMoreLink && (
+            <a class="live__more" href="/tiktok-live/">Cómo funciona nuestro servicio<Icon name="arrowRight" size={16} /></a>
+          )}
+        </div>
       </SectionHeader>
 
-      <div class="live-mock" data-reveal>
-        <Image
-          src={presenter}
-          alt="Ejemplo ilustrativo de una transmisión de TikTok LIVE de Manglar con una presentadora y un producto anclado"
-          widths={[360, 640, 941]}
-          sizes="(max-width: 640px) 80vw, 320px"
-          format="webp"
-          quality={85}
-          loading="lazy"
-        />
-      </div>
+      <figure class="live-mock-fig" data-live-stage data-demos={JSON.stringify(liveDemos)}>
+        <div class="live-mock" data-reveal data-live-mock role="region" aria-label="Simulador interactivo de TikTok LIVE de Manglar">
+          <video class="live-mock__video" muted loop playsinline preload="none" data-poster={poster.src} aria-hidden="true">
+            <source data-src="/videos/manglar-live-presentadora.webm" type="video/webm" />
+            <source data-src="/videos/manglar-live-presentadora.mp4" type="video/mp4" />
+          </video>
+
+          <!-- Controles flotantes interactivos sobre el teléfono -->
+          <div class="live-mock__overlay-actions">
+            <button type="button" class="live-fab live-fab--like" data-live-like aria-label="Enviar me gusta en el simulador">
+              <span aria-hidden="true">♥</span>
+            </button>
+          </div>
+
+          <div class="tt" aria-hidden="true">
+            <div class="tt__top">
+              <div class="tt__host">
+                <span class="tt__logo">M</span>
+                <span class="tt__host-txt"><b>Manglar LIVE</b><small><span data-likes>11.5K</span> me gusta</small></span>
+                <span class="tt__follow">+ Seguir</span>
+              </div>
+              <div class="tt__right">
+                <span class="tt__av" style="--c:#f4a3b5">A</span><span class="tt__av" style="--c:#8fb3e8">L</span>
+                <span class="tt__viewers"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg><span data-viewers>2.3K</span></span>
+                <span class="tt__x">✕</span>
+              </div>
+            </div>
+            <div class="tt__pills">
+              <span class="tt__pill tt__pill--live">● EN VIVO</span>
+              <span class="tt__pill">🛒 Compras en vivo</span>
+              <span class="tt__pill tt__pill--end">⚡ <span data-flash-timer>04:59</span></span>
+            </div>
+            <div class="tt__hearts" data-hearts></div>
+            <ul class="tt__chat" data-chat>
+              {initialChat.map((m) => (
+                <li class="tt__msg">
+                  <span class="tt__av" style={`--c:${m.c}`}>{m.name[0]}</span>
+                  <span><em>{m.name}{m.star && ' ✨'}</em>{m.msg}</span>
+                </li>
+              ))}
+              <li class="tt__msg tt__msg--join"><span class="tt__av tt__av--wave">👋</span><span>Mariana B. se unió</span></li>
+            </ul>
+            <div class="tt__card" data-product-card>
+              <img src={liveDemos[0].img} alt="" width="60" height="60" loading="lazy" data-card-img />
+              <div class="tt__card-body">
+                <b data-card-name>{liveDemos[0].productName}</b>
+                <span class="tt__deal" data-card-deal>{liveDemos[0].deal}</span>
+                <span class="tt__price"><strong data-card-price>{liveDemos[0].price}</strong><s data-card-old>{liveDemos[0].oldPrice}</s></span>
+              </div>
+              <span class="tt__card-x">✕</span>
+              <span class="tt__buy">Comprar</span>
+            </div>
+            <div class="tt__bar">
+              <span class="tt__input">Escribe algo... <i>☺</i></span>
+              <span class="tt__act"><i>👥</i>Varios i...</span>
+              <span class="tt__act"><i>🪙</i>Recargar</span>
+              <span class="tt__act"><i>🎁</i>Regalo</span>
+              <span class="tt__act"><i>↪</i><span data-shares>124</span></span>
+            </div>
+          </div>
+        </div>
+      </figure>
     </div>
 
-    <div class="live__phases">
-      {liveService.phases.map((phase, i) => (
-        <article class="benefit live-phase" data-reveal style={`--delay:${i * 60}ms`}>
-          <p class="live-phase__label">0{i + 1} · {phase.label}</p>
-          <h3>{phase.title}</h3>
-          <p>{phase.desc}</p>
-          <ul class="check-list" role="list">
-            {phase.points.map((pt) => <li><Icon name="check" size={16} />{pt}</li>)}
-          </ul>
-        </article>
-      ))}
-    </div>
-    <p class="fine-print">{liveService.note}</p>
+    {showPhases && (
+      <>
+        <div class="live__phases">
+          {liveService.phases.map((phase, i) => (
+            <article class="benefit live-phase" data-reveal style={`--delay:${i * 60}ms`}>
+              <p class="live-phase__label">0{i + 1} · {phase.label}</p>
+              <h3>{phase.title}</h3>
+              <p>{phase.desc}</p>
+              <ul class="check-list" role="list">
+                {phase.points.map((pt) => <li><Icon name="check" size={16} />{pt}</li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+        <p class="fine-print">{liveService.note}</p>
+      </>
+    )}
   </div>
 </section>
+
+<script>
+  const COLORS = ['#f4a3b5', '#8fb3e8', '#f6c48a', '#9fd8b8', '#c9a7f0', '#f0a58f'];
+  const JOINS = ['Sofía L.', 'Emilio R.', 'Itzel', 'Diego V.'];
+  const fmt = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1) + 'K' : String(n));
+
+  interface LiveDemo {
+    id: string;
+    shortLabel: string;
+    productName: string;
+    price: string;
+    oldPrice: string;
+    deal: string;
+    img: string;
+    videoWebm: string;
+    videoMp4: string;
+    poster: string;
+    feed: [string, string][];
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-live-stage]').forEach((stage) => {
+    const mock = stage.querySelector<HTMLElement>('[data-live-mock]')!;
+    const video = mock.querySelector('video')!;
+    // El póster se pide solo cuando el simulador está por entrar en pantalla (no en la carga inicial)
+    const posterObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      video.poster = video.dataset.poster!;
+      posterObserver.disconnect();
+    }, { rootMargin: '800px 0px' });
+    posterObserver.observe(mock);
+    const chat = mock.querySelector<HTMLElement>('[data-chat]')!;
+    const hearts = mock.querySelector<HTMLElement>('[data-hearts]')!;
+    const viewersEl = mock.querySelector<HTMLElement>('[data-viewers]')!;
+    const likesEl = mock.querySelector<HTMLElement>('[data-likes]')!;
+    const timerEl = mock.querySelector<HTMLElement>('[data-flash-timer]');
+    const likeBtn = mock.querySelector<HTMLButtonElement>('[data-live-like]');
+    const card = mock.querySelector<HTMLElement>('[data-product-card]');
+    const cardImg = mock.querySelector<HTMLImageElement>('[data-card-img]');
+    const cardName = mock.querySelector<HTMLElement>('[data-card-name]');
+    const cardDeal = mock.querySelector<HTMLElement>('[data-card-deal]');
+    const cardPrice = mock.querySelector<HTMLElement>('[data-card-price]');
+    const cardOld = mock.querySelector<HTMLElement>('[data-card-old]');
+    const pills = stage.querySelectorAll<HTMLButtonElement>('[data-demo-idx]');
+    const prevBtn = stage.querySelector<HTMLButtonElement>('[data-demo-prev]');
+    const nextBtn = stage.querySelector<HTMLButtonElement>('[data-demo-next]');
+
+    const demos: LiveDemo[] = JSON.parse(stage.dataset.demos || '[]');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let currentIdx = 0;
+    let viewers = 2300;
+    let likes = 11500;
+    let msgIdx = 0;
+    let joinIdx = 0;
+    let countdown = 299;
+    let loaded = false;
+    const timers: number[] = [];
+
+    const addMsg = () => {
+      const demo = demos[currentIdx];
+      if (!demo) return;
+      const li = document.createElement('li');
+      li.className = 'tt__msg tt__msg--in';
+      const join = Math.random() < 0.2;
+      const av = document.createElement('span');
+      av.className = 'tt__av';
+      const txt = document.createElement('span');
+      if (join) {
+        av.classList.add('tt__av--wave');
+        av.textContent = '👋';
+        txt.textContent = `${JOINS[joinIdx++ % JOINS.length]} se unió`;
+        li.classList.add('tt__msg--join');
+      } else {
+        const [name, msg] = demo.feed[msgIdx++ % demo.feed.length];
+        av.style.setProperty('--c', COLORS[msgIdx % COLORS.length]);
+        av.textContent = name[0];
+        const em = document.createElement('em');
+        em.textContent = name;
+        txt.append(em, msg);
+      }
+      li.append(av, txt);
+      chat.append(li);
+      while (chat.children.length > 5) chat.firstElementChild!.remove();
+    };
+
+    const addHeart = (boost = 1) => {
+      const h = document.createElement('span');
+      h.className = 'tt__heart';
+      h.style.setProperty('--x', `${Math.round(Math.random() * 34 - 17)}px`);
+      h.style.setProperty('--h', `${335 + Math.round(Math.random() * 25)}`);
+      h.addEventListener('animationend', () => h.remove());
+      hearts.append(h);
+      likes += boost;
+      likesEl.textContent = fmt(likes);
+    };
+
+    const tickViewers = () => {
+      viewers = Math.max(2100, viewers + Math.round(Math.random() * 60 - 20));
+      viewersEl.textContent = fmt(viewers);
+    };
+
+    const tickCountdown = () => {
+      countdown = countdown > 1 ? countdown - 1 : 299;
+      if (timerEl) {
+        const mins = String(Math.floor(countdown / 60)).padStart(2, '0');
+        const secs = String(countdown % 60).padStart(2, '0');
+        timerEl.textContent = `${mins}:${secs}`;
+      }
+    };
+
+    const switchDemo = (index: number) => {
+      if (!demos.length) return;
+      currentIdx = (index + demos.length) % demos.length;
+      const demo = demos[currentIdx];
+
+      pills.forEach((p) => {
+        const active = Number(p.dataset.demoIdx) === currentIdx;
+        p.classList.toggle('is-active', active);
+        p.setAttribute('aria-selected', String(active));
+      });
+
+      if (cardImg) cardImg.src = demo.img;
+      if (cardName) cardName.textContent = demo.productName;
+      if (cardDeal) cardDeal.textContent = demo.deal;
+      if (cardPrice) cardPrice.textContent = demo.price;
+      if (cardOld) cardOld.textContent = demo.oldPrice;
+
+      if (card) {
+        card.classList.remove('tt__card--pop');
+        void card.offsetWidth;
+        card.classList.add('tt__card--pop');
+      }
+
+      // Si el video de la escena es distinto al actual, lo cambia sin recargar innecesariamente
+      const sources = video.querySelectorAll('source');
+      if (loaded && sources[0] && !sources[0].src.endsWith(demo.videoWebm)) {
+        sources[0].src = demo.videoWebm;
+        if (sources[1]) sources[1].src = demo.videoMp4;
+        video.load();
+        video.play().catch(() => {});
+      }
+
+      countdown = 299;
+      tickCountdown();
+      msgIdx = 0;
+      addMsg();
+    };
+
+    pills.forEach((p) => p.addEventListener('click', () => switchDemo(Number(p.dataset.demoIdx))));
+    prevBtn?.addEventListener('click', () => switchDemo(currentIdx - 1));
+    nextBtn?.addEventListener('click', () => switchDemo(currentIdx + 1));
+
+
+    likeBtn?.addEventListener('click', () => {
+      for (let k = 0; k < 5; k++) {
+        window.setTimeout(() => addHeart(3), k * 75);
+      }
+      likeBtn.classList.remove('is-pop');
+      void likeBtn.offsetWidth;
+      likeBtn.classList.add('is-pop');
+    });
+
+    if (reduced) return;
+
+    const start = () => {
+      if (!loaded) {
+        video.querySelectorAll('source').forEach((s) => (s.src = s.dataset.src!));
+        video.load();
+        loaded = true;
+      }
+      video.play().catch(() => {});
+      timers.push(
+        window.setInterval(addMsg, 2200),
+        window.setInterval(() => addHeart(1 + Math.floor(Math.random() * 3)), 650),
+        window.setInterval(tickViewers, 1800),
+        window.setInterval(tickCountdown, 1000)
+      );
+    };
+    const stop = () => {
+      video.pause();
+      timers.splice(0).forEach(clearInterval);
+    };
+
+    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { rootMargin: '200px' }).observe(mock);
+  });
+</script>

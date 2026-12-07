@@ -35,6 +35,24 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['system-ui', 'sans-serif'],
     },
+    {
+      // Titular condensado, solo para el hero 3D del home
+      provider: fontProviders.google(),
+      name: 'Anton',
+      cssVariable: '--font-anton',
+      weights: [400],
+      subsets: ['latin'],
+      fallbacks: ['Impact', 'sans-serif'],
+    },
+    {
+      // Solo para la palabra LIVE del hero
+      provider: fontProviders.google(),
+      name: 'TikTok Sans',
+      cssVariable: '--font-tiktok',
+      weights: [800],
+      subsets: ['latin'],
+      fallbacks: ['system-ui', 'sans-serif'],
+    },
   ],
   vite: {
     plugins: [tailwindcss()],

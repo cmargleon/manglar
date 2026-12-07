@@ -1,6 +1,6 @@
 ---
 import PhotoBg from '../PhotoBg.astro';
-import bg from '../../assets/images/manglar-galeria-sueter-negro-mujer.jpg';
+import bg from '../../assets/images/manglar-galeria-sueter-negro-mujer.webp';
 import SectionHeader from '../SectionHeader.astro';
 import Icon from '../Icon.astro';
 import { plans, planIncludes, formatMXN, whatsappLink } from '../../data/site';
@@ -42,7 +42,7 @@ const { liveNote = false } = Astro.props;
             {[1, 2, 3].map((n) => <span class:list={{ 'is-on': n <= plan.marketplaces }}></span>)}
           </div>
           <a
-            href={whatsappLink(`Hola, me gustaría solicitar una ${plan.price ? 'diagnóstico' : 'propuesta'} para el plan ${plan.name} de Agencia Manglar.`)}
+            href={whatsappLink(`Hola, me gustaría solicitar ${plan.price ? 'un diagnóstico' : 'una propuesta'} para el plan ${plan.name} de Agencia Manglar.`)}
             target="_blank"
             rel="noopener noreferrer"
             class:list={['btn', 'btn--block', 'entry' in plan && plan.entry ? 'btn--primary' : 'btn--outline']}
