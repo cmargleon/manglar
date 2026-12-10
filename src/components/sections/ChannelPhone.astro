@@ -7,13 +7,12 @@ import type { ImageMetadata } from 'astro';
 import Icon from '../Icon.astro';
 import termoImg from '../../assets/images/manglar-termo-referencia.webp';
 import termoShein1 from '../../assets/images/manglar-termo-shein-1.webp';
-import termoShein2 from '../../assets/images/manglar-termo-shein-2.webp';
+import termoOriginal from '../../assets/images/manglar-galeria-botella-deportiva.webp';
 import termoShein3 from '../../assets/images/manglar-termo-shein-3.webp';
 import termoTiktok1 from '../../assets/images/manglar-termo-tiktok-1.webp';
 import termoTiktok2 from '../../assets/images/manglar-termo-tiktok-2.webp';
 import termoTiktok3 from '../../assets/images/manglar-termo-tiktok-3.webp';
 import termoMl1 from '../../assets/images/manglar-termo-ml-1.webp';
-import termoMl2 from '../../assets/images/manglar-termo-ml-2.webp';
 import termoMl3 from '../../assets/images/manglar-termo-ml-3.webp';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/images/manglar-sueter-basico-*.webp', { eager: true });
@@ -26,12 +25,13 @@ const opt = async (src: ImageMetadata, width: number, quality = 70) => {
 };
 
 // Fotos del termo: la referencia (botella sola, foto simple) y 3 tomas por canal generadas con IA (Runware,
-// Nano Banana 2.1) desde esa referencia, siguiendo las reglas de cada marketplace.
-const TERMO_PHOTOS = {
+// Nano Banana 2.1) desde esa referencia, siguiendo las reglas de cada marketplace. La foto original (persona
+// tomando de la botella) es la portada de SHEIN y la segunda de Mercado Libre.
+const TERMO_PHOTOS: Record<ChannelId, { id: string; src: ImageMetadata; label: string; pos?: string }[]> & { referencia: ImageMetadata } = {
   referencia: termoImg,
   shein: [
-    { id: 'frente', src: termoShein1, label: 'portada en estudio' },
-    { id: '34', src: termoShein2, label: 'en uso' },
+    { id: 'frente', src: termoOriginal, label: 'portada en uso' },
+    { id: '34', src: termoShein1, label: 'en estudio' },
     { id: 'detalle', src: termoShein3, label: 'detalle de la tapa' },
   ],
   tiktok: [
@@ -41,7 +41,7 @@ const TERMO_PHOTOS = {
   ],
   ml: [
     { id: 'frente', src: termoMl1, label: 'portada en fondo blanco' },
-    { id: '34', src: termoMl2, label: 'detalle' },
+    { id: '34', src: termoOriginal, label: 'en uso', pos: 'center 35%' },
     { id: 'detalle', src: termoMl3, label: 'escala en la mano' },
   ],
 };
@@ -323,6 +323,7 @@ const swatchPhotos = Object.fromEntries(
                         loading="lazy"
                         decoding="async"
                         class="cp-shot__img"
+                        style={s.pos ? `object-position:${s.pos};` : undefined}
                         data-cp-img="objetos"
                         data-s={s.id}
                       />
@@ -493,7 +494,7 @@ const swatchPhotos = Object.fromEntries(
   .cp-top__search { flex: 1; padding: 6px 11px; border-radius: 999px; background: #f1f1f3; font-size: .7rem; color: #77777f; }
   .cp-top__cart { flex: none; color: #121216; }
 
-  .cp-shot { position: relative; flex: none; overflow: hidden; background: #fff; }
+  .cp-shot { position: relative; flex: none; overflow: hidden; background: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .cp-shot__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity .6s var(--ease), transform .9s var(--ease); }
   .cp-shot__img.is-on { opacity: 1; transform: none; }
   .cp-shot__count { position: absolute; right: 10px; bottom: 10px; padding: 3px 9px; border-radius: 999px; background: rgba(18, 18, 22, .6); color: #fff; font-size: .68rem; }
@@ -807,6 +808,17 @@ const swatchPhotos = Object.fromEntries(
       b.addEventListener('click', () => {
         lockForever();
         state.shot = b.dataset.cpShot!;
+        apply();
+      })
+    );
+
+    // Tocar la foto del celular pasa a la toma siguiente (y vuelve a la primera después de la última)
+    all('.cp-shot').forEach((shot) =>
+      shot.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('[data-cp-shot]')) return;
+        lockForever();
+        const list = SHOTS[state.example];
+        state.shot = list[(list.indexOf(state.shot) + 1) % list.length];
         apply();
       })
     );
