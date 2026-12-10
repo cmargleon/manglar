@@ -2,28 +2,47 @@
 // Dos ejemplos en una sola sección: Ropa (suéter en 4 colores) y Objetos (termo deportivo).
 // La foto que envía el cliente y cómo queda su ficha en el celular en cada marketplace.
 // Dos tomas por canal que alternan solas, y rotación automática entre Ropa y Objetos (~4.5 s).
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Icon from '../Icon.astro';
-import termoImg from '../../assets/images/manglar-galeria-botella-deportiva.webp';
+import termoImg from '../../assets/images/manglar-termo-referencia.webp';
+import termoShein1 from '../../assets/images/manglar-termo-shein-1.webp';
+import termoShein2 from '../../assets/images/manglar-termo-shein-2.webp';
+import termoShein3 from '../../assets/images/manglar-termo-shein-3.webp';
+import termoTiktok1 from '../../assets/images/manglar-termo-tiktok-1.webp';
+import termoTiktok2 from '../../assets/images/manglar-termo-tiktok-2.webp';
+import termoTiktok3 from '../../assets/images/manglar-termo-tiktok-3.webp';
+import termoMl1 from '../../assets/images/manglar-termo-ml-1.webp';
+import termoMl2 from '../../assets/images/manglar-termo-ml-2.webp';
+import termoMl3 from '../../assets/images/manglar-termo-ml-3.webp';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/images/manglar-sueter-basico-*.webp', { eager: true });
 const img = (name: string) => files[`../../assets/images/manglar-sueter-basico-${name}.webp`].default;
+const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
 
-// Fotos del termo en un solo lugar para reemplazarlas fácilmente por las reales:
+const opt = async (src: ImageMetadata, width: number, quality = 70) => {
+  const res = await getImage({ src, width, format: 'webp', quality });
+  return { src: res.src, width: Number(res.attributes.width) || width, height: Number(res.attributes.height) || width };
+};
+
+// Fotos del termo: la referencia (botella sola, foto simple) y 3 tomas por canal generadas con IA (Runware,
+// Nano Banana 2.1) desde esa referencia, siguiendo las reglas de cada marketplace.
 const TERMO_PHOTOS = {
   referencia: termoImg,
   shein: [
-    { id: 'frente', src: termoImg, label: 'portada', pos: 'center 25%' },
-    { id: '34', src: termoImg, label: 'detalle', pos: '62% 48%' },
+    { id: 'frente', src: termoShein1, label: 'portada en estudio' },
+    { id: '34', src: termoShein2, label: 'en uso' },
+    { id: 'detalle', src: termoShein3, label: 'detalle de la tapa' },
   ],
   tiktok: [
-    { id: 'frente', src: termoImg, label: 'en uso', pos: 'center 35%' },
-    { id: '34', src: termoImg, label: 'primer plano', pos: '52% 52%' },
+    { id: 'frente', src: termoTiktok1, label: 'portada en fondo blanco' },
+    { id: '34', src: termoTiktok2, label: 'en uso' },
+    { id: 'detalle', src: termoTiktok3, label: 'escena en el gimnasio' },
   ],
   ml: [
-    { id: 'frente', src: termoImg, label: 'portada', pos: 'center 42%' },
-    { id: '34', src: termoImg, label: 'detalle y escala', pos: '58% 30%' },
+    { id: 'frente', src: termoMl1, label: 'portada en fondo blanco' },
+    { id: '34', src: termoMl2, label: 'detalle' },
+    { id: 'detalle', src: termoMl3, label: 'escala en la mano' },
   ],
 };
 
@@ -88,7 +107,38 @@ const shots = [
 const ropaTitle = 'Suéter de punto cuello alto';
 const ropaTotal = colors.length * channels.length * shots.length;
 const objetoTitle = 'Termo deportivo 750 ml';
-const objetoTotal = channels.length * shots.length;
+const objetoShots = TERMO_PHOTOS.shein.length;
+const objetoTotal = channels.length * objetoShots;
+
+// Pre-genera las variantes optimizadas una sola vez en build (sin fallback de 1200px)
+const refPhotos = Object.fromEntries(
+  await Promise.all(colors.map(async (c) => [c.id, await opt(img(`prenda-${c.id}`), 480, 70)]))
+);
+const termoRef = await opt(termoImg, 480, 70);
+const termoShots = Object.fromEntries(
+  await Promise.all(
+    channels.flatMap((ch) => TERMO_PHOTOS[ch.id].map(async (s) => [`${ch.id}-${s.id}`, await opt(s.src, 560, 70)]))
+  )
+);
+const thumbRopa = await opt(img('prenda-oliva'), 112, 68);
+const thumbObj = await opt(termoImg, 112, 68);
+
+const shotPhotos = Object.fromEntries(
+  await Promise.all(
+    channels.flatMap((ch) =>
+      colors.flatMap((c) =>
+        shots.map(async (s) => [`${ch.id}-${c.id}${s.suffix}`, await opt(img(`${ch.id}-${c.id}${s.suffix}`), 560, 70)])
+      )
+    )
+  )
+);
+const swatchPhotos = Object.fromEntries(
+  await Promise.all(
+    channels.flatMap((ch) =>
+      colors.map(async (c) => [`${ch.id}-${c.id}`, await opt(img(`${ch.id}-${c.id}`), 112, 68)])
+    )
+  )
+);
 ---
 
 <section
@@ -123,23 +173,35 @@ const objetoTotal = channels.length * shots.length;
             <!-- Referencia: Ropa -->
             <div class="cp-ref__layer is-on" data-cp-ref="ropa">
               <div class="cp-ref__track" data-cp-track>
-                {colors.map((c) => (
-                  <Image src={img(`prenda-${c.id}`)} alt={`Foto simple del suéter color ${c.name.toLowerCase()}`} widths={[280, 480]} sizes="240px" format="webp" quality={80} loading="lazy" />
-                ))}
+                {colors.map((c, i) => {
+                  const p = refPhotos[c.id];
+                  return (
+                    <img
+                      src={i === 0 ? p.src : BLANK_GIF}
+                      data-src={i === 0 ? undefined : p.src}
+                      data-cp-ref-c={c.id}
+                      width={p.width}
+                      height={p.height}
+                      alt={`Foto simple del suéter color ${c.name.toLowerCase()}`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  );
+                })}
               </div>
               <span class="cp-ref__stamp">Referencia · <b data-cp-colorname>Oliva</b></span>
             </div>
 
             <!-- Referencia: Objeto -->
             <div class="cp-ref__layer cp-ref__layer--obj" data-cp-ref="objetos" inert>
-              <Image
-                src={TERMO_PHOTOS.referencia}
+              <img
+                src={BLANK_GIF}
+                data-src={termoRef.src}
+                width={termoRef.width}
+                height={termoRef.height}
                 alt="Foto simple del termo deportivo"
-                widths={[280, 480]}
-                sizes="240px"
-                format="webp"
-                quality={80}
                 loading="lazy"
+                decoding="async"
                 class="cp-ref__obj-img"
               />
               <span class="cp-ref__stamp">Referencia · <b>Termo</b></span>
@@ -156,7 +218,7 @@ const objetoTotal = channels.length * shots.length;
               aria-label="Ver ejemplo de ropa"
             >
               <span class="cp-ex__thumb">
-                <Image src={img('prenda-oliva')} alt="" widths={[80, 140]} sizes="36px" format="webp" quality={70} loading="lazy" />
+                <img src={thumbRopa.src} width={thumbRopa.width} height={thumbRopa.height} alt="" loading="lazy" decoding="async" />
               </span>
               <span class="cp-ex__label">Ropa</span>
               <span class="cp-ex__bar" aria-hidden="true"></span>
@@ -169,7 +231,7 @@ const objetoTotal = channels.length * shots.length;
               aria-label="Ver ejemplo de objeto"
             >
               <span class="cp-ex__thumb cp-ex__thumb--obj">
-                <Image src={TERMO_PHOTOS.referencia} alt="" widths={[80, 140]} sizes="36px" format="webp" quality={70} loading="lazy" />
+                <img src={thumbObj.src} width={thumbObj.width} height={thumbObj.height} alt="" loading="lazy" decoding="async" />
               </span>
               <span class="cp-ex__label">Objetos</span>
               <span class="cp-ex__bar" aria-hidden="true"></span>
@@ -228,43 +290,57 @@ const objetoTotal = channels.length * shots.length;
 
                 <div class="cp-shot cp-anim" style={`--i:${ch.id === 'ml' ? 2 : 1}`}>
                   {/* Fotos del suéter */}
-                  {colors.flatMap((c, cIdx) => shots.map((s, sIdx) => (
-                    <Image
-                      src={img(`${ch.id}-${c.id}${s.suffix}`)}
-                      alt={`Suéter ${c.name.toLowerCase()} en modelo, ${s.label}, para ${ch.name}`}
-                      widths={[320, 640]}
-                      sizes="300px"
-                      format="webp"
-                      quality={80}
-                      loading="lazy"
-                      class:list={['cp-shot__img', cIdx === 0 && sIdx === 0 && 'is-on']}
-                      data-cp-img="ropa"
-                      data-c={c.id}
-                      data-s={s.id}
-                    />
-                  )))}
+                  {colors.flatMap((c, cIdx) => shots.map((s, sIdx) => {
+                    const p = shotPhotos[`${ch.id}-${c.id}${s.suffix}`];
+                    const eager = chIdx === 0 && cIdx === 0 && sIdx === 0;
+                    return (
+                      <img
+                        src={eager ? p.src : BLANK_GIF}
+                        data-src={eager ? undefined : p.src}
+                        width={p.width}
+                        height={p.height}
+                        alt={`Suéter ${c.name.toLowerCase()} en modelo, ${s.label}, para ${ch.name}`}
+                        loading="lazy"
+                        decoding="async"
+                        class:list={['cp-shot__img', cIdx === 0 && sIdx === 0 && 'is-on']}
+                        data-cp-img="ropa"
+                        data-c={c.id}
+                        data-s={s.id}
+                      />
+                    );
+                  }))}
 
                   {/* Fotos del termo */}
-                  {TERMO_PHOTOS[ch.id].map((s) => (
-                    <Image
-                      src={s.src}
-                      alt={`${objetoTitle}, ${s.label}, para ${ch.name}`}
-                      widths={[320, 640]}
-                      sizes="300px"
-                      format="webp"
-                      quality={80}
-                      loading="lazy"
-                      class="cp-shot__img"
-                      style={`object-position:${s.pos};`}
-                      data-cp-img="objetos"
-                      data-s={s.id}
-                    />
-                  ))}
+                  {TERMO_PHOTOS[ch.id].map((s) => {
+                    const p = termoShots[`${ch.id}-${s.id}`];
+                    return (
+                      <img
+                        src={BLANK_GIF}
+                        data-src={p.src}
+                        width={p.width}
+                        height={p.height}
+                        alt={`${objetoTitle}, ${s.label}, para ${ch.name}`}
+                        loading="lazy"
+                        decoding="async"
+                        class="cp-shot__img"
+                        data-cp-img="objetos"
+                        data-s={s.id}
+                      />
+                    );
+                  })}
 
-                  <span class="cp-shot__count" aria-hidden="true"><b data-cp-shotnum>1</b>/2</span>
+                  <span class="cp-shot__count" aria-hidden="true"><b data-cp-shotnum>1</b>/<span data-cp-shottotal>{shots.length}</span></span>
                   <span class="cp-shot__dots">
-                    {shots.map((s, sIdx) => (
-                      <button type="button" class:list={[sIdx === 0 && 'is-active']} data-cp-shot={s.id} aria-label={`Ver toma ${sIdx + 1}`} aria-pressed={sIdx === 0 ? 'true' : 'false'}></button>
+                    {TERMO_PHOTOS[ch.id].map((s, sIdx) => (
+                      <button
+                        type="button"
+                        class:list={[sIdx === 0 && 'is-active']}
+                        data-cp-shot={s.id}
+                        data-cp-only={sIdx >= shots.length ? 'objetos' : undefined}
+                        hidden={sIdx >= shots.length}
+                        aria-label={`Ver toma ${sIdx + 1}`}
+                        aria-pressed={sIdx === 0 ? 'true' : 'false'}
+                      ></button>
                     ))}
                   </span>
                 </div>
@@ -280,11 +356,22 @@ const objetoTotal = channels.length * shots.length;
                   <div class="cp-colors cp-anim" style="--i:5" data-cp-only="ropa">
                     <span>Color: <b data-cp-colorname>Oliva</b></span>
                     <div>
-                      {colors.map((c, i) => (
-                        <button type="button" class:list={['cp-colors__btn', i === 0 && 'is-active']} data-cp-color={c.id} aria-label={c.name} aria-pressed={i === 0 ? 'true' : 'false'}>
-                          <Image src={img(`${ch.id}-${c.id}`)} alt="" widths={[80, 140]} sizes="44px" format="webp" quality={70} loading="lazy" />
-                        </button>
-                      ))}
+                      {colors.map((c, i) => {
+                        const p = swatchPhotos[`${ch.id}-${c.id}`];
+                        return (
+                          <button type="button" class:list={['cp-colors__btn', i === 0 && 'is-active']} data-cp-color={c.id} aria-label={c.name} aria-pressed={i === 0 ? 'true' : 'false'}>
+                            <img
+                              src={chIdx === 0 ? p.src : BLANK_GIF}
+                              data-src={chIdx === 0 ? undefined : p.src}
+                              width={p.width}
+                              height={p.height}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -327,7 +414,7 @@ const objetoTotal = channels.length * shots.length;
         </div>
         <div class="cp-metrics" data-cp-only="objetos" hidden inert>
           <p class="cp-count"><b>1</b> foto tuya <span aria-hidden="true">→</span> <b>{objetoTotal}</b> fotos listas</p>
-          <p class="cp-breakdown">1 objeto × {channels.length} canales × {shots.length} tomas</p>
+          <p class="cp-breakdown">1 objeto × {channels.length} canales × {objetoShots} tomas</p>
         </div>
         <p class="cp-note">Fotos con IA revisadas por nuestro equipo. Vista ilustrativa de la ficha en el celular.</p>
       </div>
@@ -370,7 +457,7 @@ const objetoTotal = channels.length * shots.length;
   .cp-ex__thumb--obj img { mix-blend-mode: normal; }
   .cp-ex__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cp-ex__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--brand); transform: scaleX(0); transform-origin: left; opacity: 0; pointer-events: none; }
-  .cp.is-rotating .cp-ex.is-active .cp-ex__bar { opacity: 1; animation: cp-prog 4.5s linear forwards; }
+  .cp.is-rotating .cp-ex.is-active .cp-ex__bar { opacity: 1; animation: cp-prog var(--cp-example-ms, 4.5s) linear forwards; }
   @keyframes cp-prog { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
   .cp-ref__nav { display: flex; align-items: center; justify-content: center; margin-top: 14px; }
@@ -523,10 +610,11 @@ const objetoTotal = channels.length * shots.length;
 
   const NAMES: Record<string, string> = { oliva: 'Oliva', negro: 'Negro', azul: 'Azul', crema: 'Crema' };
   const ORDER = Object.keys(NAMES);
-  const SHOTS = ['frente', '34'];
+  // Ropa: 2 tomas por canal; objeto: 3. Cada ejemplo dura lo que tardan sus tomas en pasar una vez.
+  const SHOTS: Record<Example, string[]> = { ropa: ['frente', '34'], objetos: ['frente', '34', 'detalle'] };
   const EXAMPLES: Example[] = ['ropa', 'objetos'];
-  const EXAMPLE_MS = 4500;
   const SHOT_MS = 2250;
+  const exampleMs = (example: Example) => SHOTS[example].length * SHOT_MS;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   document.querySelectorAll<HTMLElement>('[data-cp]').forEach((root) => {
@@ -544,6 +632,42 @@ const objetoTotal = channels.length * shots.length;
 
     const track = root.querySelector<HTMLElement>('[data-cp-track]');
     const all = <T extends HTMLElement>(sel: string) => root.querySelectorAll<T>(sel);
+    const hydrate = (img: HTMLImageElement | null | undefined) => {
+      if (img && img.dataset.src) {
+        img.src = img.dataset.src;
+        img.removeAttribute('data-src');
+      }
+    };
+    const hydrateActive = () => {
+      const isRopa = state.example === 'ropa';
+      if (isRopa) {
+        hydrate(root.querySelector<HTMLImageElement>(`[data-cp-ref-c="${state.color}"]`));
+      } else {
+        hydrate(root.querySelector<HTMLImageElement>('[data-cp-ref="objetos"] img[data-src]'));
+      }
+      const screen = root.querySelector<HTMLElement>(`[data-cp-screen="${state.channel}"]`);
+      if (screen) {
+        screen.querySelectorAll<HTMLImageElement>('.cp-colors__btn img[data-src]').forEach(hydrate);
+        const sel = isRopa
+          ? `[data-cp-img="ropa"][data-c="${state.color}"]`
+          : `[data-cp-img="objetos"]`;
+        screen.querySelectorAll<HTMLImageElement>(sel).forEach(hydrate);
+      }
+    };
+    let warmed = false;
+    const warmNextAuto = () => {
+      if (warmed) return;
+      warmed = true;
+      hydrateActive();
+      // Precarga en segundo plano las tomas de la rotación automática (sin bloquear la carga inicial)
+      const load = () => {
+        hydrate(root.querySelector<HTMLImageElement>('[data-cp-ref="objetos"] img[data-src]'));
+        const screen = root.querySelector<HTMLElement>(`[data-cp-screen="${state.channel}"]`);
+        screen?.querySelectorAll<HTMLImageElement>('[data-cp-img="objetos"][data-src]').forEach(hydrate);
+      };
+      if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1500 });
+      else window.setTimeout(load, 400);
+    };
     const mark = (el: HTMLElement, active: boolean) => {
       el.classList.toggle('is-active', active);
       el.setAttribute('aria-pressed', String(active));
@@ -594,6 +718,7 @@ const objetoTotal = channels.length * shots.length;
           (isRopa ? i.dataset.c === state.color && i.dataset.s === state.shot : i.dataset.s === state.shot);
         i.classList.toggle('is-on', on);
       });
+      hydrateActive();
 
       all('[data-cp-text]').forEach((t) => {
         const show = t.dataset.cpText === `${state.example}:${state.channel}`;
@@ -604,12 +729,14 @@ const objetoTotal = channels.length * shots.length;
       all('[data-cp-colorname]').forEach((n) => (n.textContent = NAMES[state.color]));
       all('[data-cp-price]').forEach((n) => (n.textContent = isRopa ? '349' : '299'));
       all('[data-cp-search]').forEach((n) => (n.textContent = isRopa ? 'Suéter de punto' : 'Termo deportivo'));
-      all('[data-cp-shotnum]').forEach((n) => (n.textContent = String(SHOTS.indexOf(state.shot) + 1)));
+      all('[data-cp-shotnum]').forEach((n) => (n.textContent = String(SHOTS[state.example].indexOf(state.shot) + 1)));
+      all('[data-cp-shottotal]').forEach((n) => (n.textContent = String(SHOTS[state.example].length)));
+      root.style.setProperty('--cp-example-ms', `${exampleMs(state.example)}ms`);
       if (track) track.style.transform = `translateX(-${ORDER.indexOf(state.color) * 100}%)`;
     };
 
     const stopTimers = () => {
-      window.clearInterval(exampleTimer);
+      window.clearTimeout(exampleTimer);
       window.clearInterval(shotTimer);
       exampleTimer = 0;
       shotTimer = 0;
@@ -625,16 +752,26 @@ const objetoTotal = channels.length * shots.length;
       stopTimers();
       if (autoLocked || !isVisible) return;
       restartProgressBar();
-      shotTimer = window.setInterval(() => {
-        state.shot = SHOTS[(SHOTS.indexOf(state.shot) + 1) % SHOTS.length];
-        apply();
-      }, SHOT_MS);
-      exampleTimer = window.setInterval(() => {
-        state.example = EXAMPLES[(EXAMPLES.indexOf(state.example) + 1) % EXAMPLES.length];
-        state.shot = 'frente';
-        apply(true);
-        restartProgressBar();
-      }, EXAMPLE_MS);
+      const startShots = () => {
+        window.clearInterval(shotTimer);
+        shotTimer = window.setInterval(() => {
+          const list = SHOTS[state.example];
+          state.shot = list[(list.indexOf(state.shot) + 1) % list.length];
+          apply();
+        }, SHOT_MS);
+      };
+      const scheduleExample = () => {
+        exampleTimer = window.setTimeout(() => {
+          state.example = EXAMPLES[(EXAMPLES.indexOf(state.example) + 1) % EXAMPLES.length];
+          state.shot = 'frente';
+          apply(true);
+          restartProgressBar();
+          startShots();
+          scheduleExample();
+        }, exampleMs(state.example));
+      };
+      startShots();
+      scheduleExample();
     };
 
     all('[data-cp-example]').forEach((b) =>
@@ -677,8 +814,10 @@ const objetoTotal = channels.length * shots.length;
     new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
-        if (isVisible) startAuto();
-        else stopTimers();
+        if (isVisible) {
+          warmNextAuto();
+          startAuto();
+        } else stopTimers();
       },
       { threshold: 0.2 }
     ).observe(root);
