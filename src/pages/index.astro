@@ -1,14 +1,14 @@
 ---
+import { Font } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import HeroWorld from '../components/sections/HeroWorld.astro';
 import MarqueeStrip from '../components/sections/MarqueeStrip.astro';
 import ChannelPhone from '../components/sections/ChannelPhone.astro';
-import Marketplaces from '../components/sections/Marketplaces.astro';
 import Problems from '../components/sections/Problems.astro';
-import Services from '../components/sections/Services.astro';
-import Live from '../components/sections/Live.astro';
 import Gallery from '../components/sections/Gallery.astro';
-import Pricing from '../components/sections/Pricing.astro';
+import Team from '../components/sections/Team.astro';
+import PlanThumbBar from '../components/sections/lab-mercado-libre/PlanThumbBar.astro';
+import Contact from '../components/sections/Contact.astro';
 import Faq from '../components/sections/Faq.astro';
 import { faqs, liveService, plans, site, whatsappLink } from '../data/site';
 
@@ -22,7 +22,7 @@ const serviceSchema = {
   areaServed: { '@type': 'Country', name: 'México' },
   availableLanguage: 'es-MX',
   description:
-    'Fotografía comercial y optimización de catálogos, operación y diseño de tienda, gestión de campañas y promociones, y expansión a nuevos marketplaces: SHEIN, Mercado Libre y TikTok Shop. Incluye gestión de transmisiones de TikTok LIVE con presentador.',
+    'Fotografía comercial y optimización de catálogos, operación y diseño de tienda, gestión de campañas y promociones, y expansión a nuevos marketplaces: SHEIN, Mercado Libre y TikTok Shop. La gestión de TikTok LIVE se ofrece como un servicio aparte.',
   offers: plans.filter((plan) => plan.price).map((plan) => ({
     '@type': 'Offer',
     name: `Plan ${plan.name}`,
@@ -53,16 +53,23 @@ const liveSchema = {
 ---
 
 <Layout
-  title="Catálogos para marketplaces y TikTok LIVE | Agencia Manglar"
-  description="Operamos tu catálogo en SHEIN, Mercado Libre y TikTok Shop y conducimos tus transmisiones de TikTok LIVE con presentador incluido. Diagnóstico gratuito."
+  title="Agencia de TikTok LIVE y marketplaces en México | Agencia Manglar"
+  description="Agencia de TikTok LIVE en México: producimos tus transmisiones con presentador incluido y operamos tu catálogo en SHEIN, Mercado Libre y TikTok Shop."
   path="/"
-  faqItems={faqs}
+  ogImage="https://agenciamanglar.mx/og/inicio.jpg"
+  ogImageAlt="Agencia Manglar: TikTok LIVE con presentador incluido y catálogo en marketplaces operado por nuestro equipo"
   schema={[serviceSchema, liveSchema]}
+  faqItems={faqs}
 >
+  <Fragment slot="head">
+    <Font cssVariable="--font-anton" />
+    <Font cssVariable="--font-tiktok" />
+  </Fragment>
   <HeroWorld
     eyebrow="TikTok LIVE en México"
     titleLines={['Tu TikTok', 'LIVE']}
     subtitle={liveService.lead}
+    subtitleShort="Planeamos, producimos y conducimos tus sesiones de TikTok LIVE. Nuestro equipo pone al presentador."
     primaryLabel={liveService.cta}
     primaryHref={whatsappLink(liveService.whatsappMessage)}
     secondaryLabel="Cómo funciona el servicio"
@@ -77,12 +84,14 @@ const liveSchema = {
     ]}
   />
   <MarqueeStrip />
-  <Live showMoreLink showPhases={false} />
   <ChannelPhone />
   <Problems />
   <Gallery />
-  <Marketplaces paper />
-  <Services intro={false} />
-  <Pricing liveNote />
+  <Team />
+  <PlanThumbBar start="shein" home />
   <Faq items={faqs} />
+  <Contact
+    title="¿Qué quieres vender?"
+    lead="Revisamos tu catálogo y te orientamos sobre TikTok LIVE, marketplaces o ambos."
+  />
 </Layout>

@@ -1,0 +1,45 @@
+---
+// Piezas de texto del hero:
+//   title → titular (corto en móvil, el de site.ts desde 768 px)
+//   more  → subtítulo completo y enlace secundario (en móvil quedan bajo el pliegue)
+import './lab.css';
+import Icon from '../../Icon.astro';
+import { marketplacePages } from '../../../data/site';
+import { titleShort } from './data';
+
+interface Props { part: 'title' | 'more'; as?: 'h1' | 'h2'; small?: boolean }
+const { part, as: Tag = 'h2', small = false } = Astro.props;
+const page = marketplacePages['mercado-libre'];
+const cut = page.title.indexOf(',');
+---
+{part === 'title' && (
+  <Tag class:list={['mlx-ht', { 'mlx-ht--small': small }]}>
+    <span class="mlx-ht__short">{`${titleShort[0]} `}<span>{titleShort[1]}</span></span>
+    <span class="mlx-ht__full">{`${page.title.slice(0, cut + 1)} `}<span>{page.title.slice(cut + 1).trim()}</span></span>
+  </Tag>
+)}
+
+{part === 'more' && (
+  <div class="mlx-hmore">
+    <p>{page.subtitle}</p>
+    <a href="#planes">Ver planes<Icon name="arrowRight" size={16} /></a>
+  </div>
+)}
+
+<style is:global>
+  .mlx-ht { font-size: 2rem; line-height: 1.08; letter-spacing: -0.035em; font-weight: 500; text-wrap: balance; }
+  .mlx-ht--small { font-size: 1.625rem; line-height: 1.12; }
+  .mlx-ht span span { color: var(--text-muted); }
+  .mlx-ht__full { display: none; }
+  .mlx-hmore { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .mlx-hmore p { color: var(--text-muted); font-size: 1rem; line-height: 1.6; text-wrap: pretty; }
+  .mlx-hmore a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; color: var(--ink); font-family: var(--font-head); font-size: 0.9375rem; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px; }
+
+  @media (min-width: 768px) {
+    .mlx-ht, .mlx-ht--small { font-size: clamp(2.25rem, 1.2rem + 2.8vw, 3.5rem); line-height: 1.05; letter-spacing: -0.04em; }
+    .mlx-ht__short { display: none; }
+    .mlx-ht__full { display: inline; }
+    .mlx-hmore { margin-top: 0; padding-top: 0; border-top: 0; }
+    .mlx-hmore p { font-size: 1.0625rem; max-width: 52ch; }
+  }
+</style>

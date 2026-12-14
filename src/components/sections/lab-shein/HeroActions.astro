@@ -1,0 +1,30 @@
+---
+// Acciones comunes a los heroes: CTA primario a todo el ancho (52px+) y enlace secundario de 44px.
+// [data-ls-hero-cta] le dice a la barra del pulgar cuándo el CTA del hero sigue en pantalla.
+import Icon from '../../Icon.astro';
+import { mailtoLink } from '../../../data/site';
+import { heroCopy } from './data';
+
+interface Props { trackLabel: string }
+const { trackLabel } = Astro.props;
+---
+
+<div class="lsm-act">
+  <a href={mailtoLink()} class="btn btn--primary btn--lg lsm-act__cta" data-ls-hero-cta data-track="cta_diagnostico_click" data-track-label={trackLabel}>
+    {heroCopy.primaryLabel}<Icon name="arrowRight" size={18} />
+  </a>
+  <a href={heroCopy.secondaryHref} class="lsm-act__more">{heroCopy.secondaryLabel}<span aria-hidden="true">↓</span></a>
+</div>
+
+<style>
+  .lsm-act { display: grid; gap: 4px; }
+  .lsm-act__cta { width: 100%; }
+  .lsm-act__more {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
+    font-size: 0.9375rem; font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px;
+  }
+  @media (min-width: 640px) {
+    .lsm-act { grid-auto-flow: column; justify-content: start; align-items: center; gap: 24px; }
+    .lsm-act__cta { width: auto; }
+  }
+</style>

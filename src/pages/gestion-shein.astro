@@ -1,79 +1,36 @@
 ---
+// Rediseño mobile first (lab-shein) con las variantes elegidas: hero «Desliza y compara», «Texto que se
+// enciende» y «Las cuatro reglas». Ver docs/rediseno/investigacion-shein-mobile.md.
 import Layout from '../layouts/Layout.astro';
-import Hero from '../components/sections/Hero.astro';
-import TrustStrip from '../components/sections/TrustStrip.astro';
-import Problems from '../components/sections/Problems.astro';
-import Services from '../components/sections/Services.astro';
-import Benefits from '../components/sections/Benefits.astro';
-import Process from '../components/sections/Process.astro';
-import Gallery from '../components/sections/Gallery.astro';
-import Pricing from '../components/sections/Pricing.astro';
-import CtaBand from '../components/sections/CtaBand.astro';
+import HeroCompare from '../components/sections/lab-shein/HeroCompare.astro';
+import IgniteText from '../components/sections/lab-shein/IgniteText.astro';
+import PhotoRules from '../components/sections/lab-shein/PhotoRules.astro';
+import PlanThumbBar from '../components/sections/lab-mercado-libre/PlanThumbBar.astro';
 import Faq from '../components/sections/Faq.astro';
-import Contact from '../components/sections/Contact.astro';
-import PhotoGuide from '../components/sections/PhotoGuide.astro';
-import { faqs } from '../data/site';
-
-const pageFaqs = faqs.filter((f) =>
-  [
-    '¿Puedo contratar el servicio si ya vendo en SHEIN?',
-    '¿Quién mantiene el control de mis cuentas?',
-    '¿Puedo contratar varios marketplaces?',
-    '¿Qué incluye el precio mensual?',
-  ].includes(f.question)
-);
+import { sheinFaqs } from '../data/site';
 ---
 
 <Layout
-  title="Agencia SHEIN México: gestión de catálogo | Agencia Manglar"
-  description="Agencia especializada en SHEIN México. ¿Ya vendes en SHEIN? Delega fotografías, fichas y publicación de productos a un equipo especializado. Solicita un diagnóstico de tu catálogo."
+  title="Gestión de catálogo para vendedores SHEIN México | Agencia Manglar"
+  description="¿Ya vendes en SHEIN México? Delega la fotografía, las fichas y la publicación de tu catálogo a un equipo especializado. Diagnóstico sin costo."
   path="/gestion-shein/"
-  faqItems={pageFaqs}
+  ogImage="https://agenciamanglar.mx/og/gestion-shein.jpg"
+  ogImageAlt="Agencia Manglar: gestión de catálogo para quienes ya venden en SHEIN México"
+  faqItems={sheinFaqs}
   pageEvent="landing_view_gestion_shein"
-  nav="landing"
+  nav="inner"
 >
-  <Hero
-    eyebrow="Agencia SHEIN México · Para empresas que ya venden en SHEIN"
-    title="Externaliza la operación de tu catálogo en SHEIN."
-    subtitle="Preparamos tus fotografías, organizamos tus fichas y publicamos tus productos nuevos para que tu equipo deje de hacer trabajo repetitivo y se concentre en vender."
-    primaryLabel="Solicitar diagnóstico de mi catálogo"
-    secondaryLabel="Qué hacemos"
-    trackLabel="hero_gestion_shein"
-  />
-  <TrustStrip />
+  <!-- Hero elegido -->
+  <HeroCompare as="h1" />
 
-  <Problems
-    title="Tu equipo no debería pasar el día subiendo productos."
-    lead="Cuando el catálogo crece, la operación en SHEIN se vuelve una carga constante: nuevas temporadas, variantes, imágenes y correcciones que siempre compiten con otras prioridades."
-  />
+  <!-- Problema -->
+  <IgniteText />
 
-  <Benefits
-    eyebrow="Qué ganas"
-    title="Una operación de catálogo ordenada, sin ampliar tu equipo."
-    items={[
-      { icon: 'clock', title: 'Menos trabajo manual', desc: 'Tu equipo deja de preparar imágenes y capturar fichas una por una.' },
-      { icon: 'camera', title: 'Consistencia visual', desc: 'Criterios de imagen definidos por colección, aplicados a todo el catálogo.' },
-      { icon: 'upload', title: 'Lanzamientos más ágiles', desc: 'Un flujo establecido para preparar y publicar productos nuevos.' },
-    ]}
-  />
+  <!-- Demostración -->
+  <PhotoRules />
 
-  <Services
-    title="Lo que hacemos por tu catálogo en SHEIN."
-    lead="Trabajamos con tu cuenta, tus productos y tus criterios. Tú mantienes el control; nosotros nos encargamos de la ejecución."
-  />
-  <PhotoGuide marketplace="shein" muted />
-  <Gallery />
-  <Process />
-  <CtaBand
-    title="¿Cuánto tiempo dedica hoy tu equipo al catálogo?"
-    text="En el diagnóstico revisamos tu operación actual y te proponemos un alcance concreto."
-    label="Solicitar diagnóstico de mi catálogo"
-    trackLabel="banda_gestion_shein"
-  />
-  <Pricing />
-  <Faq items={pageFaqs} />
-  <Contact
-    title="Solicita el diagnóstico de tu catálogo en SHEIN."
-    lead="Cuéntanos cómo operas hoy tu catálogo y qué te gustaría delegar. Te contactamos para agendar una revisión sin costo."
-  />
+  <!-- Planes: misma sección que /mercado-libre/, con SHEIN marcado de inicio -->
+  <PlanThumbBar no="01" start="shein" />
+
+  <Faq items={sheinFaqs} />
 </Layout>

@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import shein from '../../assets/images/manglar-galeria-bolso-beige-mujer.webp';
 import meli from '../../assets/images/manglar-galeria-mochila-gris-hombre.webp';
 import tiktok from '../../assets/images/manglar-galeria-sueter-rayas-hombre.webp';
@@ -19,7 +19,7 @@ interface Props {
 }
 const {
   title = 'Una sola operación para tus marketplaces.',
-  lead = 'Acompañamos la operación de tu catálogo en los principales marketplaces de México, con criterios consistentes entre canales.',
+  lead = 'Acompañamos la operación de tu catálogo en los principales marketplaces de México, con criterios consistentes entre marketplaces.',
   paper = false,
 } = Astro.props;
 ---
@@ -32,7 +32,7 @@ const {
         <li data-reveal style={`--delay:${i * 60}ms`}>
           <a class="market-card market-card--link" href={marketplaceHref(m.id)}>
           <h3 class="market-card__name">{m.name}</h3>
-          <div class="market-card__photo"><Image src={photos[i % 3].src} alt={photos[i % 3].alt} widths={[400, 700]} sizes="(min-width: 768px) 33vw, 100vw" loading="lazy" /></div>
+          <div class="market-card__photo"><Picture src={photos[i % 3].src} alt={photos[i % 3].alt} widths={[400, 640]} sizes="(min-width: 768px) 33vw, 100vw" formats={['avif', 'webp']} fallbackFormat="webp" quality={72} loading="lazy" /></div>
           <p>{m.desc}</p>
           <span class="market-card__more">Ver servicio en {m.name}<Icon name="arrowRight" size={16} /></span>
           </a>

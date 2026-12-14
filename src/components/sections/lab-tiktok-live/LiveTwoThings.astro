@@ -1,0 +1,203 @@
+---
+// «Dos cosas»: tú pones dos, nosotros el resto. En el teléfono cabe en una pantalla (2 mosaicos contra 5 filas)
+// y el detalle sube como hoja inferior (<dialog>). ≥900px no hay hoja: el mismo detalle se pinta abierto.
+import Icon from '../../Icon.astro';
+import './screen.css';
+import { clientNeeds, includes, credits, gains, dockLabels } from './data';
+---
+
+<section class="ls-section two" aria-labelledby="two-title" data-two data-dock-label={dockLabels.host}>
+  <div class="container">
+    <header class="ls-head">
+      <p class="ls-label ls-label--tint">{clientNeeds.eyebrow}</p>
+      <h2 id="two-title" class="ls-h2">{clientNeeds.title}</h2>
+    </header>
+
+    <div class="two__grid">
+      <div class="two__you">
+        <p class="ls-label">Tú pones</p>
+        <ul class="two__tiles" role="list">
+          {clientNeeds.items.map((item, i) => (
+            <li>
+              <button type="button" class="two__tile" data-two-open aria-haspopup="dialog">
+                <span class="two__n" aria-hidden="true">{i + 1}</span>
+                <strong>{item.title}</strong>
+                <span class="two__tile-desc">{item.desc}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="two__us">
+        <p class="ls-label">Manglar pone</p>
+        <ul class="two__rows" role="list">
+          {includes.map((item) => <li><Icon name="check" size={18} /><span>{item}</span></li>)}
+        </ul>
+        <button type="button" class="two__more" data-two-open aria-haspopup="dialog">
+          Ver todo lo que incluye<Icon name="arrowRight" size={18} />
+        </button>
+      </div>
+    </div>
+
+    <dialog class="two__sheet" aria-labelledby="two-sheet-title" data-two-sheet>
+      <div class="two__sheet-in">
+        <div class="two__handle" data-two-handle>
+          <span aria-hidden="true"></span>
+          <p id="two-sheet-title" class="ls-label">Todo lo que incluye</p>
+          <button type="button" class="two__close" aria-label="Cerrar" data-two-close><Icon name="close" size={20} /></button>
+        </div>
+        <div class="two__detail">
+          <section class="two__block two__block--you">
+            <h3 class="ls-label ls-label--tint">Lo que necesitamos de ti</h3>
+            <ol role="list">
+              {clientNeeds.items.map((item, i) => (
+                <li><span class="two__n" aria-hidden="true">{i + 1}</span><div><strong>{item.title}</strong><p>{item.desc}</p></div></li>
+              ))}
+            </ol>
+          </section>
+          <section class="two__block">
+            <h3 class="ls-label ls-label--tint">Lo que pone Manglar</h3>
+            <ul class="two__credits" role="list">
+              {credits.map((c) => <li><span class="ls-label">{c.group}</span><span>{c.role}</span></li>)}
+            </ul>
+            <p class="two__rest">{clientNeeds.rest}</p>
+          </section>
+          <section class="two__block">
+            <h3 class="ls-label ls-label--tint">{gains.eyebrow}</h3>
+            <p class="two__gain-title">{gains.title}</p>
+            <ul class="two__gains" role="list">
+              {gains.items.map((g) => <li><strong>{g.title}</strong><p>{g.desc}</p></li>)}
+            </ul>
+          </section>
+        </div>
+      </div>
+    </dialog>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-two]').forEach((root) => {
+    const sheet = root.querySelector<HTMLDialogElement>('[data-two-sheet]')!;
+    const handle = root.querySelector<HTMLElement>('[data-two-handle]')!;
+    const inline = window.matchMedia('(min-width: 900px)');
+    const announce = (open: boolean) => document.dispatchEvent(new CustomEvent('ls:sheet', { detail: open }));
+
+    root.querySelectorAll('[data-two-open]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        if (inline.matches || sheet.open) return; // en escritorio el detalle ya está a la vista
+        sheet.showModal();
+        announce(true);
+      }),
+    );
+    root.querySelector('[data-two-close]')!.addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', (e) => e.target === sheet && sheet.close()); // tocar fuera
+    sheet.addEventListener('close', () => {
+      sheet.style.translate = '';
+      announce(false);
+    });
+    inline.addEventListener('change', () => inline.matches && sheet.open && sheet.close());
+
+    // Arrastrar el asa hacia abajo cierra la hoja
+    let startY = 0;
+    let dy = 0;
+    let dragging = false;
+    handle.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement).closest('button')) return;
+      dragging = true;
+      startY = e.clientY;
+      dy = 0;
+      handle.setPointerCapture(e.pointerId);
+      sheet.classList.add('is-dragging');
+    });
+    handle.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      dy = Math.max(0, e.clientY - startY);
+      sheet.style.translate = `0 ${dy}px`;
+    });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false;
+      sheet.classList.remove('is-dragging');
+      if (dy > 90) sheet.close();
+      else sheet.style.translate = '';
+    };
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+  });
+</script>
+
+<style>
+  /* 375px: el contraste completo (2 contra 5) en una pantalla */
+  .two__grid { display: grid; gap: 24px; }
+  .two__tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .two__tile { display: grid; align-content: space-between; gap: 18px; width: 100%; min-height: 148px; padding: 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--bg-soft); color: var(--ink); text-align: left; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .two__tile:active { background: var(--bg-sunk); }
+  .two__tile:focus-visible, .two__more:focus-visible, .two__close:focus-visible { outline: 2px solid var(--brand-tint); outline-offset: 2px; }
+  .two__n { font-family: var(--font-head); font-weight: 500; font-size: 3.5rem; line-height: 0.8; letter-spacing: -0.05em; color: var(--brand-tint); font-variant-numeric: tabular-nums; }
+  .two__tile strong { font-family: var(--font-head); font-weight: 500; font-size: 1.125rem; line-height: 1.15; letter-spacing: -0.02em; }
+  .two__tile-desc { display: none; }
+
+  .two__rows { margin: 10px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line-strong); }
+  .two__rows li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding-block: 8px; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 1rem; line-height: 1.3; }
+  .two__rows :global(svg) { flex: none; color: var(--brand); }
+  .two__more { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; margin-top: 12px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-family: var(--font-head); font-weight: 500; font-size: 1rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .two__more:active { background: var(--bg-sunk); }
+
+  /* Hoja inferior: sube hasta el 85% de la pantalla */
+  .two__sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 85svh; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--line-strong); border-radius: 12px 12px 0 0; background: var(--bg-soft); color: var(--text); overflow: hidden; }
+  .two__sheet[open] { display: flex; animation: two-up 0.35s var(--ease); }
+  .two__sheet.is-dragging { transition: none; }
+  .two__sheet::backdrop { background: rgba(0, 0, 0, 0.6); }
+  @keyframes two-up { from { translate: 0 100%; } }
+  .two__sheet-in { display: flex; flex-direction: column; width: 100%; max-height: 85svh; }
+  .two__handle { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 14px 8px 0 var(--gutter); border-bottom: 1px solid var(--line); touch-action: none; cursor: grab; }
+  .two__handle > span { position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--line-strong); }
+  .two__close { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+  .two__detail { overflow-y: auto; overscroll-behavior: contain; padding: 4px var(--gutter) calc(28px + env(safe-area-inset-bottom)); }
+
+  .two__block { padding-block: 22px; border-bottom: 1px solid var(--line); }
+  .two__block:last-child { border-bottom: 0; }
+  .two__block ol, .two__block ul { display: grid; margin: 12px 0 0; padding: 0; list-style: none; }
+  .two__block--you ol { gap: 16px; }
+  .two__block--you li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .two__block--you .two__n { font-size: 2.5rem; line-height: 0.9; }
+  .two__block strong { color: var(--ink); font-family: var(--font-head); font-weight: 500; font-size: 1.125rem; letter-spacing: -0.02em; }
+  .two__block li p { margin-top: 4px; color: var(--text-muted); font-size: 1rem; }
+  .two__credits li { display: grid; gap: 2px; padding-block: 12px; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 1rem; line-height: 1.3; }
+  .two__credits li:last-child { border-bottom: 0; }
+  .two__rest { margin-top: 12px; color: var(--text-muted); font-size: 1rem; }
+  .two__gain-title { margin-top: 10px; color: var(--ink); font-family: var(--font-head); font-weight: 500; font-size: 1.375rem; line-height: 1.15; letter-spacing: -0.025em; }
+  .two__gains { gap: 16px; }
+
+  @media (min-width: 640px) {
+    .two__tile { min-height: 176px; padding: 20px; }
+    .two__sheet { inset-inline: 0; width: min(100%, 560px); margin-inline: auto; }
+  }
+  /* ≥900px: sin hoja. Dos renglones tuyos fijos a la izquierda y el detalle abierto a la derecha */
+  @media (min-width: 900px) {
+    .two__grid { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 72px; align-items: start; }
+    .two__you { position: sticky; top: calc(var(--header-h) + 32px); }
+    .two__tiles { grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--line-strong); }
+    .two__tile { grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 8px 20px; min-height: 0; padding: 28px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; cursor: default; }
+    .two__tile:active { background: none; }
+    .two__n { grid-row: span 2; font-size: 4.5rem; }
+    .two__tile strong { font-size: 2.5rem; line-height: 1; letter-spacing: -0.04em; align-self: end; }
+    .two__tile-desc { display: block; color: var(--text-muted); font-size: 1rem; max-width: 380px; }
+    .two__rows li { min-height: 60px; font-family: var(--font-head); font-size: 1.375rem; letter-spacing: -0.02em; }
+    .two__more { display: none; }
+
+    .two__sheet, .two__sheet[open] { display: block; position: static; width: auto; max-height: none; margin: 56px 0 0; border: 0; border-top: 1px solid var(--line-strong); border-radius: 0; background: none; animation: none; overflow: visible; }
+    .two__sheet-in { max-height: none; }
+    .two__handle, .two__block--you { display: none; }
+    .two__detail { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 0 72px; overflow: visible; padding: 0; }
+    .two__block { border-bottom: 0; padding-block: 32px 0; }
+    .two__block:nth-child(2) { grid-column: 2; grid-row: 1; }
+    .two__block:nth-child(3) { grid-column: 1; grid-row: 1; }
+    .two__credits { grid-template-columns: 1fr 1fr; gap: 0 32px; }
+    .two__gain-title { font-size: 1.75rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .two__sheet[open] { animation: none; }
+  }
+</style>

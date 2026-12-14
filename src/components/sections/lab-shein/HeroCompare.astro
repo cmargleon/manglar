@@ -1,0 +1,144 @@
+---
+// Hero «Desliza y compara» (mobile first): comparador antes/después a sangre, titular montado sobre el
+// degradado y CTA dentro de la primera pantalla. Los otros tres colores se cargan al tocar su muestra.
+import { Picture, getImage } from 'astro:assets';
+import HeroActions from './HeroActions.astro';
+import { dress, heroCopy } from './data';
+
+interface Props { as?: 'h1' | 'h2' }
+const { as: Tag = 'h2' } = Astro.props;
+const START = 56;
+const [first, ...others] = dress;
+const lazy = await Promise.all(
+  others.map(async (v) => ({
+    before: (await getImage({ src: v.prenda, width: 750, format: 'webp', quality: 72 })).src,
+    after: (await getImage({ src: v.shein, width: 750, format: 'webp', quality: 72 })).src,
+  })),
+);
+const pic = { widths: [375, 750, 1100], sizes: '(min-width: 900px) 42vw, 100vw', formats: ['avif', 'webp'] as const, fallbackFormat: 'webp' as const, quality: 72 };
+---
+
+<section class="lsm-cmp" aria-labelledby="lsm-cmp-title">
+  <div class="lsm-cmp__media" data-ls-in data-ls-compare>
+    <div class="lsm-cmp__clip">
+      <div class="lsm-cmp__pair is-active" data-pair="0">
+        <Picture src={first.prenda} alt="Foto original del vestido cruzado terracota, tal como la envía el cliente" loading="eager" {...pic} />
+        <div class="lsm-cmp__after">
+          <Picture src={first.shein} alt="Foto con modelo del mismo vestido terracota, preparada para SHEIN" loading="eager" fetchpriority="high" {...pic} />
+        </div>
+      </div>
+      {others.map((v, i) => (
+        <div class="lsm-cmp__pair" data-pair={i + 1}>
+          <img data-src={lazy[i].before} alt="" decoding="async" />
+          <div class="lsm-cmp__after"><img data-src={lazy[i].after} alt="" decoding="async" /></div>
+        </div>
+      ))}
+      <span class="lsm-cmp__tag lsm-cmp__tag--after">Lo que publicamos</span>
+      <span class="lsm-cmp__tag lsm-cmp__tag--before">Lo que nos envías</span>
+      <span class="lsm-cmp__line" aria-hidden="true"><i></i></span>
+      <input class="lsm-cmp__range" type="range" min="0" max="100" value={START} aria-label="Comparar la foto original con la foto para SHEIN" />
+    </div>
+    <div class="lsm-cmp__swatches" role="group" aria-label="Color del vestido">
+      {dress.map((v, i) => (
+        <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={v.name} data-variant={i}><i style={`background:${v.hex}`}></i></button>
+      ))}
+    </div>
+  </div>
+
+  <div class="container lsm-cmp__body">
+    <p class="lsm-cmp__eyebrow">{heroCopy.eyebrow}</p>
+    <Tag id="lsm-cmp-title" class="lsm-cmp__title">{heroCopy.title}</Tag>
+    <HeroActions trackLabel="hero_gestion_shein" />
+    <p class="lsm-cmp__sub">{heroCopy.subtitle}</p>
+  </div>
+</section>
+
+<style>
+  @property --ls-x { syntax: '<percentage>'; inherits: true; initial-value: 56%; }
+
+  .lsm-cmp { padding-bottom: 32px; }
+
+  /* 375px: foto a sangre, recorte de la 3:4; en pantallas bajas se encoge para que el CTA siga dentro */
+  .lsm-cmp__media { --ls-x: 56%; position: relative; height: min(52svh, 120vw); }
+  .lsm-cmp__media:global(.ls-in:not(.is-touched)) { animation: lsm-cmp-sweep 1.2s var(--ease) 0.3s both; }
+  @keyframes lsm-cmp-sweep { 0% { --ls-x: 0%; } 60% { --ls-x: 100%; } 100% { --ls-x: 56%; } }
+
+  .lsm-cmp__clip { position: absolute; inset: 0; overflow: hidden; background: var(--bg-sunk); }
+  .lsm-cmp__clip::after { content: ''; position: absolute; inset: auto 0 0 0; height: 120px; background: linear-gradient(to top, var(--bg), transparent); pointer-events: none; z-index: 4; }
+  .lsm-cmp__pair { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s var(--ease); }
+  .lsm-cmp__pair.is-active { opacity: 1; }
+  .lsm-cmp__pair :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
+  .lsm-cmp__after { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--ls-x)) 0 0); }
+
+  .lsm-cmp__tag {
+    position: absolute; top: 12px; z-index: 3; padding: 6px 9px; border-radius: var(--radius-sm); background: rgba(14, 14, 16, 0.8); color: var(--ink);
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; pointer-events: none;
+  }
+  .lsm-cmp__tag--after { left: 12px; }
+  .lsm-cmp__tag--before { right: 12px; }
+
+  .lsm-cmp__line { position: absolute; top: 0; bottom: 0; left: var(--ls-x); z-index: 3; width: 1px; background: var(--brand); pointer-events: none; }
+  .lsm-cmp__line i { position: absolute; top: 46%; left: 50%; width: 48px; height: 48px; translate: -50% -50%; border: 1px solid var(--brand); border-radius: 50%; background: rgba(14, 14, 16, 0.8); }
+  .lsm-cmp__line i::before, .lsm-cmp__line i::after { content: ''; position: absolute; top: 50%; width: 7px; height: 7px; border: solid var(--ink); border-width: 1.5px 1.5px 0 0; }
+  .lsm-cmp__line i::before { left: 12px; transform: translateY(-50%) rotate(-135deg); }
+  .lsm-cmp__line i::after { right: 12px; transform: translateY(-50%) rotate(45deg); }
+
+  .lsm-cmp__range { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .lsm-cmp__clip:has(.lsm-cmp__range:focus-visible) { outline: 2px solid var(--brand-tint); outline-offset: -2px; }
+
+  /* Muestras de 44px en columna, pegadas al borde derecho */
+  .lsm-cmp__swatches { position: absolute; z-index: 6; right: 8px; top: 52px; display: grid; gap: 2px; }
+  .lsm-cmp__swatches button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .lsm-cmp__swatches i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.85); outline: 1px solid rgba(14, 14, 16, 0.5); transition: scale 0.25s var(--ease); }
+  .lsm-cmp__swatches button[aria-pressed='true'] i { scale: 1.2; border-color: var(--brand); }
+  .lsm-cmp__swatches button:focus-visible { outline: 2px solid var(--brand-tint); border-radius: 50%; }
+
+  .lsm-cmp__body { position: relative; z-index: 7; display: grid; gap: 16px; margin-top: -44px; }
+  .lsm-cmp__eyebrow { margin: 0 0 -6px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brand-tint); }
+  .lsm-cmp__title { margin: 0; font-family: var(--font-head); font-weight: 500; font-size: clamp(2rem, 8.5vw, 4.5rem); line-height: 1.1; letter-spacing: -0.04em; color: var(--ink); text-wrap: balance; }
+  .lsm-cmp__sub { margin: 8px 0 0; font-size: 1rem; line-height: 1.6; color: var(--text-muted); }
+
+  @media (min-width: 640px) {
+    .lsm-cmp__media { height: auto; aspect-ratio: 3 / 4; max-width: 520px; margin: 24px auto 76px; }
+    .lsm-cmp__clip { border-radius: var(--radius); }
+    .lsm-cmp__clip::after { content: none; }
+    .lsm-cmp__swatches { top: calc(100% + 12px); right: auto; left: 0; grid-auto-flow: column; }
+    .lsm-cmp__body { margin-top: 0; max-width: 560px; }
+  }
+  @media (min-width: 900px) {
+    .lsm-cmp { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: center; gap: 56px; max-width: var(--container); margin-inline: auto; padding: 40px var(--gutter) 64px; }
+    .lsm-cmp__media { order: 2; justify-self: end; height: min(78svh, 720px); max-width: none; margin: 0 0 60px; }
+    .lsm-cmp__body { padding: 0; max-width: none; gap: 24px; }
+    .lsm-cmp__title { font-size: clamp(3rem, 5.2vw, 4.75rem); line-height: 1; }
+    .lsm-cmp__sub { order: -1; margin: 0; max-width: 46ch; font-size: 1.0625rem; }
+    .lsm-cmp__title { order: -2; }
+    .lsm-cmp__eyebrow { order: -3; }
+  }
+</style>
+
+<script>
+  import './progress';
+
+  document.querySelectorAll<HTMLElement>('[data-ls-compare]').forEach((root) => {
+    const range = root.querySelector<HTMLInputElement>('input[type="range"]')!;
+    range.addEventListener('input', () => {
+      root.classList.add('is-touched');
+      root.style.setProperty('--ls-x', `${range.value}%`);
+    });
+
+    const pairs = root.querySelectorAll<HTMLElement>('[data-pair]');
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-variant]');
+    buttons.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.variant);
+        // Carga diferida: las fotos de un color se piden la primera vez que se toca su muestra
+        pairs[i].querySelectorAll<HTMLImageElement>('img[data-src]').forEach((im) => {
+          im.src = im.dataset.src!;
+          im.removeAttribute('data-src');
+        });
+        pairs.forEach((p, n) => p.classList.toggle('is-active', n === i));
+        buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
+      }),
+    );
+  });
+</script>

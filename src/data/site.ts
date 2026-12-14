@@ -22,7 +22,7 @@ export const marketplaces = [
   {
     id: 'shein',
     name: 'SHEIN',
-    desc: 'Preparación de fichas, imágenes y publicación para el canal de moda y estilo de vida.',
+    desc: 'Preparación de fichas, imágenes y publicación para el marketplace de moda y estilo de vida.',
   },
   {
     id: 'mercado-libre',
@@ -32,7 +32,7 @@ export const marketplaces = [
   {
     id: 'tiktok-shop',
     name: 'TikTok Shop',
-    desc: 'Catálogo listo para un canal de descubrimiento con fichas claras y visuales consistentes.',
+    desc: 'Catálogo listo para un marketplace de descubrimiento con fichas claras y visuales consistentes.',
   },
 ] as const;
 
@@ -61,7 +61,7 @@ export type PhotoGuide = {
 export const photoGuides: Record<MarketplaceId, PhotoGuide> = {
   shein: {
     title: 'Fotos y fichas hechas con las reglas de SHEIN.',
-    lead: 'SHEIN es un canal de moda y estilo de vida con criterios visuales muy definidos. Preparamos cada producto para que cumpla con ellos desde la primera carga.',
+    lead: 'SHEIN es un marketplace de moda y estilo de vida con criterios visuales muy definidos. Preparamos cada producto para que cumpla con ellos desde la primera carga.',
     photoRules: [
       { title: 'Formato vertical 3:4', desc: 'Todas las imágenes de un producto en proporción vertical, con el mismo encuadre en toda la colección.' },
       { title: 'Producto protagonista', desc: 'Fondos limpios o ambientes sencillos que no compiten con la prenda. Nada de textos, marcas de agua ni collages.' },
@@ -129,7 +129,7 @@ export const photoGuides: Record<MarketplaceId, PhotoGuide> = {
 
 type BenefitIcon = 'video' | 'camera' | 'layers' | 'upload' | 'refresh' | 'clock' | 'store' | 'rocket' | 'file' | 'shield';
 
-/** Contenido de las páginas /marketplaces/<id>/. */
+/** Contenido de /mercado-libre/ y /tiktok-shop/ ([marketplace].astro); `shein` solo lo usa el borrador de src/drafts. */
 export const marketplacePages: Record<
   MarketplaceId,
   {
@@ -148,21 +148,21 @@ export const marketplacePages: Record<
   }
 > = {
   shein: {
-    seoTitle: 'Operación de catálogo en SHEIN México | Agencia Manglar',
+    seoTitle: 'Gestión de catálogo para vendedores SHEIN México | Agencia Manglar',
     seoDescription:
       'Fotografía comercial, fichas de producto, publicación y mantenimiento de tu catálogo en SHEIN México. Servicio gestionado para fabricantes, distribuidores y marcas.',
     eyebrow: 'Marketplace · SHEIN',
     title: 'Tu catálogo en SHEIN, preparado y operado por nuestro equipo.',
     subtitle:
-      'Preparamos imágenes comerciales, organizamos tus fichas y publicamos y mantenemos tus productos en SHEIN México, ya sea que estés comenzando o que ya vendas en el canal.',
+      'Preparamos imágenes comerciales, organizamos tus fichas y publicamos y mantenemos tus productos en SHEIN México, ya sea que estés comenzando o que ya vendas en el marketplace.',
     cta: 'Solicitar diagnóstico para SHEIN',
     availability:
-      'SHEIN es nuestro canal de arranque: el primer mes de todos los planes se enfoca en SHEIN para establecer un flujo de trabajo ordenado.',
+      'Puedes comenzar con SHEIN desde el inicio del servicio, solo o junto con Mercado Libre y TikTok Shop, según el plan que elijas.',
     benefitsTitle: 'Lo que hacemos por tu catálogo en SHEIN.',
     benefitsLead:
       'Nos encargamos de las tareas repetitivas de catálogo para que tu equipo se concentre en producto, inventario y ventas.',
     benefits: [
-      { icon: 'camera', title: 'Imágenes con criterios del canal', desc: 'Fotografías comerciales con fondos, encuadres y formatos consistentes para moda y estilo de vida.' },
+      { icon: 'camera', title: 'Imágenes con criterios del marketplace', desc: 'Fotografías comerciales con fondos, encuadres y formatos consistentes para moda y estilo de vida.' },
       { icon: 'file', title: 'Fichas completas', desc: 'Títulos, atributos, tallas y variantes organizados según la categoría de cada producto.' },
       { icon: 'refresh', title: 'Publicación y mantenimiento', desc: 'Cargamos productos, corregimos incidencias y mantenemos el catálogo actualizado.' },
     ],
@@ -171,22 +171,22 @@ export const marketplacePages: Record<
       'Cuéntanos qué vendes y en qué punto estás con SHEIN. Te contactamos para revisar contigo qué haría falta para operar tu catálogo.',
   },
   'mercado-libre': {
-    seoTitle: 'Agencia Mercado Libre México: fotos y publicaciones | Agencia Manglar',
+    seoTitle: 'Vender en Mercado Libre México: fotos y fichas | Agencia Manglar',
     seoDescription:
-      'Organizamos atributos, variantes, imágenes y publicaciones de tu catálogo en Mercado Libre México. Servicio gestionado para fabricantes, distribuidores y marcas.',
+      'Vende en Mercado Libre México sin cargar a tu equipo: organizamos atributos, variantes, imágenes y publicaciones de tu catálogo. Diagnóstico sin costo.',
     eyebrow: 'Marketplace · Mercado Libre',
     title: 'Tu catálogo en Mercado Libre, ordenado categoría por categoría.',
     subtitle:
       'Adaptamos tus fichas, imágenes y variantes a los requisitos de cada categoría de Mercado Libre y nos encargamos de su publicación y mantenimiento.',
     cta: 'Solicitar diagnóstico para Mercado Libre',
     availability:
-      'Mercado Libre se incorpora a partir del segundo mes, en los planes con dos o más marketplaces, una vez establecido el flujo de trabajo en SHEIN. La fecha exacta se define según tu catálogo.',
+      'Puedes comenzar con Mercado Libre desde el inicio del servicio, solo o junto con SHEIN y TikTok Shop, según el plan que elijas.',
     benefitsTitle: 'Lo que hacemos por tu catálogo en Mercado Libre.',
     benefitsLead:
       'Cada categoría pide atributos y criterios propios. Nosotros adaptamos tu información para que tus publicaciones estén completas y consistentes.',
     benefits: [
       { icon: 'layers', title: 'Atributos y variantes', desc: 'Capturamos medidas, colores, tallas y atributos obligatorios según cada categoría.' },
-      { icon: 'camera', title: 'Imágenes adaptadas', desc: 'Ajustamos fotografías a los formatos y criterios visuales que pide el canal.' },
+      { icon: 'camera', title: 'Imágenes adaptadas', desc: 'Ajustamos fotografías a los formatos y criterios visuales que pide el marketplace.' },
       { icon: 'upload', title: 'Publicación y seguimiento', desc: 'Publicamos, revisamos incidencias y mantenemos tus fichas actualizadas.' },
     ],
     contactTitle: 'Hablemos de tu catálogo en Mercado Libre.',
@@ -194,19 +194,19 @@ export const marketplacePages: Record<
       'Cuéntanos qué vendes y cómo está organizado tu catálogo. Te contactamos para revisar contigo cómo sumar Mercado Libre a tu operación.',
   },
   'tiktok-shop': {
-    seoTitle: 'Agencia TikTok Shop México: catálogo y tienda | Agencia Manglar',
+    seoTitle: 'Vender en TikTok Shop México: catálogo y tienda | Agencia Manglar',
     seoDescription:
-      'Preparamos fichas claras, visuales consistentes y publicaciones de tu catálogo en TikTok Shop México. Servicio gestionado para fabricantes, distribuidores y marcas.',
+      'Vende en TikTok Shop México sin cargar a tu equipo: preparamos fichas claras, imágenes consistentes y la publicación de tu catálogo. Diagnóstico sin costo.',
     eyebrow: 'Marketplace · TikTok Shop',
     title: 'Tu catálogo listo para TikTok Shop.',
     subtitle:
-      'Preparamos fichas claras y visuales consistentes para un canal de descubrimiento, y nos encargamos de publicar y mantener tus productos en TikTok Shop México.',
+      'Preparamos fichas claras y visuales consistentes para un marketplace de descubrimiento, y nos encargamos de publicar y mantener tus productos en TikTok Shop México.',
     cta: 'Solicitar diagnóstico para TikTok Shop',
     availability:
-      'TikTok Shop se incorpora a partir del segundo mes, en los planes con dos o más marketplaces, una vez establecido el flujo de trabajo en SHEIN. La fecha exacta se define según tu catálogo.',
+      'Puedes comenzar con TikTok Shop desde el inicio del servicio, solo o junto con SHEIN y Mercado Libre, según el plan que elijas.',
     benefitsTitle: 'Lo que hacemos por tu catálogo en TikTok Shop.',
     benefitsLead:
-      'En un canal de descubrimiento, la presentación del producto importa. Preparamos tu catálogo para que se vea claro y consistente.',
+      'En un marketplace de descubrimiento, la presentación del producto importa. Preparamos tu catálogo para que se vea claro y consistente.',
     benefits: [
       { icon: 'camera', title: 'Visuales consistentes', desc: 'Imágenes comerciales con una identidad visual coherente en todo tu catálogo.' },
       { icon: 'file', title: 'Fichas claras', desc: 'Títulos, descripciones y variantes fáciles de entender para quien descubre tu producto.' },
@@ -222,7 +222,7 @@ export const marketplacePages: Record<
 export const problems = [
   {
     title: 'Fotografías preparadas a mano',
-    desc: 'Recortes, fondos y formatos distintos para cada canal consumen horas de tu equipo.',
+    desc: 'Recortes, fondos y formatos distintos para cada marketplace consumen horas de tu equipo.',
   },
   {
     title: 'Catálogos incompletos',
@@ -237,11 +237,11 @@ export const problems = [
     desc: 'Cargar el mismo producto varias veces, con reglas distintas en cada plataforma.',
   },
   {
-    title: 'Requisitos que cambian por canal',
+    title: 'Requisitos que cambian por marketplace',
     desc: 'Cada marketplace pide categorías, campos e imágenes con criterios propios.',
   },
   {
-    title: 'Nuevos canales que no arrancan',
+    title: 'Nuevos marketplaces que no arrancan',
     desc: 'Abrir un marketplace adicional se pospone porque nadie tiene tiempo para prepararlo.',
   },
 ] as const;
@@ -268,12 +268,12 @@ export const services = [
   {
     icon: 'upload',
     title: 'Expansión a nuevos marketplaces',
-    desc: 'Adaptamos y publicamos tu catálogo en nuevos canales de venta, respetando los requisitos y criterios de cada plataforma.',
-    points: ['Adaptación de fichas por canal', 'Publicación y categorización por marketplace', 'Revisión de requisitos y publicaciones'],
+    desc: 'Adaptamos y publicamos tu catálogo en nuevos marketplaces, respetando los requisitos y criterios de cada plataforma.',
+    points: ['Adaptación de fichas a cada plataforma', 'Publicación y categorización por marketplace', 'Revisión de requisitos y publicaciones'],
   },
 ] as const;
 
-/** Sección TikTok LIVE del home (servicio complementario, sin precio publicado). */
+/** Sección TikTok LIVE del home (servicio principal, sin precio publicado). */
 export const liveService = {
   eyebrow: 'TikTok LIVE',
   title: 'Transmisiones en vivo con estructura comercial.',
@@ -315,7 +315,7 @@ export const processSteps = [
   },
   {
     title: 'Alcance y marketplaces',
-    desc: 'Definimos juntos los canales, el volumen de trabajo y las prioridades.',
+    desc: 'Definimos juntos los marketplaces, el volumen de trabajo y las prioridades.',
   },
   {
     title: 'Fotografías y fichas',
@@ -327,7 +327,7 @@ export const processSteps = [
   },
   {
     title: 'Seguimiento y evolución',
-    desc: 'Corregimos incidencias, actualizamos fichas y sumamos canales según tu plan.',
+    desc: 'Corregimos incidencias, actualizamos fichas y sumamos marketplaces según tu plan.',
   },
 ] as const;
 
@@ -336,9 +336,9 @@ export const plans = [
     id: 'esencial',
     name: 'Esencial',
     marketplaces: 1,
-    marketsLabel: '1 marketplace: SHEIN, TikTok o Mercado Libre',
+    marketsLabel: '1 marketplace a elegir',
     price: 10000,
-    summary: 'Comienza a vender en un nuevo canal.',
+    summary: 'Ordena y opera tu catálogo en el marketplace que elijas.',
     entry: true,
   },
   {
@@ -366,87 +366,108 @@ export const planIncludes = [
   'Publicación en los marketplaces de tu plan',
 ] as const;
 
-export type FaqItem = { question: string; answer: string };
+export type FaqItem = {
+  question: string;
+  /** Respuesta corta: una o dos frases. */
+  answer: string;
+  /** Detalles opcionales que se muestran como lista. */
+  points?: string[];
+  /** Cierre opcional, en texto pequeño. */
+  note?: string;
+};
+
+/** Texto plano de la respuesta completa (para JSON-LD). */
+export const faqText = (f: FaqItem) => [f.answer, ...(f.points ?? []), f.note].filter(Boolean).join(' ');
+
+const liveStartFaq: FaqItem = {
+  question: '¿Qué necesito para empezar con TikTok LIVE?',
+  answer: 'Envíanos el producto e indícanos cuánto quieres recibir como mínimo por cada pieza.',
+  note: 'Estudio, presentador, guion, operación y reporte corren por nuestra cuenta.',
+};
+
+const liveCostFaq: FaqItem = {
+  question: '¿Cuánto cuesta la gestión de TikTok LIVE?',
+  answer: 'Depende de la frecuencia, la duración y los productos. Te damos la propuesta en el diagnóstico, que no tiene costo.',
+};
+
+const accountAccessFaq: FaqItem = {
+  question: '¿Quién mantiene el control de mis cuentas?',
+  answer: 'Tú. Las cuentas siguen a nombre de tu empresa.',
+  points: ['Nos das solo los accesos necesarios para operar.', 'Puedes retirarlos cuando quieras.'],
+};
 
 export const faqs: FaqItem[] = [
+  liveStartFaq,
+  liveCostFaq,
   {
-    question: '¿Qué hace exactamente Agencia Manglar?',
-    answer:
-      'Nos encargamos de la operación del catálogo de productos de tu empresa en marketplaces: creamos fotografías comerciales, optimizamos y publicamos tus fichas, damos mantenimiento al catálogo, diseñamos tu tienda y gestionamos campañas y promociones en los canales contratados. Además, producimos TikTok LIVE para tu marca, con un presentador de nuestro equipo. Es un servicio gestionado por nuestro equipo, no un software que tengas que usar.',
+    question: '¿Qué incluye la gestión de catálogo?',
+    answer: 'Fotografía comercial, fichas, publicación y mantenimiento de productos, diseño de tienda, campañas y promociones.',
+    note: 'La gestión de inventario, la atención a clientes finales y la logística solo se incluyen si se acuerdan expresamente.',
   },
   {
-    question: '¿Puedo contratar el servicio si ya vendo en SHEIN?',
-    answer:
-      'Sí. Muchas empresas que ya venden en SHEIN u otros marketplaces nos contratan para externalizar las tareas repetitivas de catálogo y liberar tiempo de su equipo interno.',
+    question: '¿Puedo combinar varios marketplaces?',
+    answer: 'Sí. Puedes elegir uno, dos o los tres entre SHEIN, Mercado Libre y TikTok Shop.',
   },
-  {
-    question: '¿Puedo contratar varios marketplaces?',
-    answer:
-      'Sí. Nuestros planes cubren de uno a tres marketplaces: SHEIN, Mercado Libre y TikTok Shop. El primer mes siempre se enfoca en SHEIN y los demás canales se incorporan después, según tu plan.',
-  },
-  {
-    question: '¿Por qué el primer mes se trabaja solo con SHEIN?',
-    answer:
-      'Porque necesitamos conocer tu catálogo y establecer un flujo de trabajo ordenado antes de replicarlo en otros canales. Concentrarnos en un solo marketplace al inicio reduce errores y nos permite definir criterios que después se adaptan al resto.',
-  },
-  {
-    question: '¿Qué incluye la gestión de TikTok LIVE?',
-    answer:
-      'Definimos la estrategia comercial de cada transmisión, preparamos los productos anclados y las promociones, ponemos al presentador, operamos la sesión en vivo y revisamos los resultados para ajustar las siguientes. Está disponible desde el inicio del servicio y su alcance se define durante el diagnóstico. Como en el resto de nuestro trabajo, no garantizamos un volumen de ventas.',
-  },
-  {
-    question: '¿Quién conduce las transmisiones de TikTok LIVE?',
-    answer:
-      'Un presentador de nuestro equipo. Lo preparamos con la información de tus productos y el guion de cada sesión, así que tu empresa no necesita poner a nadie frente a la cámara.',
-  },
-  {
-    question: '¿Necesito contratar la gestión de catálogo para tener TikTok LIVE?',
-    answer:
-      'La gestión de TikTok LIVE está disponible desde el inicio del servicio. En el diagnóstico revisamos tu catálogo y tu cuenta de TikTok Shop y definimos juntos el alcance que conviene a tu marca.',
-  },
-  {
-    question: '¿Cuánto cuesta la gestión de TikTok LIVE?',
-    answer:
-      'Depende de la frecuencia y la duración de las transmisiones y de los productos que se presenten. Definimos el alcance y la propuesta durante el diagnóstico, que no tiene costo.',
-  },
-  {
-    question: '¿Cuánto debe durar una transmisión de TikTok LIVE?',
-    answer:
-      'Nuestra sesión estándar dura 4 horas: los lives muy cortos no le dan tiempo al algoritmo de encontrar a tu público. También armamos sesiones personalizadas, con la duración y frecuencia que pida tu producto, y maratones de varias horas continuas para lanzamientos y fechas de alta demanda.',
-  },
-  {
-    question: '¿En qué horario conviene transmitir?',
-    answer:
-      'Depende del tipo de producto: cada categoría tiene su público y sus momentos de compra, y podemos transmitir en cualquier franja del día. También podemos operar varios turnos para llegar a audiencias distintas. El horario lo definimos contigo en el diagnóstico.',
-  },
-  {
-    question: '¿Quién mantiene el control de mis cuentas?',
-    answer:
-      'Tú. Las cuentas de seller son de tu empresa y siguen a tu nombre. Para operar, nos otorgas los accesos necesarios dentro de las opciones que ofrece cada marketplace, y puedes retirarlos cuando lo decidas.',
-  },
-  {
-    question: '¿Qué incluye el precio mensual?',
-    answer:
-      'El precio mensual cubre la operación del catálogo en el número de marketplaces de tu plan: fotografía comercial y optimización de catálogos, operación y diseño de tienda, gestión de campañas y promociones, y publicación en los canales de tu plan. El alcance operativo concreto se define durante el diagnóstico, antes de comenzar.',
-  },
+  accountAccessFaq,
 ];
 
-// FAQ exclusivas de /tiktok-live/ (no se muestran en el home)
-export const liveFaqs = [
-  {
-    question: '¿Qué necesito para empezar con TikTok LIVE?',
-    answer:
-      'Solo dos cosas: el producto que quieres vender y el monto mínimo que quieres recibir por prenda. De todo lo demás se encarga nuestro equipo: estudio, presentador, guion, operación de la transmisión y reporte.',
-  },
+export const liveFaqs: FaqItem[] = [
+  liveStartFaq,
   {
     question: '¿Tengo que enviar mis productos?',
-    answer:
-      'Sí. El presentador necesita tener el producto en mano para mostrarlo, probarlo y resolver dudas en vivo. En el diagnóstico acordamos qué piezas enviar y cómo hacérnoslas llegar.',
+    answer: 'Sí. El presentador necesita tenerlos en mano para mostrarlos y resolver dudas en vivo. En el diagnóstico acordamos qué piezas enviar.',
   },
   {
     question: '¿Para qué tipo de productos funciona el LIVE?',
-    answer:
-      'Funciona mejor con productos que se entienden al verlos en uso: tallas, colores, texturas y combinaciones. Por eso trabajamos sobre todo con moda, calzado, accesorios, belleza y hogar. En el diagnóstico te decimos con franqueza si tu producto es buen candidato.',
+    answer: 'Para productos que se entienden al verlos en uso: tallas, colores, texturas.',
+    points: ['Moda y calzado.', 'Accesorios.', 'Belleza.', 'Hogar.'],
+    note: 'En el diagnóstico te decimos con franqueza si tu producto es buen candidato.',
+  },
+  {
+    question: '¿Qué incluye la gestión de TikTok LIVE?',
+    answer: 'Todo lo necesario para salir al aire:',
+    points: [
+      'Estrategia comercial de cada transmisión.',
+      'Productos anclados y promociones.',
+      'Presentador de nuestro equipo.',
+      'Operación de la sesión en vivo.',
+      'Revisión de resultados para ajustar la siguiente.',
+    ],
+    note: 'Disponible desde el inicio; el alcance se define en el diagnóstico. No garantizamos un volumen de ventas.',
+  },
+  {
+    question: '¿Quién conduce las transmisiones de TikTok LIVE?',
+    answer: 'Un presentador de nuestro equipo. Tu empresa no necesita poner a nadie frente a la cámara.',
+  },
+  {
+    question: '¿Necesito contratar la gestión de catálogo para tener TikTok LIVE?',
+    answer: 'TikTok LIVE está disponible desde el inicio del servicio. En el diagnóstico revisamos tu catálogo y tu cuenta, y definimos juntos el alcance.',
+  },
+  liveCostFaq,
+  {
+    question: '¿Cuánto debe durar una transmisión de TikTok LIVE?',
+    answer: 'La sesión estándar dura 4 horas: los lives cortos no le dan tiempo al algoritmo de encontrar a tu público.',
+    points: [
+      'Sesiones personalizadas, con la duración y frecuencia que pida tu producto.',
+      'Maratones para lanzamientos y fechas de alta demanda.',
+    ],
+  },
+  {
+    question: '¿En qué horario conviene transmitir?',
+    answer: 'Depende de tu categoría y de cuándo compra tu público. Lo definimos contigo en el diagnóstico.',
+    points: ['Transmitimos en cualquier franja del día.', 'Podemos operar varios turnos para llegar a audiencias distintas.'],
+  },
+  accountAccessFaq,
+];
+
+export const sheinFaqs: FaqItem[] = [
+  {
+    question: '¿Puedo contratar el servicio si ya vendo en SHEIN?',
+    answer: 'Sí. Podemos mantener tu catálogo, corregir incidencias y publicar nuevos productos en tu cuenta.',
+  },
+  {
+    question: '¿Cómo preparan las fotos y fichas para SHEIN?',
+    answer: 'Preparamos fotos verticales en formato 3:4 que muestran la prenda, sus detalles y cada color. Organizamos los títulos, atributos, tablas de medidas y variantes según la categoría.',
   },
 ];
 

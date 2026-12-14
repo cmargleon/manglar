@@ -1,0 +1,23 @@
+---
+// Encabezado de sección: etiqueta de 12px, titular de 26px en móvil y una línea opcional.
+interface Props { label: string; title: string; lead?: string; id?: string }
+const { label, title, lead, id } = Astro.props;
+---
+
+<header class="lsm-head">
+  <p class="lsm-head__label">{label}</p>
+  <h2 id={id} class="lsm-head__title">{title}</h2>
+  {lead && <p class="lsm-head__lead">{lead}</p>}
+</header>
+
+<style>
+  .lsm-head__label { margin: 0 0 10px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brand-tint); }
+  .lsm-head__title { margin: 0; font-family: var(--font-head); font-weight: 500; font-size: 1.625rem; line-height: 1.15; letter-spacing: -0.035em; color: var(--ink); text-wrap: balance; }
+  .lsm-head__lead { margin: 12px 0 0; max-width: 52ch; font-size: 1rem; line-height: 1.6; color: var(--text-muted); text-wrap: pretty; }
+  @media (min-width: 640px) {
+    .lsm-head__title { font-size: 2.25rem; line-height: 1.08; }
+  }
+  @media (min-width: 1024px) {
+    .lsm-head__title { font-size: 3.25rem; line-height: 1.02; letter-spacing: -0.045em; }
+  }
+</style>

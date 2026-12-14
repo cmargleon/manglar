@@ -1,0 +1,27 @@
+---
+// Medio vertical del presentador: póster WebP real (puede ser el LCP) + video diferido encima.
+// lab.ts (initVideos) asigna el src al entrar en pantalla y reproduce un solo video a la vez.
+import { getImage } from 'astro:assets';
+import posterSrc from '../../../assets/images/manglar-live-presentadora.webp';
+import './screen.css';
+
+interface Props { eager?: boolean; alt?: string; video?: boolean }
+const { eager = false, alt = '', video = true } = Astro.props;
+const poster = await getImage({ src: posterSrc, width: 480, format: 'webp', quality: 70 });
+const posterLg = await getImage({ src: posterSrc, width: 720, format: 'webp', quality: 72 });
+---
+
+<div class="ls-media">
+  <img
+    src={poster.src}
+    srcset={`${poster.src} 480w, ${posterLg.src} 720w`}
+    sizes="(min-width: 640px) 420px, 100vw"
+    alt={alt}
+    width="480"
+    height="860"
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
+  />
+  {video && <video muted loop playsinline preload="none" data-ls-video data-src="/videos/manglar-live-mobile.mp4" aria-hidden="true" tabindex="-1"></video>}
+</div>

@@ -1,0 +1,46 @@
+---
+// Barra de acción (pieza transversal, solo por debajo de 768px): una sola acción fija abajo.
+// Aparece cuando el botón del hero ya no está a la vista.
+// OJO: oculta en esta página el botón flotante de WhatsApp del layout (.wa-fab) por debajo de 768px,
+// porque la barra ya lleva WhatsApp; desde 768px la barra desaparece y el flotante vuelve.
+import Icon from '../../Icon.astro';
+import { waShop } from './data';
+---
+<div class="tsl-bar" data-tsl-bar role="region" aria-label="Acciones rápidas">
+  <a class="tsl-bar__main" href={waShop} target="_blank" rel="noopener noreferrer" data-tsl-bar-main data-track="cta_diagnostico_click" data-track-label="barra_tiktok-shop">
+    <span data-tsl-bar-label>Solicitar diagnóstico</span><Icon name="arrowRight" size={18} />
+  </a>
+  <a class="tsl-bar__wa" href={waShop} target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp (se abre en una pestaña nueva)" data-track="whatsapp_click" data-track-label="barra_tiktok-shop">
+    <Icon name="whatsapp" size={24} />
+  </a>
+</div>
+
+<style is:global>
+  body .wa-fab { display: none; }
+  body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .tsl-bar { position: fixed; inset: auto 12px calc(12px + env(safe-area-inset-bottom)) 12px; z-index: 40; display: grid; grid-template-columns: 1fr 56px; gap: 8px; padding: 0; visibility: hidden; opacity: 0; translate: 0 16px; transition: opacity 0.2s, translate 0.2s var(--ease), visibility 0.2s; }
+  .tsl-bar.is-on { visibility: visible; opacity: 1; translate: 0 0; }
+  body.menu-open .tsl-bar { visibility: hidden; opacity: 0; }
+  .tsl-bar__main, .tsl-bar__wa { display: flex; align-items: center; justify-content: center; gap: 10px; height: 56px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--bg-soft); color: var(--ink); font-family: var(--font-head); font-size: 1rem; font-weight: 600; text-decoration: none; }
+  .tsl-bar__main { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .tsl-bar__wa { color: #25d366; }
+  @media (min-width: 768px) {
+    body .wa-fab { display: grid; }
+    body { padding-bottom: 0; }
+    .tsl-bar { display: none; }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-tsl-bar]');
+  if (bar) {
+    const seen = new Set<Element>(); // botones de hero o cierre a la vista
+    const update = () => bar.classList.toggle('is-on', seen.size === 0);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+      update();
+    });
+    document.querySelectorAll('[data-tsl-herocta], [data-tsl-closing], #contacto').forEach((el) => io.observe(el));
+    update();
+  }
+</script>

@@ -1,19 +1,22 @@
 # Agencia Manglar
 
-> Empresa mexicana que externaliza la operación de catálogos ecommerce para fabricantes, distribuidores, importadores y marcas: fotografía comercial, organización de fichas, publicación y mantenimiento en SHEIN, Mercado Libre y TikTok Shop, además de la gestión de transmisiones de TikTok LIVE con presentador incluido. Es un servicio gestionado por un equipo, no un software.
+> Empresa mexicana que produce y conduce transmisiones de TikTok LIVE con presentador incluido para fabricantes, distribuidores, importadores y marcas. Su segundo servicio es la operación de catálogos ecommerce: fotografía comercial, organización de fichas, publicación y mantenimiento en SHEIN, Mercado Libre y TikTok Shop. Es un servicio gestionado por un equipo, no un software.
 
-- El primer mes siempre se enfoca en SHEIN; los demás marketplaces se incorporan a partir del segundo mes, según el plan contratado.
-- También gestiona transmisiones de TikTok LIVE (estrategia, presentador, operación y análisis), disponibles desde el inicio del servicio.
+- Servicio principal: gestión de transmisiones de TikTok LIVE (estrategia, presentador, operación y análisis), disponible desde el inicio del servicio. El cliente envía el producto físico; el alcance y el precio se definen en el diagnóstico.
+- Operación de catálogos: el cliente envía fotos de sus productos. Puede comenzar con cualquiera de los tres marketplaces, y con uno, dos o tres al mismo tiempo, según el plan contratado.
 - Las cuentas de seller siguen a nombre del cliente.
 - Cuando se usa inteligencia artificial para producir o mejorar imágenes, cada imagen se revisa y se informa al cliente.
 - El servicio no garantiza ventas ni aprobaciones; Agencia Manglar no está afiliada a ningún marketplace.
-- Planes mensuales en MXN de 1 a 3 marketplaces. Diagnóstico inicial sin costo.
+- Planes mensuales de operación de catálogo en MXN, de 1 a 3 marketplaces; TikTok LIVE se cotiza aparte. Diagnóstico inicial sin costo.
 
 ## Páginas
 
-- [Inicio](https://agenciamanglar.mx/): servicios, proceso, planes, precios y preguntas frecuentes.
-- [Gestión de catálogo en SHEIN](https://agenciamanglar.mx/gestion-shein/): para empresas que ya venden en SHEIN.
-- [Vender en SHEIN México](https://agenciamanglar.mx/vender-en-shein/): para empresas que quieren comenzar en SHEIN.
+- [Inicio](https://agenciamanglar.mx/): TikTok LIVE, servicios de catálogo, marketplaces y preguntas frecuentes.
+- [TikTok LIVE](https://agenciamanglar.mx/tiktok-live/): live shopping en TikTok LIVE con estudio y presentador de Agencia Manglar.
+- [SHEIN](https://agenciamanglar.mx/gestion-shein/): gestión de catálogo para vendedores que ya venden en SHEIN México.
+- [Vender en SHEIN](https://agenciamanglar.mx/vender-en-shein/): para empresas que quieren comenzar en SHEIN México.
+- [Mercado Libre](https://agenciamanglar.mx/mercado-libre/): vender en Mercado Libre México: fotos y fichas.
+- [TikTok Shop](https://agenciamanglar.mx/tiktok-shop/): vender en TikTok Shop México: catálogo y tienda.
 
 ## Contacto
 

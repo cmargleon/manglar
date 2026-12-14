@@ -1,0 +1,109 @@
+---
+// «Barra de acción»: el CTA de WhatsApp viaja abajo, en la zona del pulgar.
+// Aparece cuando ningún CTA propio está en pantalla ([data-dock-hide]: heroes, caja del chat, contacto)
+// y su línea de contexto cambia con la sección visible ([data-dock-label]).
+// Sustituye en esta página al botón flotante de WhatsApp del layout: se oculta desde aquí con un estilo global.
+import Icon from '../../Icon.astro';
+import './screen.css';
+import { liveService, whatsappLink } from '../../../data/site';
+import { dockLabels } from './data';
+---
+
+<div class="dk" data-dock data-default={dockLabels.base}>
+  <a
+    class="dk__pill"
+    href={whatsappLink(liveService.whatsappMessage)}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-track="cta_live_click"
+    data-track-label="dock"
+    tabindex="-1"
+  >
+    <span class="dk__text">
+      <b><span class="dk__long">{liveService.cta}</span><span class="dk__short">Escríbenos</span></b>
+      <small data-dock-text>{dockLabels.base}</small>
+    </span>
+    <span class="dk__icons" aria-hidden="true"><Icon name="whatsapp" size={22} /><Icon name="arrowRight" size={18} /></span>
+  </a>
+</div>
+
+<script>
+  import { initVideos, initCarousels } from './lab';
+
+  initVideos();
+  initCarousels();
+
+  const dock = document.querySelector<HTMLElement>('[data-dock]');
+  if (dock) {
+    const link = dock.querySelector('a')!;
+    const text = dock.querySelector<HTMLElement>('[data-dock-text]')!;
+    const blockers = new Set<Element>();
+    let sheet = false;
+    let compactTimer = 0;
+
+    const sync = () => {
+      const show = !sheet && blockers.size === 0 && window.scrollY > 120;
+      dock.classList.toggle('is-on', show);
+      link.tabIndex = show ? 0 : -1;
+    };
+
+    const hideIO = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? blockers.add(e.target) : blockers.delete(e.target)));
+      sync();
+    });
+    document.querySelectorAll('[data-dock-hide], #contacto').forEach((el) => hideIO.observe(el));
+
+    // La sección que cruza el centro de la pantalla pone la línea de contexto
+    const labelIO = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) text.textContent = (e.target as HTMLElement).dataset.dockLabel || dock.dataset.default!;
+      }),
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+    document.querySelectorAll('[data-dock-label]').forEach((el) => labelIO.observe(el));
+
+    window.addEventListener('scroll', sync, { passive: true });
+    // Mientras se desliza un carrusel baja a 44px; con una hoja inferior abierta se retira
+    document.addEventListener('ls:swipe', () => {
+      dock.classList.add('is-compact');
+      window.clearTimeout(compactTimer);
+      compactTimer = window.setTimeout(() => dock.classList.remove('is-compact'), 1600);
+    });
+    document.addEventListener('ls:sheet', (e) => {
+      sheet = (e as CustomEvent<boolean>).detail;
+      sync();
+    });
+    sync();
+  }
+</script>
+
+<style is:global>
+  /* Solo en esta página: la barra de acción reemplaza al botón flotante de WhatsApp en el teléfono */
+  .wa-fab { display: none; }
+  main { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  @media (min-width: 900px) {
+    .wa-fab { display: grid; }
+    main { padding-bottom: 0; }
+  }
+</style>
+
+<style>
+  .dk { position: fixed; inset-inline: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 45; pointer-events: none; opacity: 0; transform: translateY(calc(100% + 24px)); transition: transform 0.35s var(--ease), opacity 0.35s var(--ease); }
+  .dk.is-on { pointer-events: auto; opacity: 1; transform: none; }
+  .dk__pill { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 18px 8px 22px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; background: var(--brand); color: #fff; text-decoration: none; transition: min-height 0.25s var(--ease), background-color 0.2s var(--ease); -webkit-tap-highlight-color: transparent; }
+  .dk__pill:active { background: var(--brand-hover); }
+  .dk__pill:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .dk__text { display: grid; min-width: 0; line-height: 1.2; }
+  .dk__text b { font-family: var(--font-head); font-weight: 600; font-size: 1rem; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dk__text small { font-size: 0.75rem; font-weight: 500; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dk__short { display: none; }
+  .dk__icons { flex: none; display: inline-flex; align-items: center; gap: 8px; }
+
+  .dk.is-compact .dk__pill { min-height: 44px; }
+  .dk.is-compact .dk__text small, .dk.is-compact .dk__long { display: none; }
+  .dk.is-compact .dk__short { display: inline; }
+
+  /* Desde 900px la acción vive en el header: la barra no se muestra */
+  @media (min-width: 900px) { .dk { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .dk { transform: none; transition: none; } }
+</style>

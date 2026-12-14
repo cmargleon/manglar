@@ -1,0 +1,124 @@
+---
+// «Qué hacemos» · Opción A — «Índice». El servicio como un índice tipográfico numerado:
+// seis renglones grandes que se abren de uno en uno (<details name>), cada uno con su muestra.
+// ≥900 px: el índice a la izquierda y la muestra del renglón abierto fija a la derecha.
+import './lab.css';
+import { Image } from 'astro:assets';
+import Head from './Head.astro';
+import Icon from '../../Icon.astro';
+import { img, sampleListing, EXAMPLE_LABEL } from './data';
+import { whatIndex } from './what-data';
+
+interface Props { no?: string }
+const { no = '01' } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+const photo: Record<string, { name: string; alt: string }> = {
+  variantes: { name: 'manglar-roles-fichas', alt: 'Seis suéteres doblados de distintos colores, cada uno con su etiqueta' },
+  publicacion: { name: 'manglar-roles-publicacion', alt: 'Teléfono que muestra un catálogo de productos publicado' },
+  campanas: { name: 'manglar-roles-campanas', alt: 'Cajas de regalo rojas y negras junto a prendas dobladas' },
+};
+---
+<section class="mlx mlq-a" id="que-hacemos" aria-labelledby="mlq-a-title">
+  <div class="mlx__grid" aria-hidden="true"></div>
+  <div class="container">
+    <Head no={no} label="Qué hacemos" title="Seis tareas que dejan de ser tuyas." tail="Tú conservas la cuenta; nosotros hacemos el trabajo de catálogo." id="mlq-a-title" />
+
+    <div class="mlq-a__list">
+      {whatIndex.map((row, i) => (
+        <details class="mlq-a__row" name="mlq-a" open={i === 0}>
+          <summary>
+            <span class="mlq-a__no">{pad(i + 1)}</span>
+            <h3>{row.title}</h3>
+            <span class="mlq-a__plus" aria-hidden="true"><Icon name="plus" size={20} /></span>
+          </summary>
+          <div class="mlq-a__body">
+            <p>{row.desc}</p>
+            <ul class="mlq-a__tags" role="list">{row.tags.map((t) => <li>{t}</li>)}</ul>
+
+            <figure class="mlq-a__fig">
+              {row.id === 'foto' && (
+                <div class="mlq-a__pair">
+                  <div class="mlq-a__raw">
+                    <Image src={img('manglar-termo-referencia')} alt="Botella deportiva azul sobre una mesa, como la envía el cliente" widths={[240, 480]} sizes="(min-width: 900px) 200px, 42vw" format="webp" quality={70} loading="lazy" />
+                    <span class="mlx-label">Tu referencia</span>
+                  </div>
+                  <Icon name="arrowRight" size={18} />
+                  <div class="mlq-a__out">
+                    <div class="mlx-tile"><Image src={img('manglar-termo-ml-1')} alt="La misma botella sostenida por una mano sobre fondo blanco" widths={[240, 480]} sizes="(min-width: 900px) 200px, 42vw" format="webp" quality={76} loading="lazy" /></div>
+                    <span class="mlx-label">Portada</span>
+                  </div>
+                </div>
+              )}
+              {row.id === 'titulo' && (
+                <div class="mlq-a__sheet">
+                  <p class="mlq-a__ttl">{sampleListing.title}</p>
+                  <dl>{sampleListing.titleParts.map((p) => <div><dt>{p.label}</dt><dd>{p.value}</dd></div>)}</dl>
+                </div>
+              )}
+              {row.id === 'ficha' && (
+                <div class="mlq-a__sheet">
+                  <p class="mlq-a__crumb">{sampleListing.category.join(' › ')}</p>
+                  <dl>{sampleListing.specs.map((s) => <div><dt>{s.label}{s.required && <i>Obligatorio</i>}</dt><dd>{s.value}</dd></div>)}</dl>
+                </div>
+              )}
+              {photo[row.id] && (
+                <Image class="mlq-a__photo" src={img(photo[row.id].name)} alt={photo[row.id].alt} widths={[360, 560, 840]} sizes="(min-width: 900px) 420px, 92vw" format="webp" quality={70} loading="lazy" />
+              )}
+              <figcaption class="mlx-eg">{EXAMPLE_LABEL}</figcaption>
+            </figure>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .mlq-a__list { position: relative; border-top: 1px solid var(--line-strong); }
+  .mlq-a__row { border-bottom: 1px solid var(--line); }
+  .mlq-a__row summary { display: grid; grid-template-columns: 2.25rem 1fr 44px; align-items: center; gap: 4px; min-height: 68px; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+  .mlq-a__row summary::-webkit-details-marker { display: none; }
+  .mlq-a__row summary:focus-visible { outline: 2px solid var(--brand-tint); outline-offset: 2px; }
+  .mlq-a__no { font-family: var(--font-head); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+  .mlq-a__row h3 { font-size: 1.375rem; line-height: 1.15; letter-spacing: -0.03em; font-weight: 500; color: var(--text-muted); transition: color 0.3s var(--ease); }
+  .mlq-a__row[open] h3 { color: var(--ink); }
+  .mlq-a__row[open] .mlq-a__no { color: var(--brand-tint); }
+  .mlq-a__plus { display: grid; place-items: center; width: 44px; height: 44px; color: var(--text-muted); transition: transform 0.3s var(--ease); }
+  .mlq-a__row[open] .mlq-a__plus { transform: rotate(45deg); }
+
+  .mlq-a__body { padding: 0 0 24px 2.5rem; }
+  .mlq-a__body > p { color: var(--text-muted); font-size: 1rem; line-height: 1.6; text-wrap: pretty; }
+  /* Texto corrido con puntos medios: en el teléfono una píldora parece un botón. */
+  .mlq-a__tags { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 12px 0 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 0.875rem; font-weight: 600; line-height: 1.4; }
+  .mlq-a__tags li + li::before { content: '·'; margin-inline: 8px; color: var(--text-faint); }
+
+  .mlq-a__fig { margin: 20px 0 0; }
+  .mlq-a__fig figcaption { margin-top: 12px; }
+  .mlq-a__photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
+  .mlq-a__pair { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; color: var(--text-muted); }
+  .mlq-a__pair > div { display: grid; gap: 8px; }
+  .mlq-a__raw img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 2px; filter: saturate(0.85); }
+  .mlq-a__out .mlx-label { color: var(--brand-tint); }
+  .mlq-a__sheet { padding: 16px; border-radius: 2px; background: #fff; color: #121216; }
+  .mlq-a__ttl { font-family: var(--font-head); font-size: 1.125rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
+  .mlq-a__crumb { font-size: 0.8125rem; color: #555560; }
+  .mlq-a__sheet dl { margin: 12px 0 0; border-top: 1px solid rgba(18, 18, 22, 0.14); }
+  .mlq-a__sheet dl div { display: flex; justify-content: space-between; gap: 12px; padding-block: 8px; border-bottom: 1px solid rgba(18, 18, 22, 0.1); font-size: 0.875rem; line-height: 1.35; }
+  .mlq-a__sheet dt { color: #555560; }
+  .mlq-a__sheet dt i { margin-left: 8px; font-style: normal; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #c9003e; }
+  .mlq-a__sheet dd { margin: 0; font-weight: 600; text-align: right; }
+
+  @media (min-width: 900px) {
+    .mlq-a__list { width: 54%; min-height: 560px; }
+    .mlq-a__row summary { grid-template-columns: 3.5rem 1fr 44px; min-height: 84px; }
+    .mlq-a__row h3 { font-size: 1.875rem; }
+    .mlq-a__row summary:hover h3 { color: var(--ink); }
+    .mlq-a__body { padding: 0 44px 32px 3.75rem; }
+    /* La muestra del renglón abierto ocupa la columna derecha. */
+    .mlq-a__fig { position: absolute; top: 0; left: calc(100% + 64px); width: calc(85% - 64px); margin: 0; }
+    .mlq-a__photo { aspect-ratio: 4 / 5; }
+    .mlq-a__sheet { padding: 28px; }
+    .mlq-a__ttl { font-size: 1.5rem; }
+    .mlq-a__sheet dl div { padding-block: 12px; font-size: 1rem; }
+  }
+</style>

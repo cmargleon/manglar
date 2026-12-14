@@ -1,0 +1,73 @@
+---
+// «Qué hacemos» · Opción A — «Créditos». Sobre fondo vino, el equipo de una sesión como los créditos
+// de una producción: titular en Anton y renglones «rol ····· Manglar» agrupados por momento.
+// El único crédito del cliente va arriba, con su marca. ≥900 px: titular fijo a la izquierda.
+import './screen.css';
+import { credits, whatCredits, dockLabels } from './data';
+
+const groups = whatCredits.groups.map((g) => ({ name: g, roles: credits.filter((c) => c.group === g).map((c) => c.role) }));
+---
+
+<section class="ls-section lq-a" aria-labelledby="lq-a-title" data-dock-label={dockLabels.host}>
+  <div class="container lq-a__inner">
+    <header class="lq-a__head">
+      <p class="ls-label ls-label--tint">Qué hacemos</p>
+      <h2 id="lq-a-title" class="lq-a__title">{whatCredits.title[0]} <span>{whatCredits.title[1]}</span></h2>
+    </header>
+
+    <div class="lq-a__roll">
+      <dl class="lq-a__group lq-a__group--client">
+        <dt class="ls-label">Tu parte</dt>
+        <dd><span>{whatCredits.client.role}</span><i aria-hidden="true"></i><b>{whatCredits.client.who}</b></dd>
+      </dl>
+      {groups.map((g, i) => (
+        <dl class="lq-a__group" data-reveal style={`--delay:${i * 60}ms`}>
+          <dt class="ls-label ls-label--tint"><span>{g.name}</span><em>Manglar</em></dt>
+          {g.roles.map((r) => <dd><span>{r}</span><i aria-hidden="true"></i><b>Manglar</b></dd>)}
+        </dl>
+      ))}
+      <p class="lq-a__end">Una producción de Agencia Manglar <span>para tu marca</span></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lq-a { background: #2a0a18; }
+  .lq-a__head { display: grid; gap: 14px; margin-bottom: 32px; }
+  .lq-a__title { font-family: var(--ls-anton); font-weight: 400; font-size: 2.75rem; line-height: 0.96; letter-spacing: 0.005em; text-transform: uppercase; text-wrap: balance; color: var(--ink); }
+  .lq-a__title span { color: var(--brand-tint); }
+
+  .lq-a__roll { display: grid; gap: 22px; }
+  .lq-a__group { display: grid; gap: 0; margin: 0; }
+  .lq-a__group dt { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.22); }
+  .lq-a__group dt em { font-style: normal; color: rgba(255, 255, 255, 0.72); }
+  .lq-a__group dd { display: flex; align-items: baseline; gap: 10px; margin: 0; padding-block: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-size: 1.0625rem; line-height: 1.3; }
+  .lq-a__group dd span { color: var(--ink); font-family: var(--font-head); font-weight: 500; letter-spacing: -0.015em; }
+  /* Puntos conductores, como en unos créditos impresos. */
+  .lq-a__group dd i { flex: 1; min-width: 16px; height: 1px; align-self: center; background-image: radial-gradient(circle, rgba(255, 255, 255, 0.4) 1px, transparent 1.2px); background-size: 6px 2px; background-repeat: repeat-x; background-position: left center; }
+  /* En 375 px, «Manglar» va una vez por grupo (en la cabecera), no en cada renglón: repetirlo gasta un tercio del ancho. */
+  .lq-a__group:not(.lq-a__group--client) dd i, .lq-a__group:not(.lq-a__group--client) dd b { display: none; }
+  .lq-a__group dd b { flex: none; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.72); }
+  .lq-a__group--client { padding: 16px; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: var(--radius-lg); background: rgba(14, 14, 16, 0.35); }
+  .lq-a__group--client dt { color: var(--ink); }
+  .lq-a__group--client dd { border-bottom: 0; padding-bottom: 0; }
+  .lq-a__group--client dd b { color: var(--brand-tint); }
+  .lq-a__end { padding-top: 8px; text-align: center; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); line-height: 1.6; }
+  .lq-a__end span { display: block; color: var(--ink); }
+
+  @media (min-width: 640px) {
+    .lq-a__group dt em { display: none; }
+    .lq-a__group:not(.lq-a__group--client) dd i { display: block; }
+    .lq-a__group:not(.lq-a__group--client) dd b { display: inline; }
+    .lq-a__title { font-size: 4rem; }
+  }
+  @media (min-width: 900px) {
+    .lq-a__inner { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: start; }
+    .lq-a__head { position: sticky; top: calc(var(--header-h) + 32px); margin: 0; }
+    .lq-a__title { font-size: clamp(4rem, 6.4vw, 6rem); }
+    .lq-a__group dd { font-size: 1.25rem; padding-block: 16px; }
+    .lq-a__roll { gap: 40px; }
+    .lq-a__end { text-align: left; }
+    .lq-a__end span { display: inline; }
+  }
+</style>

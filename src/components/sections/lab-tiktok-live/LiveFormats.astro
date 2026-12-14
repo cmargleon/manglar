@@ -1,0 +1,107 @@
+---
+// «Formatos»: tres tarjetas que se deslizan, cada una con una sola barra que cuenta el formato
+// (bloque continuo, tres tramos, y la de maratón que se sale hasta el borde de la pantalla).
+// Debajo, los tres criterios de horario como filas-acordeón. Sin horas ni franjas concretas.
+import Icon from '../../Icon.astro';
+import './screen.css';
+import { schedule, formats, dockLabels } from './data';
+---
+
+<section class="ls-section fm" aria-labelledby="fm-title" data-fm data-ls-carousel data-dock-label={dockLabels.scope}>
+  <div class="container">
+    <header class="ls-head fm__head">
+      <p class="ls-label ls-label--tint">Formatos y horarios</p>
+      <h2 id="fm-title" class="ls-h2">Sesiones de 4 horas, personalizables o maratones.</h2>
+      <p class="ls-label fm__count" aria-hidden="true"><b data-ls-count>1</b> / {formats.length}</p>
+    </header>
+
+    <ol class="ls-rail fm__cards" data-ls-track>
+      {formats.map((f) => (
+        <li class:list={['fm__card', `fm__card--${f.id}`]}>
+          <p class="ls-label ls-label--tint">{f.label}</p>
+          <h3>{f.title}</h3>
+          <span class="fm__bar" aria-hidden="true">
+            {f.id === 'custom' ? <><i></i><i></i><i></i></> : <i></i>}
+          </span>
+          <p class="fm__desc">{f.desc}</p>
+        </li>
+      ))}
+    </ol>
+
+    <h3 class="fm__sub">{schedule.title}</h3>
+    <div class="fm__rows">
+      {schedule.points.map((pt) => (
+        <details class="fm__row" name="fm-horario">
+          <summary><span>{pt.title}</span><span class="fm__plus" aria-hidden="true"><Icon name="plus" size={18} /></span></summary>
+          <p>{pt.desc}</p>
+        </details>
+      ))}
+    </div>
+    <p class="fm__note">El calendario se define en el diagnóstico.</p>
+  </div>
+</section>
+
+<script>
+  // ≥900px los tres horarios se muestran abiertos, en columnas
+  const wide = window.matchMedia('(min-width: 900px)');
+  const sync = () => {
+    if (!wide.matches) return;
+    document.querySelectorAll<HTMLDetailsElement>('[data-fm] details').forEach((d) => {
+      d.removeAttribute('name');
+      d.open = true;
+    });
+  };
+  wide.addEventListener('change', sync);
+  sync();
+</script>
+
+<style>
+  .fm { overflow-x: clip; }
+  .fm__head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .fm__head > :not(.fm__count) { grid-column: 1 / -1; }
+  .fm__head .ls-h2 { grid-column: 1; }
+  .fm__count { grid-column: 2; grid-row: 2; color: var(--ink); padding-bottom: 4px; }
+
+  .fm__card { display: grid; align-content: start; gap: 10px; padding: 18px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--bg-soft); }
+  .fm__card h3 { font-size: 1.5rem; line-height: 1.12; letter-spacing: -0.03em; }
+  .fm__desc { color: var(--text-muted); font-size: 1rem; line-height: 1.5; }
+  /* Una sola barra de 12px por tarjeta */
+  .fm__bar { display: flex; gap: 6px; height: 12px; margin-block: 10px 6px; }
+  .fm__bar i { display: block; height: 100%; border-radius: 2px; background: var(--ink); }
+  .fm__card--base .fm__bar i { width: 62%; }
+  .fm__card--custom .fm__bar i:nth-child(1) { width: 18%; }
+  .fm__card--custom .fm__bar i:nth-child(2) { width: 34%; }
+  .fm__card--custom .fm__bar i:nth-child(3) { width: 12%; }
+  /* La de maratón sale de la tarjeta y llega al borde de la pantalla */
+  .fm__card--maraton .fm__bar { margin-inline-end: calc((18px + var(--gutter) + 1px) * -1); }
+  .fm__card--maraton .fm__bar i { width: 100%; background: var(--brand); border-radius: 2px 0 0 2px; }
+
+  .fm__sub { margin-top: 32px; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.02em; }
+  .fm__rows { margin-top: 12px; border-top: 1px solid var(--line-strong); }
+  .fm__row { border-bottom: 1px solid var(--line); }
+  .fm__row summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; color: var(--ink); font-family: var(--font-head); font-weight: 500; font-size: 1.0625rem; letter-spacing: -0.015em; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+  .fm__row summary::-webkit-details-marker { display: none; }
+  .fm__row summary:focus-visible { outline: 2px solid var(--brand-tint); outline-offset: 2px; }
+  .fm__plus { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; color: var(--text-muted); transition: transform 0.3s var(--ease); }
+  .fm__row[open] .fm__plus { transform: rotate(45deg); }
+  .fm__row p { padding-bottom: 18px; color: var(--text-muted); font-size: 1rem; line-height: 1.55; max-width: 620px; }
+  .fm__note { margin-top: 16px; color: var(--text-faint); font-size: 0.875rem; }
+
+  @media (min-width: 640px) {
+    .fm__cards > * { width: 46%; }
+  }
+  /* ≥900px: las tres tarjetas en fila, sin carrusel, y los horarios abiertos en tres columnas */
+  @media (min-width: 900px) {
+    .fm__count { display: none; }
+    .fm__cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0; padding: 0; overflow: visible; }
+    .fm__cards > * { width: auto; }
+    .fm__card { padding: 28px; gap: 12px; }
+    .fm__card h3 { font-size: 1.75rem; }
+    .fm__card--maraton .fm__bar { margin-inline-end: -50vw; }
+    .fm__sub { margin-top: 64px; font-size: 1.75rem; letter-spacing: -0.03em; }
+    .fm__rows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; margin-top: 20px; }
+    .fm__row { border-bottom: 0; }
+    .fm__row summary { min-height: 0; padding-block: 20px 8px; cursor: default; pointer-events: none; font-size: 1.25rem; }
+    .fm__plus { display: none; }
+  }
+</style>

@@ -1,0 +1,116 @@
+---
+// «Qué hacemos» · Opción C — «Reparto». Cada intercambio: lo que envías (borrador, filete punteado)
+// y lo que entregamos (recuadro blanco, la firma de la página).
+// Móvil (base): cuatro tarjetas que se deslizan de lado con scroll-snap, la siguiente asomando y
+// contador «1 / 4»; apiladas ocupaban dos pantallas. ≥768 px: tabla de dos columnas con cabeceras fijas.
+import './lab.css';
+import Head from './Head.astro';
+import Icon from '../../Icon.astro';
+import { whatSplit, whatSplitNote } from './what-data';
+
+interface Props { no?: string }
+const { no = '01' } = Astro.props;
+---
+<section class="mlx mlq-c" id="que-hacemos" aria-labelledby="mlq-c-title">
+  <div class="mlx__grid" aria-hidden="true"></div>
+  <div class="container" data-mlq-c>
+    <Head no={no} label="Qué hacemos" title="Tú envías lo que ya tienes." tail="Nosotros lo convertimos en publicaciones." id="mlq-c-title" />
+
+    <p class="mlx-pager mlq-c__pager" aria-hidden="true"><b data-count>1</b> / {whatSplit.length} · desliza</p>
+    <div class="mlq-c__cols" aria-hidden="true">
+      <p class="mlx-label">Tú envías</p>
+      <p class="mlx-label mlq-c__us">Manglar entrega</p>
+    </div>
+
+    <ol class="mlq-c__rows" data-track>
+      {whatSplit.map((r, i) => (
+        <li class="mlq-c__row">
+          <p class="mlq-c__topic"><b>{String(i + 1).padStart(2, '0')}</b>{r.topic}</p>
+          <div class="mlq-c__you">
+            <span class="mlx-label">Tú envías</span>
+            <p>{r.you}</p>
+          </div>
+          <span class="mlq-c__arrow" aria-hidden="true"><Icon name="arrowRight" size={18} /></span>
+          <div class="mlq-c__us-cell">
+            <span class="mlx-label">Manglar entrega</span>
+            <p>{r.us}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <aside class="mlq-c__note">
+      <Icon name="shield" size={22} />
+      <div>
+        <h3>{whatSplitNote.title}</h3>
+        <p>{whatSplitNote.desc}</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+  // Contador del carrusel (solo hace algo mientras las tarjetas se deslizan).
+  document.querySelectorAll<HTMLElement>('[data-mlq-c]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const items = Array.from(track.children) as HTMLElement[];
+    let raf = 0;
+    track.addEventListener('scroll', () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const left = track.getBoundingClientRect().left;
+        const atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 4;
+        let best = 0;
+        let min = Infinity;
+        items.forEach((el, k) => {
+          const d = Math.abs(el.getBoundingClientRect().left - left);
+          if (d < min) { min = d; best = k; }
+        });
+        count.textContent = String((atEnd ? items.length - 1 : best) + 1);
+      });
+    }, { passive: true });
+  });
+</script>
+
+<style>
+  .mlq-c__cols { display: none; }
+  .mlq-c__pager { margin: -8px 0 12px; }
+  .mlq-c__pager b { color: var(--ink); font-weight: 600; }
+
+  /* Carrusel nativo: tarjetas al 86 % con la siguiente asomando. */
+  .mlq-c__rows { display: flex; gap: 12px; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain; scrollbar-width: none; }
+  .mlq-c__rows::-webkit-scrollbar { display: none; }
+  .mlq-c__row { flex: none; width: 86%; scroll-snap-align: start; display: grid; grid-template-rows: auto auto auto 1fr; }
+  .mlq-c__topic { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; color: var(--ink); font-family: var(--font-head); font-size: 1.25rem; font-weight: 500; letter-spacing: -0.025em; }
+  .mlq-c__topic b { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+
+  .mlq-c__you, .mlq-c__us-cell { display: grid; align-content: start; gap: 8px; padding: 16px; border-radius: 2px; }
+  .mlq-c__you { min-height: 124px; border: 1px dashed var(--line-strong); color: var(--text-muted); }
+  .mlq-c__you p { font-size: 1rem; line-height: 1.5; }
+  .mlq-c__us-cell { background: #fff; color: #121216; }
+  .mlq-c__us-cell .mlx-label { color: #c9003e; }
+  .mlq-c__us-cell p { font-family: var(--font-head); font-size: 1.125rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.02em; text-wrap: pretty; }
+  /* La flecha baja en móvil y cruza de columna en escritorio. */
+  .mlq-c__arrow { position: relative; z-index: 1; justify-self: start; display: grid; place-items: center; width: 32px; height: 32px; margin: -6px 0 -6px 16px; border-radius: 50%; background: var(--brand); color: #fff; transform: rotate(90deg); }
+
+  .mlq-c__note { display: grid; grid-template-columns: auto 1fr; gap: 14px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line-strong); color: var(--brand-tint); }
+  .mlq-c__note h3 { color: var(--ink); font-size: 1.125rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; }
+  .mlq-c__note p { margin-top: 6px; color: var(--text-muted); font-size: 1rem; line-height: 1.55; max-width: 60ch; }
+
+  @media (min-width: 768px) {
+    .mlq-c__pager { display: none; }
+    .mlq-c__cols { position: sticky; top: var(--header-h); z-index: 2; display: grid; grid-template-columns: 9rem 1fr 32px 1.25fr; gap: 0 20px; padding-block: 14px; border-bottom: 1px solid var(--line-strong); background: var(--bg); }
+    .mlq-c__cols p:first-child { grid-column: 2; }
+    .mlq-c__cols .mlq-c__us { grid-column: 4; color: var(--brand-tint); }
+    .mlq-c__rows { display: grid; gap: 0; margin: 0; padding: 0; overflow: visible; }
+    .mlq-c__row { width: auto; grid-template-columns: 9rem 1fr 32px 1.25fr; grid-template-rows: none; gap: 0 20px; align-items: stretch; padding-block: 16px; border-bottom: 1px solid var(--line); }
+    .mlq-c__topic { margin: 0; padding-top: 18px; flex-direction: column; gap: 6px; font-size: 1.375rem; }
+    .mlq-c__you .mlx-label, .mlq-c__us-cell .mlx-label { display: none; }
+    .mlq-c__you, .mlq-c__us-cell { align-content: center; padding: 22px 24px; min-height: 104px; }
+    .mlq-c__us-cell p { font-size: 1.25rem; }
+    .mlq-c__arrow { align-self: center; margin: 0 -8px; width: 48px; transform: none; justify-self: center; }
+    .mlq-c__note { margin-top: 40px; }
+  }
+</style>

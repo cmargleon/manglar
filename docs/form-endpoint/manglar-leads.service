@@ -1,0 +1,25 @@
+[Unit]
+Description=Receptor del formulario de diagnóstico (agenciamanglar.mx)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=manglar-leads
+Group=manglar-leads
+ExecStart=/usr/bin/node /opt/manglar-leads/server.mjs
+Environment=PORT=8030
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/var/lib/manglar-leads /var/log/manglar-leads
+StateDirectory=manglar-leads
+StateDirectoryMode=0700
+LogsDirectory=manglar-leads
+LogsDirectoryMode=0700
+
+[Install]
+WantedBy=multi-user.target

@@ -1,17 +1,12 @@
 ---
-const items = [
-  'Fotografía comercial con IA',
-  'Tú envías la prenda, nosotros operamos la tienda',
-  'SHEIN · Mercado Libre · TikTok Shop',
-  'TikTok LIVE con presentador',
-  'Títulos, atributos y fichas listas para vender',
-  'Todo incluido desde $10,000 MXN/mes',
-];
+import { marketplaces } from '../../data/site';
+
+const items = ['TikTok LIVE', ...marketplaces.map(({ name }) => name)];
 ---
 
 <div class="ticker" aria-hidden="true">
   <div class="ticker__track">
-    {[0, 1].map(() => (
+    {Array.from({ length: 8 }, () => (
       <ul class="ticker__group" role="list">
         {items.map((item) => (
           <li class="ticker__item">

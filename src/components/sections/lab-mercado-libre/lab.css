@@ -1,0 +1,63 @@
+/* Laboratorio /mercado-libre/ — «Hoja técnica de bolsillo».
+   MOBILE FIRST: los estilos base son los de 375 px; todo lo demás entra con min-width.
+   Prefijo mlx- para no chocar con global.css. */
+
+.mlx {
+  position: relative;
+  padding-block: 36px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.mlx--soft { background: var(--bg-soft); }
+.mlx > .container { position: relative; z-index: 1; }
+
+/* Retícula de filetes verticales: solo desde 768 px (en una columna es ruido). */
+.mlx__grid { display: none; }
+
+/* Cabecera numerada: «02 — Fotos». */
+.mlx-head { margin-bottom: 24px; }
+.mlx-no {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  font-family: var(--font-head); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+.mlx-no b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.mlx-no::after { content: ''; flex: 1; max-width: 96px; height: 1px; background: var(--line-strong); }
+.mlx-title { font-size: 1.625rem; line-height: 1.12; letter-spacing: -0.03em; font-weight: 500; text-wrap: balance; }
+.mlx-title span, .mlx-mute { color: var(--text-muted); }
+.mlx-lead { margin-top: 12px; color: var(--text-muted); font-size: 1rem; line-height: 1.6; text-wrap: pretty; }
+
+/* El recuadro blanco: firma de la página. */
+.mlx-tile { position: relative; aspect-ratio: 1; background: #fff; border-radius: 2px; overflow: hidden; }
+.mlx-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.mlx-tile img.is-cover { object-fit: cover; }
+
+/* Etiquetas: nunca por debajo de 12 px. */
+.mlx-eg, .mlx-label, .mlx-pager {
+  font-family: var(--font-head); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint);
+}
+.mlx-pager { font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.mlx-eg { display: inline-flex; align-items: center; gap: 8px; }
+.mlx-eg::before { content: ''; width: 5px; height: 5px; border: 1px solid var(--text-faint); border-radius: 50%; }
+
+
+@media (min-width: 768px) {
+  .mlx { padding-block: 72px; }
+  .mlx__grid {
+    display: block; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter);
+  }
+  .mlx__grid::before {
+    content: ''; display: block; height: 100%;
+    border-right: 1px solid rgba(255, 255, 255, 0.045);
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 25% 100%;
+  }
+  .mlx-head { max-width: 720px; margin-bottom: 40px; }
+  .mlx-no { margin-bottom: 20px; }
+  .mlx-title { font-size: clamp(2rem, 1.2rem + 2.2vw, 2.75rem); line-height: 1.1; letter-spacing: -0.035em; }
+  .mlx-lead { margin-top: 16px; font-size: 1.0625rem; max-width: 60ch; }
+}
+@media (min-width: 960px) {
+  .mlx { padding-block: 96px; }
+}

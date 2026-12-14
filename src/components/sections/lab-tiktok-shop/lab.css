@@ -1,0 +1,69 @@
+/* Base compartida de las variantes de /tiktok-shop/ — MOBILE FIRST.
+   Los estilos base son los de 375px; todo lo demás entra con min-width.
+   Dirección «Fichas y hojas»: tarjetas con filete, fichas tocables, acordeones; medio a sangre
+   solo en el hero y en la banda de LIVE. Prefijo tsl- para no chocar con global.css. */
+.tsl {
+  --tsl-night: #1d0611;
+  --tsl-wine: #330a1c;
+  --tsl-crimson: #8f1640;
+  position: relative;
+  padding-block: 48px;
+  border-top: 1px solid var(--line);
+}
+.tsl-h2 { font-family: var(--font-head); font-size: 1.75rem; font-weight: 500; line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; color: var(--ink); }
+.tsl-lead { margin-top: 12px; font-size: 1rem; color: var(--text-muted); text-wrap: pretty; }
+.tsl-head { margin-bottom: 24px; }
+.tsl-head .eyebrow { margin-bottom: 14px; }
+.tsl-h1 { font-family: var(--font-head); font-size: clamp(2rem, 9vw, 2.5rem); font-weight: 600; line-height: 1.04; letter-spacing: -0.04em; text-wrap: balance; color: var(--ink); }
+
+/* Botón principal de teléfono: ancho completo, 52px */
+.tsl-cta { display: flex; width: 100%; min-height: 52px; white-space: normal; text-align: center; }
+.tsl-link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Etiqueta recta (sustituye a las pegatinas giradas) */
+.tsl-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 3px 9px; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: var(--radius); background: rgba(14, 14, 16, 0.72); font-family: var(--font-head); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.3; color: #fff; }
+.tsl-tag i { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+@keyframes tsl-blink { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: no-preference) { .tsl-tag i { animation: tsl-blink 1.4s ease-in-out infinite; } }
+
+/* Fichas de disponibilidad: van en la primera pantalla de todo hero, LIVE primero */
+
+/* Ficha de producto genérica (blanco y gris, sin marcas); nada por debajo de 12px */
+.tsl-ficha { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center; padding: 8px; border-radius: var(--radius-lg); background: rgba(255, 255, 255, 0.95); color: #16161a; font-size: 0.875rem; line-height: 1.25; }
+.tsl-ficha img { width: 48px; height: 48px; object-fit: cover; border-radius: 3px; background: #fff; }
+.tsl-ficha strong { display: block; font-weight: 700; }
+.tsl-ficha span { display: block; margin-top: 2px; font-size: 0.75rem; color: #5c5c66; }
+.tsl-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Video con póster */
+.tsl-vid { position: absolute; inset: 0; background: var(--bg-sunk); }
+.tsl-vid img, .tsl-vid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tsl-vid video { opacity: 0; transition: opacity 0.5s var(--ease); }
+.tsl-vid video.is-playing { opacity: 1; }
+.tsl-vid__play { display: none; position: absolute; left: 50%; top: 40%; z-index: 4; translate: -50% -50%; min-height: 44px; padding: 10px 18px; border: 1px solid #fff; border-radius: 999px; background: rgba(14, 14, 16, 0.7); color: #fff; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .tsl-vid__play:not([hidden]) { display: inline-flex; align-items: center; } }
+
+/* Puntos de posición tocables (44px) */
+.tsl-dots { display: flex; justify-content: center; }
+.tsl-dots button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.tsl-dots button::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); transition: background 0.15s, scale 0.15s; }
+.tsl-dots button[aria-current]::before { background: var(--ink); scale: 1.25; }
+
+.tsl-checks { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; color: var(--text); }
+.tsl-checks li { display: flex; gap: 12px; align-items: flex-start; }
+.tsl-checks svg { flex: none; margin-top: 4px; color: var(--brand-tint); }
+
+@media (min-width: 768px) {
+  .tsl { padding-block: 80px; }
+  .tsl-h2 { font-size: 2.25rem; }
+  .tsl-lead { max-width: 620px; font-size: 1.0625rem; }
+  .tsl-head { max-width: 760px; margin-bottom: 40px; }
+  .tsl-h1 { font-size: 3rem; }
+  .tsl-cta { display: inline-flex; width: auto; }
+  .tsl-link { justify-content: flex-start; }
+}
+@media (min-width: 1024px) {
+  .tsl { padding-block: 104px; }
+  .tsl-h2 { font-size: 3rem; }
+  .tsl-h1 { font-size: 3.75rem; }
+}

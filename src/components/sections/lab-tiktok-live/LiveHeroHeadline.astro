@@ -1,0 +1,117 @@
+---
+// Hero «Titular primero»: el primer pintado es solo texto (titular, lead y botón a todo el ancho)
+// y la tarjeta de video 9:16 se asoma cortada por el pliegue. Al bajar crece hasta quedar a sangre
+// y aparecen el chat y el producto anclado del simulador.
+import { getImage } from 'astro:assets';
+import Icon from '../../Icon.astro';
+import LsVideo from './LsVideo.astro';
+import './screen.css';
+import { liveService, whatsappLink } from '../../../data/site';
+import { heroCopy, chatFeed } from './data';
+import productImg from '../../../assets/images/manglar-galeria-sueter-negro-mujer.webp';
+
+interface Props { as?: 'h1' | 'h2' }
+const { as: Tag = 'h2' } = Astro.props;
+const thumb = await getImage({ src: productImg, width: 112, height: 112, fit: 'cover', format: 'webp', quality: 72 });
+---
+
+<section class="hh" aria-labelledby="hh-title" data-hh>
+  <div class="hh__text">
+    <p class="ls-label hh__eyebrow"><span class="ls-dot" aria-hidden="true"></span>{heroCopy.eyebrow}</p>
+    <Tag id="hh-title" class="hh__title">{heroCopy.shortTitle}</Tag>
+    <p class="hh__lead">{heroCopy.shortLead}</p>
+    <a
+      class="btn btn--primary btn--lg ls-cta"
+      href={whatsappLink(liveService.whatsappMessage)}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-track="cta_live_click"
+      data-track-label={heroCopy.trackLabel}
+      data-dock-hide
+    >
+      {liveService.cta}<Icon name="arrowRight" size={18} />
+    </a>
+    <ul class="hh__highlights" role="list">
+      {liveService.highlights.map((h) => <li><Icon name="check" size={16} />{h}</li>)}
+    </ul>
+  </div>
+
+  <div class="hh__card">
+    <LsVideo alt="Presentadora de Manglar mostrando un suéter durante una transmisión en vivo" />
+    <p class="hh__top"><span class="ls-live"><span class="ls-dot" aria-hidden="true"></span>En vivo</span><span class="ls-live">Simulación</span></p>
+    <div class="hh__sim" aria-hidden="true">
+      <ul class="ls-chat" data-hh-chat>
+        {chatFeed.slice(0, 3).map(([name, msg]) => (
+          <li><span class="ls-av">{name[0]}</span><span><b>{name}</b>{msg}</span></li>
+        ))}
+      </ul>
+      <p class="ls-pin">
+        <img src={thumb.src} alt="" width="44" height="44" loading="lazy" />
+        <span><b>Suéter de punto negro</b><small>Producto anclado</small></span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { motionOk, whileVisible, pushChat } from './lab';
+  import { chatFeed } from './data';
+
+  document.querySelectorAll<HTMLElement>('[data-hh]').forEach((root) => {
+    if (!motionOk()) return;
+    const chat = root.querySelector<HTMLElement>('[data-hh-chat]')!;
+    let i = 3;
+    let timer = 0;
+    whileVisible(chat, (visible) => {
+      window.clearInterval(timer);
+      if (visible) timer = window.setInterval(() => pushChat(chat, ...chatFeed[i++ % chatFeed.length], 3), 2400);
+    });
+  });
+</script>
+
+<style>
+  /* 375px: mensaje y CTA completos arriba; la tarjeta arranca a media pantalla y se corta en el pliegue */
+  .hh { background: var(--bg); overflow: hidden; }
+  .hh__text { display: grid; gap: 14px; padding: 24px var(--gutter) 28px; }
+  .hh__eyebrow { display: flex; align-items: center; gap: 8px; }
+  .hh__title { font-family: var(--ls-anton); font-weight: 400; font-size: 2.875rem; line-height: 0.98; letter-spacing: 0.005em; text-transform: uppercase; text-wrap: balance; }
+  .hh__lead { font-size: 1rem; line-height: 1.5; color: var(--text-muted); }
+  .hh__text .btn { margin-top: 6px; }
+  .hh__highlights { display: none; }
+
+  .hh__card { position: relative; width: 100%; aspect-ratio: 9 / 16; margin-inline: auto; overflow: hidden; border-radius: 6px 6px 0 0; }
+  .hh__card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.62), transparent 45%); pointer-events: none; }
+  .hh__top { position: absolute; top: 14px; inset-inline: 14px; z-index: 2; display: flex; justify-content: space-between; }
+  .hh__sim { position: absolute; inset: auto 14px 16px; z-index: 2; display: grid; gap: 10px; }
+  .hh__sim .ls-chat { min-height: 114px; }
+
+  /* La tarjeta crece del 88% al 100% del ancho con el scroll (solo donde el navegador lo soporta) */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hh__card { animation: hh-grow linear both; animation-timeline: view(); animation-range: entry 10% cover 45%; }
+      .hh__sim { animation: hh-sim linear both; animation-timeline: view(); animation-range: entry 60% cover 50%; }
+    }
+  }
+  @keyframes hh-grow { from { scale: 0.88; border-radius: 6px; } to { scale: 1; border-radius: 0; } }
+  @keyframes hh-sim { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
+
+  @media (min-width: 640px) {
+    .hh { padding-bottom: 56px; }
+    .hh__text { max-width: 600px; margin-inline: auto; padding-block: 48px 36px; }
+    .hh__title { font-size: 3.75rem; }
+    .hh__text .btn { justify-self: start; }
+    .hh__card { width: min(100% - 2 * var(--gutter), 420px); border: 1px solid var(--line-strong); border-radius: 6px; animation: none; }
+  }
+  /* ≥900px: texto a la izquierda y la tarjeta entera a la derecha */
+  @media (min-width: 900px) {
+    .hh { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 72px; max-width: var(--container); margin-inline: auto; min-height: calc(100svh - var(--header-h)); padding: 56px var(--gutter) 72px; }
+    .hh__text { max-width: 640px; margin: 0; padding: 0; gap: 20px; }
+    .hh__title { font-size: clamp(3.5rem, 5.6vw, 5.5rem); }
+    .hh__lead { font-size: 1.125rem; max-width: 520px; }
+    .hh__highlights { display: grid; gap: 10px; margin: 16px 0 0; padding: 20px 0 0; border-top: 1px solid var(--line); list-style: none; color: var(--text); font-size: 0.9375rem; }
+    .hh__highlights li { display: flex; align-items: center; gap: 10px; }
+    .hh__highlights :global(svg) { color: var(--brand); }
+    .hh__card { width: min(420px, calc((100svh - var(--header-h) - 128px) * 0.5625)); }
+    .hh__sim { animation: none; }
+  }
+</style>

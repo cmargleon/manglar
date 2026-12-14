@@ -1,0 +1,40 @@
+---
+// /tiktok-shop/ — rediseño MOBILE FIRST: hero «Titular primero» y barra de acción.
+import Layout from '../layouts/Layout.astro';
+import ActionBar from '../components/sections/lab-tiktok-shop/ActionBar.astro';
+import HeroTitle from '../components/sections/lab-tiktok-shop/HeroTitle.astro';
+import IgniteText from '../components/sections/lab-shein/IgniteText.astro';
+import PhotoRules from '../components/sections/lab-shein/PhotoRules.astro';
+import PlanThumbBar from '../components/sections/lab-mercado-libre/PlanThumbBar.astro';
+import '../components/sections/lab-tiktok-shop/lab.css';
+import { marketplacePages } from '../data/site';
+
+const page = marketplacePages['tiktok-shop'];
+
+---
+
+<Layout
+  title={page.seoTitle}
+  description={page.seoDescription}
+  path="/tiktok-shop/"
+  ogImage="https://agenciamanglar.mx/og/tiktok-shop.jpg"
+  ogImageAlt="Agencia Manglar: catálogo listo para TikTok Shop México"
+  pageEvent="landing_view_tiktok_shop"
+  nav="inner"
+>
+  <Fragment slot="head">
+    <script is:inline>document.documentElement.classList.add('tsl-js');</script>
+  </Fragment>
+
+  <HeroTitle heading="h1" />
+
+  <!-- Problema y demostración: mismas secciones que /gestion-shein/, con texto y reglas de TikTok Shop -->
+  <IgniteText marketplace="tiktok-shop" />
+  <PhotoRules marketplace="tiktok-shop" />
+
+  <!-- Planes: misma sección que /mercado-libre/, con TikTok Shop marcado de inicio. La página oculta el botón
+       flotante de WhatsApp en móvil (fabGap false) y su barra de acción se retira mientras se ve esta sección. -->
+  <PlanThumbBar no="01" start="tiktok-shop" fabGap={false} attrs={{ 'data-tsl-closing': '' }} />
+
+  <ActionBar />
+</Layout>

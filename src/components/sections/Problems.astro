@@ -1,74 +1,370 @@
 ---
-import PhotoBg from '../PhotoBg.astro';
-import bg from '../../assets/images/manglar-galeria-prensa-francesa-cafe.webp';
-import SectionHeader from '../SectionHeader.astro';
+import { Image, getImage } from 'astro:assets';
 import Icon from '../Icon.astro';
-import { whatsappLink } from '../../data/site';
+import termoReferencia from '../../assets/images/manglar-termo-referencia.webp';
+import termoConIa from '../../assets/images/manglar-galeria-botella-deportiva.webp';
 
 interface Props {
   eyebrow?: string;
   title?: string;
-  lead?: string;
 }
 const {
-  eyebrow = 'Operación completa',
-  title = 'Manejamos tus marketplaces por ti. Fotos con IA incluidas.',
-  lead = 'No pagas las fotos aparte ni armas equipo interno: en un solo plan operamos tu canal completo.',
+  eyebrow = 'Quién hace qué',
+  title = 'Tú pones el producto. Manglar opera tu catálogo.',
 } = Astro.props;
 
-const before = [
-  'Subes productos uno por uno en cada plataforma.',
-  'Fichas incompletas y títulos sin búsquedas.',
-  'Tiendas desactualizadas y sin campañas activas.',
-  'Abrir nuevos canales siempre se pospone.',
-  'Horas perdidas cada semana en operación manual.',
-];
+const tasks = [
+  { title: 'Fichas de producto', desc: 'Títulos, atributos y variantes.', icon: 'file' },
+  { title: 'Publicación', desc: 'Altas y mantenimiento.', icon: 'upload' },
+  { title: 'Diseño de tienda', desc: 'Banners e identidad visual.', icon: 'store' },
+  { title: 'Campañas', desc: 'Cupones y promociones.', icon: 'tag' },
+  { title: 'Expansión', desc: 'Adaptación a nuevos canales.', icon: 'layers' },
+] as const;
 
-const after = [
-  'Publicación centralizada en todos tus canales.',
-  'Títulos y fichas optimizados para posicionar.',
-  'Diseño de tienda, promos y campañas al día.',
-  'Nuevos marketplaces sin cargar a tu equipo.',
-  'Operación diaria delegada de principio a fin.',
-];
+const cover = await getImage({ src: termoReferencia, width: 720, format: 'webp', quality: 72 });
 ---
 
-<section class="section section--muted section--photo" aria-labelledby="problema-title">
-  <PhotoBg src={bg} />
-  <div class="container">
-    <SectionHeader id="problema-title" eyebrow={eyebrow} title={title} lead={lead} align="center" />
-    <div class="compare" data-reveal>
-      <div class="compare__col compare__col--before">
-        <h3 class="compare__head">Sin Manglar</h3>
-        <ul role="list">
-          {before.map((item) => <li><Icon name="close" size={16} />{item}</li>)}
-        </ul>
-      </div>
-      <div class="compare__col compare__col--after">
-        <h3 class="compare__head">Con Manglar</h3>
-        <ul role="list">
-          {after.map((item) => <li><Icon name="check" size={16} />{item}</li>)}
-        </ul>
-      </div>
+<section id="servicios" class="section rp" aria-labelledby="problema-title" data-rp>
+  <div class="container rp__wrap">
+    <header class="rp__head">
+      <p class="eyebrow">{eyebrow}</p>
+      <h2 id="problema-title" class="rp__title">{title}</h2>
+    </header>
+
+    <div class="rp__yours">
+      <h3 class="rp__label">Tú</h3>
+      <ul role="list">
+        <li><Icon name="check" size={16} />Envías tus productos o fotos.</li>
+        <li><Icon name="check" size={16} />Nos das acceso a tu tienda.</li>
+      </ul>
     </div>
-    <div class="studio__value-bar compare__value-bar" data-reveal>
-      <div class="studio__value-copy">
-        <span class="studio__price-pill">Todo incluido desde $10,000 MXN / mes</span>
-        <p>
-          Fotos con IA revisadas por nuestro equipo, fichas optimizadas y operación mensual de tus marketplaces en un
-          solo paquete.
-        </p>
-      </div>
-      <a
-        href={whatsappLink('Hola, me interesa el paquete de fotos con IA y operación de marketplaces desde $10,000 MXN/mes.')}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn btn--primary btn--lg"
-        data-track="cta_diagnostico_click"
-        data-track-label="problems_value_bar"
-      >
-        Probar con mi catálogo<Icon name="arrowRight" size={18} />
-      </a>
+
+    <div class="rp__ours">
+      <h3 class="rp__label">Manglar</h3>
+
+      <figure class="rp__card">
+        <div class="rp__stage">
+          <Image src={termoConIa} alt="Una mujer bebe de la botella deportiva azul en la foto comercial." widths={[420, 640, 840]} sizes="(min-width: 960px) 420px, (min-width: 700px) 46vw, 90vw" class="rp__img" loading="lazy" />
+          <canvas class="rp__canvas" data-rp-canvas data-src={cover.src} aria-hidden="true"></canvas>
+          <span class="rp__tag rp__tag--before" aria-hidden="true">Foto de celular</span>
+          <span class="rp__tag rp__tag--after">Con IA · revisión humana</span>
+          <span class="rp__prompt" aria-hidden="true">Desliza sobre la foto</span>
+        </div>
+        <figcaption class="rp__caption">
+          <span><Icon name="camera" size={18} />Foto comercial con IA</span>
+          <button type="button" class="rp__btn" data-rp-reveal hidden>Revelar con IA</button>
+          <button type="button" class="rp__btn" data-rp-reset hidden>Volver al original</button>
+        </figcaption>
+        <span class="sr-only" role="status" data-rp-status></span>
+      </figure>
+
+      <ul class="rp__list" role="list">
+        {tasks.map(({ title, desc, icon }) => (
+          <li class="rp__item">
+            <span class="rp__item-icon" aria-hidden="true"><Icon name={icon} size={19} /></span>
+            <div>
+              <strong>{title}</strong>
+              <p>{desc}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   </div>
 </section>
+
+<style>
+  .rp {
+    padding-block: clamp(36px, 6vw, 76px);
+  }
+
+  .rp__wrap {
+    display: grid;
+    gap: clamp(18px, 3vw, 32px);
+  }
+
+  .rp__head .eyebrow { margin-bottom: 9px; }
+
+  .rp__title {
+    max-width: 24ch;
+    font-size: clamp(1.875rem, 4vw, 3rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .rp__label {
+    color: var(--brand-tint);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .rp__yours {
+    display: grid;
+    gap: 6px 16px;
+    padding-block: 10px;
+    border-block: 1px solid var(--line);
+  }
+
+  .rp__yours ul { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+
+  .rp__yours li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ink-2);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .rp__yours svg { flex: none; color: var(--brand-tint); }
+
+  .rp__ours { display: grid; gap: 10px 32px; }
+
+  .rp__card {
+    min-width: 0;
+    width: 100%;
+    max-width: 390px;
+    justify-self: center;
+    margin: 0;
+    align-self: start;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--bg-soft);
+    overflow: hidden;
+  }
+
+  .rp__stage {
+    position: relative;
+    aspect-ratio: 8 / 9;
+    overflow: hidden;
+    background: var(--bg-sunk);
+  }
+
+  .rp__img { width: 100%; height: 100%; object-fit: cover; }
+
+  .rp__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    touch-action: pan-y;
+    cursor: crosshair;
+    transition: opacity 0.45s;
+  }
+
+  .rp.is-ready:not(.is-done) .rp__canvas { opacity: 1; pointer-events: auto; }
+
+  .rp__tag, .rp__prompt {
+    position: absolute;
+    left: 10px;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: #0e0e10e8;
+    color: #fff;
+    font: 600 0.75rem/1.3 var(--font-head);
+    pointer-events: none;
+  }
+
+  .rp__tag { top: 10px; }
+
+  .rp__tag--before, .rp__prompt { display: none; }
+  .rp.is-ready:not(.is-done) .rp__tag--before { display: block; }
+  .rp.is-ready:not(.is-done) .rp__tag--after { visibility: hidden; }
+
+  .rp__prompt { bottom: 10px; }
+  .rp.is-ready:not(.is-done, .is-painting) .rp__prompt { display: block; }
+
+  .rp__caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 10px;
+    padding: 5px 10px;
+  }
+
+  .rp__caption > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+    font: 600 0.875rem/1.3 var(--font-head);
+  }
+
+  .rp__caption svg { flex: none; color: var(--brand-tint); }
+
+  .rp__btn {
+    flex: none;
+    min-height: 44px;
+    padding: 5px 7px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--brand-tint);
+    font: 700 0.8125rem/1.25 var(--font-head);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .rp__btn[hidden] { display: none; }
+  .rp__btn:focus-visible { outline: 2px solid var(--brand-tint); outline-offset: -2px; }
+
+  .rp__list { display: grid; }
+
+  .rp__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    padding-block: 7px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rp__item-icon { color: var(--brand-tint); }
+
+  .rp__item strong {
+    display: block;
+    font: 600 0.875rem/1.3 var(--font-head);
+    color: var(--ink);
+  }
+
+  .rp__item p {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 550px) {
+    .rp__yours { grid-template-columns: auto 1fr; align-items: center; }
+  }
+
+  @media (min-width: 700px) {
+    .rp__ours { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .rp__ours > h3 { grid-column: 1 / -1; }
+    .rp__item { padding-block: 10px; }
+  }
+
+  @media (min-width: 960px) {
+    .rp__wrap {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+      grid-template-rows: auto 1fr;
+      align-items: start;
+    }
+
+    .rp__yours { grid-column: 1; }
+    .rp__ours { grid-column: 2; grid-row: 1 / 3; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rp__canvas { transition: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-rp]').forEach((root) => {
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-rp-canvas]')!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const revealBtn = root.querySelector<HTMLButtonElement>('[data-rp-reveal]')!;
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-rp-reset]')!;
+    const status = root.querySelector<HTMLElement>('[data-rp-status]')!;
+    const img = new Image();
+    const COLS = 9, ROWS = 12;
+    let cells = new Set<number>();
+    let last: { x: number; y: number } | null = null;
+    let brush = 30, ready = false, lastW = 0;
+
+    const draw = () => {
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+      const scale = Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight);
+      const w = img.naturalWidth * scale;
+      const h = img.naturalHeight * scale;
+      ctx.drawImage(img, (r.width - w) / 2, (r.height - h) / 2, w, h);
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      brush = Math.max(26, r.width * 0.09);
+      cells = new Set();
+      lastW = r.width;
+      ready = true;
+    };
+    img.onload = () => {
+      draw();
+      root.classList.add('is-ready');
+      revealBtn.hidden = false;
+    };
+    img.src = canvas.dataset.src!;
+
+    const finish = () => {
+      root.classList.add('is-done');
+      const moveFocus = document.activeElement === revealBtn;
+      revealBtn.hidden = true;
+      resetBtn.hidden = false;
+      if (moveFocus) resetBtn.focus();
+      status.textContent = 'Fotografía con IA revelada.';
+    };
+    const reset = () => {
+      root.classList.remove('is-done', 'is-painting');
+      revealBtn.hidden = false;
+      resetBtn.hidden = true;
+      revealBtn.focus();
+      status.textContent = 'Foto de celular restaurada.';
+      last = null;
+      draw();
+    };
+
+    const mark = (x: number, y: number, w: number, h: number) => {
+      const cx = Math.floor((x / w) * COLS), cy = Math.floor((y / h) * ROWS);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        const nx = cx + dx, ny = cy + dy;
+        if (nx >= 0 && ny >= 0 && nx < COLS && ny < ROWS) cells.add(ny * COLS + nx);
+      }
+      if (cells.size / (COLS * ROWS) > 0.5) finish();
+    };
+
+    const paint = (e: PointerEvent) => {
+      if (!ready || root.classList.contains('is-done')) return;
+      const r = canvas.getBoundingClientRect();
+      const p = { x: e.clientX - r.left, y: e.clientY - r.top };
+      ctx.lineWidth = brush * 2;
+      ctx.beginPath();
+      ctx.moveTo(last?.x ?? p.x, last?.y ?? p.y);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      last = p;
+      mark(p.x, p.y, r.width, r.height);
+    };
+
+    canvas.addEventListener('pointerdown', (event) => {
+      root.classList.add('is-painting');
+      last = null;
+      paint(event);
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      root.classList.add('is-painting');
+      paint(event);
+    });
+    for (const event of ['pointerup', 'pointercancel', 'pointerleave']) {
+      canvas.addEventListener(event, () => { last = null; });
+    }
+
+    revealBtn.addEventListener('click', finish);
+    resetBtn.addEventListener('click', reset);
+    let t = 0;
+    // Solo si cambia el ancho: en móvil el alto cambia al ocultarse la barra de direcciones y borraría lo pintado.
+    window.addEventListener('resize', () => {
+      clearTimeout(t);
+      t = window.setTimeout(() => {
+        const w = canvas.getBoundingClientRect().width;
+        if (ready && w !== lastW && !root.classList.contains('is-done')) draw();
+      }, 200);
+    });
+  });
+</script>

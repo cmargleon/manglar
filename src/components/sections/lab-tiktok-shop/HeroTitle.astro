@@ -1,0 +1,135 @@
+---
+// Hero B «Titular primero»: texto y botón en la primera pantalla, sin imagen de
+// fondo ni JS. Debajo asoma la tarjeta 1:1 con su ficha; las muestras de color (radios + :has())
+// cambian la foto. Solo desde 1024px y sin reduced-motion se activa la escena en la que la foto
+// a sangre se encoge hasta ser la portada.
+import { Image } from 'astro:assets';
+import Icon from '../../Icon.astro';
+import { marketplacePages } from '../../../data/site';
+import { tints, waShop } from './data';
+
+interface Props { heading?: 'h1' | 'h2' }
+const { heading: H = 'h1' } = Astro.props;
+const page = marketplacePages['tiktok-shop'];
+const colors = tints;
+---
+<section class="tsl-ti" data-tsl-titlehero aria-labelledby="tsl-ti-title">
+  <div class="tsl-ti__stage">
+    <div class="tsl-ti__scrim" aria-hidden="true"></div>
+    <div class="container tsl-ti__grid">
+      <div class="tsl-ti__copy">
+        <p class="eyebrow eyebrow--pill"><span class="dot" aria-hidden="true"></span>{page.eyebrow}</p>
+        <H id="tsl-ti-title" class="tsl-h1">{page.title}</H>
+        <p class="tsl-ti__sub">{page.subtitle}</p>
+        <a href={waShop} class="btn btn--primary btn--lg tsl-cta tsl-ti__cta" data-tsl-herocta data-track="cta_diagnostico_click" data-track-label="hero_tiktok-shop_b">{page.cta}<Icon name="arrowRight" size={18} /></a>
+      </div>
+
+      <div class="tsl-ti__card" role="group" aria-label="Ejemplo ilustrativo de una ficha de producto">
+        <div class="tsl-ti__slot" data-tsl-slot>
+          <div class="tsl-ti__photo">
+            {colors.map((c, i) => (
+              <Image data-c={c.id} src={c.src} alt={`Labial en barra tono ${c.name.toLowerCase()}, portada cuadrada`} widths={[375, 540, 750, 1080]} sizes="(min-width: 1024px) 100vw, (min-width: 768px) 360px, 90vw" format="webp" quality={74} loading="lazy" />
+            ))}
+          </div>
+          <span class="tsl-tag tsl-ti__tag">Portada 1:1</span>
+        </div>
+        <div class="tsl-ti__meta">
+          <strong>Labial cremoso en barra</strong>
+          <fieldset class="tsl-ti__sw">
+            <legend>Tono</legend>
+            {colors.map((c, i) => (
+              <label title={c.name}>
+                <input type="radio" name="tsl-ti-color" value={c.id} checked={i === 0} />
+                <span style={`--sw:${c.hex}`}></span>
+                <span class="sr-only">{c.name}</span>
+              </label>
+            ))}
+          </fieldset>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .tsl-ti { --p: 1; border-top: 1px solid var(--line); }
+  .tsl-ti__stage { position: relative; padding-block: 32px 48px; }
+  .tsl-ti__scrim { display: none; }
+  .tsl-ti__grid { display: grid; gap: 28px; }
+  .tsl-ti__grid > * { min-width: 0; }
+  .tsl-ti__copy { display: grid; }
+  .tsl-ti__copy .eyebrow { margin-bottom: 14px; }
+  .tsl-ti__copy .tsl-h1 { font-size: 2.125rem; }
+  .tsl-ti__sub { margin-top: 12px; color: var(--text-muted); }
+  .tsl-ti__cta { margin-top: 20px; }
+
+  .tsl-ti__card { border: 1px solid var(--line-strong); border-radius: var(--radius-lg); overflow: hidden; background: #f4f4f5; color: #16161a; }
+  .tsl-ti__slot { position: relative; aspect-ratio: 1; }
+  .tsl-ti__photo { position: absolute; inset: 0; overflow: hidden; background: #fff; }
+  .tsl-ti__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.15s; }
+  .tsl-ti__card:has([value='cereza']:checked) [data-c='cereza'], .tsl-ti__card:has([value='malva']:checked) [data-c='malva'], .tsl-ti__card:has([value='coral']:checked) [data-c='coral'], .tsl-ti__card:has([value='vino']:checked) [data-c='vino'] { opacity: 1; }
+  @supports not selector(:has(*)) { .tsl-ti__photo img:first-child { opacity: 1; } }
+  .tsl-ti__tag { position: absolute; left: 12px; top: 12px; z-index: 2; }
+  .tsl-ti__meta { display: grid; gap: 8px; padding: 14px 16px 16px; }
+  .tsl-ti__meta strong { font-family: var(--font-head); font-size: 1.0625rem; font-weight: 700; }
+  .tsl-ti__sw { display: flex; align-items: center; gap: 4px; margin: 0 0 0 -8px; padding: 0; border: 0; }
+  .tsl-ti__sw legend { float: left; margin: 0 8px; padding: 0; font-size: 0.8125rem; color: #5c5c66; line-height: 44px; }
+  .tsl-ti__sw label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+  .tsl-ti__sw input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .tsl-ti__sw span:not(.sr-only) { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #b4b4bc; background: var(--sw); }
+  .tsl-ti__sw input:checked + span { outline: 2px solid #16161a; outline-offset: 3px; }
+  .tsl-ti__sw input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 3px; }
+
+  @media (min-width: 768px) {
+    .tsl-ti__stage { padding-block: 72px 80px; }
+    .tsl-ti__grid { grid-template-columns: 1.15fr minmax(0, 360px); gap: 56px; align-items: center; }
+    .tsl-ti__copy { justify-items: start; }
+    .tsl-ti__copy .tsl-h1 { font-size: 3rem; }
+    .tsl-ti__sub { margin-top: 20px; max-width: 520px; font-size: 1.0625rem; }
+    .tsl-ti__cta { margin-top: 28px; }
+  }
+  @media (min-width: 1024px) {
+    .tsl-ti__grid { grid-template-columns: 1.1fr minmax(0, 400px); gap: 88px; }
+    .tsl-ti__copy .tsl-h1 { font-size: 3.75rem; }
+    /* Mejora de escritorio: la foto a sangre se encoge hasta ser la portada */
+    .tsl-ti.is-live { height: 220vh; }
+    .tsl-ti.is-live .tsl-ti__stage { position: sticky; top: 0; height: 100svh; padding-block: calc(var(--header-h) + 16px) 24px; display: grid; align-items: center; overflow: clip; }
+    .tsl-ti.is-live .tsl-ti__copy { position: relative; z-index: 3; }
+    .tsl-ti.is-live .tsl-ti__card { position: relative; z-index: 1; overflow: visible; background: rgb(244 244 245 / calc((var(--p) - 0.75) * 4)); border-color: rgb(255 255 255 / calc(var(--p) * 0.22)); }
+    .tsl-ti.is-live .tsl-ti__photo { transform: translate(calc(var(--tx, 0px) * (1 - var(--p))), calc(var(--ty, 0px) * (1 - var(--p)))) scale(calc(1 + (var(--s0, 1) - 1) * (1 - var(--p)))); will-change: transform; }
+    .tsl-ti.is-live .tsl-ti__meta, .tsl-ti.is-live .tsl-ti__tag { opacity: calc((var(--p) - 0.8) * 5); }
+    .tsl-ti.is-live .tsl-ti__scrim { display: block; position: absolute; inset: 0; z-index: 2; background: linear-gradient(100deg, rgba(14, 14, 16, 0.9) 20%, rgba(14, 14, 16, 0.3) 75%); opacity: calc((0.92 - var(--p)) * 5); pointer-events: none; }
+  }
+</style>
+
+<script>
+  import { motionOk } from './lab';
+  document.querySelectorAll<HTMLElement>('[data-tsl-titlehero]').forEach((sec) => {
+    const wide = window.matchMedia('(min-width: 1024px)');
+    if (!motionOk() || !wide.matches) return; // en teléfono no hay escena: solo scroll
+    const stage = sec.querySelector<HTMLElement>('.tsl-ti__stage')!;
+    const slot = sec.querySelector<HTMLElement>('[data-tsl-slot]')!;
+    sec.classList.add('is-live');
+    let raf = 0;
+    const measure = () => {
+      const s = stage.getBoundingClientRect();
+      const r = slot.getBoundingClientRect();
+      if (!r.width) return;
+      sec.style.setProperty('--s0', String((Math.max(s.width, s.height) / r.width) * 1.02));
+      sec.style.setProperty('--tx', `${s.left + s.width / 2 - (r.left + r.width / 2)}px`);
+      sec.style.setProperty('--ty', `${s.top + s.height / 2 - (r.top + r.height / 2)}px`);
+    };
+    const update = () => {
+      raf = 0;
+      const rect = sec.getBoundingClientRect();
+      const total = rect.height - window.innerHeight;
+      sec.style.setProperty('--p', (total > 0 ? Math.min(1, Math.max(0, -rect.top / (total * 0.85))) : 1).toFixed(4));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    measure();
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', () => { sec.classList.toggle('is-live', wide.matches); measure(); onScroll(); });
+    new ResizeObserver(measure).observe(slot);
+  });
+</script>

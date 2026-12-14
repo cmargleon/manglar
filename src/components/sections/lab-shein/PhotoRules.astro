@@ -1,0 +1,326 @@
+---
+// «Las cuatro reglas» (mobile first): la guía de fotos como cartas apiladas con sticky (cero JS para apilar).
+// Cada carta mide 78svh y se pega a 72px, de modo que siempre asoma la siguiente. La foto demuestra su
+// regla con una anotación; tocar la foto alterna «con anotación / foto limpia».
+// Sirve a los tres marketplaces: el texto sale de photoGuides y la demostración de cada carta de rules.ts.
+import type { ImageMetadata } from 'astro';
+import { Picture, getImage } from 'astro:assets';
+import { photoGuides, marketplaces, type MarketplaceId } from '../../../data/site';
+import Head from './Head.astro';
+import { aiNote } from './data';
+import { ruleCards } from './rules';
+
+interface Props { marketplace?: MarketplaceId }
+const { marketplace = 'shein' } = Astro.props;
+
+const name = marketplaces.find((m) => m.id === marketplace)!.name;
+const rules = photoGuides[marketplace].photoRules;
+const cards = ruleCards[marketplace];
+const pic = { formats: ['avif', 'webp'] as const, fallbackFormat: 'webp' as const, quality: 72, loading: 'lazy' as const };
+const half = { widths: [375, 560, 750], sizes: '(min-width: 900px) 25vw, 50vw' };
+const wide = { widths: [375, 750, 1100], sizes: '(min-width: 900px) 50vw, 100vw' };
+// El número de cada regla es una ventana a su foto
+const wins = await Promise.all(
+  cards.map(async (c) => (await getImage({ src: c.win, width: 240, format: 'webp', quality: 60 })).src),
+);
+// Interfaz de TikTok LIVE sobre la foto/video marcados con `live` (estilos base .tt en global.css)
+const liveChat = [
+  { name: 'Ana', msg: '¿Qué tono traes puesto?', c: '#f4a3b5' },
+  { name: 'Sofi G.', msg: '¿Hay más colores?', c: '#f6c48a' },
+  { name: 'Luis R.', msg: '¿Envían a Monterrey?', c: '#8fb3e8' },
+];
+const liveThumbs = new Map<ImageMetadata, string>();
+for (const c of cards) {
+  if (c.kind !== 'grid') continue;
+  for (const f of c.figs) if (f.live) liveThumbs.set(f.live.thumb, (await getImage({ src: f.live.thumb, width: 120, format: 'webp', quality: 70 })).src);
+}
+---
+
+<section id="servicios" class="lsm-fr" aria-labelledby="lsm-fr-title">
+  <div class="container lsm-fr__head">
+    <Head label={`Fotos para ${name}`} title="Las cuatro reglas" id="lsm-fr-title" />
+  </div>
+
+  <div class="lsm-fr__stack" data-ls-rules>
+    {cards.map((c, i) => (
+      <article class="lsm-fr__card" data-ls-in>
+        {c.kind === 'frame' && (
+          <div class="lsm-fr__media lsm-fr__media--ratio">
+            <div class="lsm-fr__ratio" style={`--ar:${c.ratio[0] / c.ratio[1]}`}>
+              <Picture src={c.fig.src} alt={c.fig.alt} widths={[375, 560, 750]} sizes="(min-width: 900px) 34vw, 70vw" {...pic} />
+              <div class="lsm-fr__ann" aria-hidden="true">
+                <svg viewBox="0 0 300 400" preserveAspectRatio="none"><rect x="0" y="0" width="300" height="400" pathLength="1" /></svg>
+                {c.dims && <span class="lsm-fr__dim lsm-fr__dim--w">{c.dims[0]}</span>}
+                {c.dims && <span class="lsm-fr__dim lsm-fr__dim--h">{c.dims[1]}</span>}
+                {c.tag && <span class="lsm-fr__dim lsm-fr__dim--tag">{c.tag}</span>}
+              </div>
+            </div>
+            <button type="button" class="lsm-fr__toggle" aria-pressed="false" aria-label="Ver la foto sin anotación"></button>
+          </div>
+        )}
+        {c.kind === 'focus' && (
+          <div class="lsm-fr__media lsm-fr__media--focus">
+            <Picture src={c.fig.src} alt={c.fig.alt} {...wide} {...pic} />
+            <div class="lsm-fr__ann lsm-fr__corners" aria-hidden="true">
+              <i></i><i></i><i></i><i></i>
+              <span class="lsm-fr__dim lsm-fr__dim--tag">{c.tag}</span>
+            </div>
+            <button type="button" class="lsm-fr__toggle" aria-pressed="false" aria-label="Ver la foto sin anotación"></button>
+          </div>
+        )}
+        {c.kind === 'grid' && (
+          <div class:list={['lsm-fr__media', `lsm-fr__media--n${c.figs.length}`]}>
+            {c.figs.map((f) => (
+              <figure class:list={[{ 'lsm-fr__zoom': f.zoom }]} style={f.zoom && `--zs:${f.zoom.scale};--zo:${f.zoom.origin}`}>
+                <Picture src={f.src} alt={f.alt} {...(f.zoom || c.figs.length === 1 ? wide : c.figs.length === 4 ? { ...half, widths: [190, 375, 560] } : half)} {...pic} />
+                {f.video && <video class="lsm-fr__video" src={f.video} autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>}
+                {f.live ? (
+                  <div class="tt lsm-fr__ann lsm-fr__tt" aria-hidden="true">
+                    <div class="tt__top">
+                      <div class="tt__host">
+                        <span class="tt__logo">M</span>
+                        <span class="tt__host-txt"><b>Manglar LIVE</b><small><span data-live-likes>11.5K</span> me gusta</small></span>
+                        <span class="tt__follow">+ Seguir</span>
+                      </div>
+                      <div class="tt__right">
+                        <span class="tt__av" style="--c:#f4a3b5">A</span><span class="tt__av" style="--c:#8fb3e8">L</span>
+                        <span class="tt__viewers"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg><span data-live-viewers>2.3K</span></span>
+                        <span class="tt__x">✕</span>
+                      </div>
+                    </div>
+                    <div class="tt__pills">
+                      <span class="tt__pill tt__pill--live">● EN VIVO</span>
+                      <span class="tt__pill">Compras en vivo</span>
+                    </div>
+                    <div class="tt__hearts">
+                      {[0, 1, 2, 3].map((n) => <i class="tt__heart" style={`--h:${[345, 12, 330, 355][n]};--x:${[-0.6, 0.7, 0.2, -0.3][n]}em;animation-delay:${n * 0.65}s`}></i>)}
+                    </div>
+                    <ul class="tt__chat" data-live-chat>
+                      {liveChat.map((m) => (
+                        <li class="tt__msg"><span class="tt__av" style={`--c:${m.c}`}>{m.name[0]}</span><span><em>{m.name}</em> {m.msg}</span></li>
+                      ))}
+                    </ul>
+                    <div class="tt__card">
+                      <img src={liveThumbs.get(f.live.thumb)} alt="" width="60" height="60" loading="lazy" />
+                      <div class="tt__card-body">
+                        <b>{f.live.product}</b>
+                        <span class="tt__deal">Anclado en el LIVE</span>
+                      </div>
+                      <span class="tt__buy">Comprar</span>
+                    </div>
+                    <div class="tt__bar">
+                      <span class="tt__input">Escribe algo... <i>☺</i></span>
+                      <span class="tt__act"><i>🎁</i>Regalo</span>
+                      <span class="tt__act"><i>↪</i>124</span>
+                    </div>
+                  </div>
+                ) : (
+                  <figcaption class="lsm-fr__ann">{f.hex && <i style={`background:${f.hex}`}></i>}{f.tag}</figcaption>
+                )}
+              </figure>
+            ))}
+            <button type="button" class="lsm-fr__toggle" aria-pressed="false" aria-label={c.figs.length === 1 ? 'Ver la foto sin rótulo' : 'Ver las fotos sin rótulos'}></button>
+          </div>
+        )}
+        <div class="lsm-fr__text">
+          <span class="lsm-fr__num" aria-hidden="true" style={`--win:url(${wins[i]})`}>0{i + 1}</span>
+          <span class="lsm-fr__count">{i + 1} / {cards.length}</span>
+          <h3>{rules[i].title}</h3>
+          <p>{rules[i].desc}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <div class="container">
+    <p class="lsm-fr__fine">{aiNote}</p>
+  </div>
+</section>
+
+<style>
+  .lsm-fr { padding-top: 40px; border-top: 1px solid var(--line); }
+  .lsm-fr__head { padding-bottom: 20px; }
+
+  /* 375px: carta de 78svh pegada a 72px; foto arriba, texto abajo */
+  .lsm-fr__card {
+    position: sticky; top: calc(var(--header-h) + 8px); height: 78svh; min-height: 480px;
+    display: grid; grid-template-rows: minmax(0, 1fr) auto;
+    background: var(--bg); border-top: 1px solid var(--line-strong); border-radius: var(--radius-lg) var(--radius-lg) 0 0; overflow: hidden;
+  }
+  .lsm-fr__media { position: relative; min-height: 0; overflow: hidden; background: var(--bg-sunk); }
+  .lsm-fr__media :global(picture) { display: block; width: 100%; height: 100%; }
+  .lsm-fr__media :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
+  .lsm-fr__toggle { position: absolute; inset: 0; z-index: 3; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .lsm-fr__toggle:focus-visible { outline: 2px solid var(--brand-tint); outline-offset: -4px; }
+
+  .lsm-fr__text { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; align-items: center; padding: 14px var(--gutter) 22px; }
+  .lsm-fr__num {
+    grid-row: span 2; align-self: start; font-family: var(--font-head); font-weight: 700; font-size: 3.5rem; line-height: 1; letter-spacing: -0.05em;
+    color: transparent; background-color: var(--ink); background-image: linear-gradient(rgba(245, 245, 246, 0.42), rgba(245, 245, 246, 0.42)), var(--win); background-size: cover; background-position: center 30%; -webkit-background-clip: text; background-clip: text;
+  }
+  .lsm-fr__count { position: absolute; top: 14px; right: var(--gutter); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+  .lsm-fr__text h3 { margin: 0; padding-right: 44px; font-family: var(--font-head); font-weight: 500; font-size: 1.375rem; line-height: 1.15; letter-spacing: -0.03em; color: var(--ink); }
+  .lsm-fr__text p { margin: 0; grid-column: 2; font-size: 1rem; line-height: 1.5; color: var(--text-muted); }
+
+  /* Anotaciones (12px). Tocar la foto las oculta */
+  .lsm-fr__ann { transition: opacity 0.3s var(--ease); }
+  .lsm-fr__card:global(.is-clean) .lsm-fr__ann { opacity: 0; }
+  .lsm-fr__dim { position: absolute; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); }
+
+  .lsm-fr__media--ratio { display: grid; place-items: center; background: var(--bg); container-type: size; }
+  /* 80% del alto, sin salirse del ancho cuando la proporción es más ancha (1:1) */
+  .lsm-fr__ratio { position: relative; height: min(80cqh, calc(80cqw / var(--ar))); aspect-ratio: var(--ar); }
+  .lsm-fr__ratio :global(img) { object-position: center; }
+  .lsm-fr__ratio .lsm-fr__ann { position: absolute; inset: -8px; }
+  .lsm-fr__ratio svg { width: 100%; height: 100%; overflow: visible; }
+  .lsm-fr__ratio rect { fill: none; stroke: var(--brand); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.2s var(--ease) 0.2s; }
+  .lsm-fr__card:global(.ls-in) rect { stroke-dashoffset: 0; }
+  .lsm-fr__dim--w { top: -20px; left: 50%; translate: -50% 0; }
+  .lsm-fr__dim--h { top: 50%; right: -18px; translate: 0 -50%; }
+
+  .lsm-fr__media--focus::before {
+    content: ''; position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 0.8s var(--ease) 0.2s; pointer-events: none;
+    background: radial-gradient(ellipse 42% 44% at 50% 48%, transparent 60%, rgba(14, 14, 16, 0.74) 100%);
+  }
+  .lsm-fr__card:global(.ls-in) .lsm-fr__media--focus::before { opacity: 1; }
+  .lsm-fr__card:global(.is-clean) .lsm-fr__media--focus::before { opacity: 0; transition-delay: 0s; }
+  .lsm-fr__corners { position: absolute; z-index: 2; top: 12%; bottom: 10%; left: 50%; aspect-ratio: 3 / 4; translate: -50% 0; }
+  .lsm-fr__corners i { position: absolute; width: 22px; height: 22px; border: 0 solid var(--brand); }
+  .lsm-fr__corners i:nth-child(1) { top: 0; left: 0; border-width: 1px 0 0 1px; }
+  .lsm-fr__corners i:nth-child(2) { top: 0; right: 0; border-width: 1px 1px 0 0; }
+  .lsm-fr__corners i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+  .lsm-fr__corners i:nth-child(4) { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+  .lsm-fr__dim--tag { top: -20px; left: 0; }
+
+  .lsm-fr__media--n1 { display: grid; }
+  .lsm-fr__media--n2, .lsm-fr__media--n4 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--bg); }
+  .lsm-fr__media--n4 { grid-template-rows: 1fr 1fr; }
+  .lsm-fr__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+  @media (prefers-reduced-motion: reduce) { .lsm-fr__video { display: none; } }
+  /* Interfaz de TikTok LIVE sobre la foto: el alto es corto en móvil y el ancho sobra en escritorio, así que
+     la letra tiene tope y el chat, la ficha y la barra no se estiran a todo el ancho. */
+  .lsm-fr__media figure:has(.lsm-fr__tt) { container-type: inline-size; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .lsm-fr__tt { font-size: clamp(11px, 3.2cqw, 15px); }
+  .lsm-fr__tt :global(.tt__top) { top: .9em; }
+  .lsm-fr__tt :global(.tt__pills) { top: 5.9em; }
+  /* Chat: burbujas con fondo para que se lean sobre el video; alto fijo, lo viejo se desvanece arriba */
+  .lsm-fr__tt :global(.tt__chat) {
+    right: auto; width: min(74%, 22em); bottom: 10.4em; height: 11.5em; gap: .4em; justify-content: flex-end; overflow: hidden;
+    -webkit-mask-image: linear-gradient(transparent, #000 32%); mask-image: linear-gradient(transparent, #000 32%);
+  }
+  .lsm-fr__tt :global(.tt__msg) {
+    flex: none; align-self: flex-start; align-items: flex-start; gap: .45em; max-width: 100%;
+    padding: .3em .75em .3em .3em; border-radius: 1.1em; background: rgba(0, 0, 0, 0.46); text-shadow: none; line-height: 1.3;
+  }
+  .lsm-fr__tt :global(.tt__msg > span:last-child) { padding-top: .12em; }
+  .lsm-fr__tt :global(.tt__msg .tt__av) { width: 1.7em; height: 1.7em; font-size: .8em; }
+  .lsm-fr__tt :global(.tt__msg em) { display: inline; opacity: 1; font-size: 1em; font-weight: 600; color: #ffc2cc; }
+  .lsm-fr__tt :global(.tt__msg--join) { color: rgba(255, 255, 255, 0.85); }
+  .lsm-fr__tt :global(.tt__card) { right: auto; width: min(78%, 23em); }
+  .lsm-fr__tt :global(.tt__card img) { width: 4.2em; height: 4.2em; object-position: center; }
+  .lsm-fr__tt :global(.tt__hearts) { bottom: 5em; height: 60%; }
+  .lsm-fr__tt :global(.tt__heart) { opacity: 0; animation-iteration-count: infinite; }
+  .lsm-fr__tt :global(.tt__bar) { right: auto; width: min(calc(100% - 1.8em), 27em); }
+  @media (prefers-reduced-motion: reduce) { .lsm-fr__tt :global(.tt__hearts) { display: none; } }
+  .lsm-fr__media figure { position: relative; margin: 0; min-width: 0; min-height: 0; overflow: hidden; }
+  .lsm-fr__zoom :global(img) { scale: var(--zs); transform-origin: var(--zo); }
+  .lsm-fr__media figcaption {
+    position: absolute; z-index: 1; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 7px; padding: 5px 8px;
+    border-radius: var(--radius-sm); background: rgba(14, 14, 16, 0.8);
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink);
+  }
+  .lsm-fr__media figcaption i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.6); }
+
+  .lsm-fr__fine { margin: 0; padding-block: 20px 32px; font-size: 0.8125rem; line-height: 1.5; color: var(--text-faint); }
+
+  @media (min-width: 900px) {
+    /* Dos columnas a 100svh: foto a la izquierda, texto a la derecha */
+    .lsm-fr { padding-top: 88px; }
+    .lsm-fr__head { padding-bottom: 40px; }
+    .lsm-fr__card { top: var(--header-h); height: calc(100svh - var(--header-h)); grid-template-rows: none; grid-template-columns: 1fr 1fr; border-radius: 0; }
+    .lsm-fr__text { grid-template-columns: 1fr; align-content: center; gap: 16px; padding: 48px max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))) 48px 56px; }
+    .lsm-fr__num { grid-row: auto; font-size: 9rem; }
+    .lsm-fr__count { top: 32px; right: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))); }
+    .lsm-fr__text h3 { padding: 0; font-size: 2.75rem; line-height: 1.02; letter-spacing: -0.04em; }
+    .lsm-fr__text p { grid-column: auto; max-width: 40ch; font-size: 1.0625rem; }
+    .lsm-fr__media figcaption { left: 16px; top: 16px; }
+    .lsm-fr__fine { max-width: 760px; padding-block: 28px 64px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lsm-fr__card { position: static; height: auto; min-height: 0; }
+    .lsm-fr__media { height: 60svh; }
+    .lsm-fr__ratio rect { stroke-dashoffset: 0; }
+  }
+</style>
+
+<script>
+  import './progress';
+
+  // LIVE simulado: los comentarios van entrando y suben los «me gusta». Solo corre mientras la carta está a la
+  // vista; con reduced-motion se queda con los tres comentarios iniciales.
+  const pool: [string, string, string][] = [
+    ['Mariana B.', '¿Es mate o cremoso?', '#c9b3f0'],
+    ['Karla', '¡Me encanta ese tono! 😍', '#f4a3b5'],
+    ['Diego', '¿Cuánto dura puesto?', '#9fd8b8'],
+    ['Fer', 'Ya lo pedí 🙌', '#f6c48a'],
+    ['Paola T.', '¿Tienen el malva?', '#8fb3e8'],
+    ['Ximena', '¿Lo enseñas de cerca?', '#f0a3d8'],
+    ['Lupita', 'Saludos desde Puebla 👋', '#f6c48a'],
+    ['Andrea', '¿El coral es muy naranja?', '#ffb199'],
+    ['Renata', '¿Mancha la taza? jaja', '#9fd8b8'],
+    ['Ana', 'Quiero el cereza ❤️', '#f4a3b5'],
+    ['Sofi G.', '¿Hay envío gratis?', '#f6c48a'],
+    ['Luis R.', 'Es para regalo, ¿traen caja?', '#8fb3e8'],
+  ];
+  const joins = ['Valeria', 'Dani M.', 'Rocío', 'Montse', 'Gaby'];
+  const fmtK = (n: number) => `${(n / 1000).toFixed(1)}K`;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-live-chat]').forEach((chat) => {
+      const ui = chat.closest('.tt')!;
+      const likesEl = ui.querySelector('[data-live-likes]');
+      const viewersEl = ui.querySelector('[data-live-viewers]');
+      let n = 0, likes = 11500, viewers = 2300, timer = 0;
+      const tick = () => {
+        const li = document.createElement('li');
+        const av = document.createElement('span');
+        const body = document.createElement('span');
+        if (n % 5 === 4) {
+          li.className = 'tt__msg tt__msg--join tt__msg--in';
+          av.className = 'tt__av tt__av--wave';
+          av.textContent = '👋';
+          body.textContent = `${joins[(n / 5 | 0) % joins.length]} se unió`;
+        } else {
+          const [name, msg, c] = pool[(n - (n / 5 | 0)) % pool.length];
+          li.className = 'tt__msg tt__msg--in';
+          av.className = 'tt__av';
+          av.style.setProperty('--c', c);
+          av.textContent = name[0];
+          const em = document.createElement('em');
+          em.textContent = name;
+          body.append(em, ` ${msg}`);
+        }
+        li.append(av, body);
+        chat.append(li);
+        while (chat.children.length > 6) chat.firstElementChild!.remove();
+        n++;
+        likes += 4 + Math.floor(Math.random() * 22);
+        viewers = Math.max(2100, Math.min(2900, viewers + Math.floor(Math.random() * 41) - 16));
+        if (likesEl) likesEl.textContent = fmtK(likes);
+        if (viewersEl) viewersEl.textContent = fmtK(viewers);
+        timer = window.setTimeout(tick, 1100 + Math.random() * 1500);
+      };
+      new IntersectionObserver(([e]) => {
+        clearTimeout(timer);
+        if (e.isIntersecting) timer = window.setTimeout(tick, 900);
+      }, { threshold: 0.3 }).observe(ui);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-ls-rules] .lsm-fr__toggle').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const clean = btn.closest('article')!.classList.toggle('is-clean');
+      btn.setAttribute('aria-pressed', String(clean));
+    }),
+  );
+</script>

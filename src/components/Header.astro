@@ -16,20 +16,18 @@ const links =
         { href: '#servicios', label: 'Qué hacemos' },
         { href: '#proceso', label: 'Cómo trabajamos' },
         { href: '#planes', label: 'Planes' },
-        { href: '#preguntas', label: 'Preguntas' },
       ]
     : [
-        { href: `${prefix}#trabajo`, label: 'Trabajo visual' },
-        { href: `${prefix}#servicios`, label: 'Servicios' },
-        { href: '/tiktok-live/', label: 'TikTok LIVE' },
+        { href: `${prefix}#trabajo`, label: 'Nuestro trabajo' },
         { href: `${prefix}#planes`, label: 'Planes' },
-        { href: `${prefix}#preguntas`, label: 'Preguntas' },
-        { href: '/blog/', label: 'Blog' },
+        { href: `${prefix}#preguntas`, label: 'FAQ' },
+        { href: `${prefix}#contacto`, label: 'Contacto' },
       ];
 
-// Las landings de campaña mantienen un menú enfocado, sin desplegable.
-// Desplegable de marketplaces pausado hasta publicar sus páginas.
+// Las landings de campaña mantienen un menú enfocado, sin desplegable ni enlace a TikTok LIVE.
+// En el resto, TikTok LIVE (servicio primario) va primero, antes del desplegable de marketplaces.
 const showMarketplaces = mode !== 'landing';
+const liveLink = { href: '/tiktok-live/', label: 'TikTok LIVE' };
 const marketplaceLinks = marketplaces.map((m) => ({ href: marketplaceHref(m.id), label: m.name }));
 const currentPath = Astro.url.pathname;
 
@@ -44,6 +42,9 @@ const ctaHref = whatsappLink();
 
     <nav class="site-header__nav" aria-label="Principal">
       <ul>
+        {showMarketplaces && (
+          <li><a href={liveLink.href} aria-current={currentPath === liveLink.href ? 'page' : undefined}>{liveLink.label}</a></li>
+        )}
         {showMarketplaces && (
           <li class="nav-dropdown" data-dropdown>
             <button
@@ -93,6 +94,9 @@ const ctaHref = whatsappLink();
     <nav aria-label="Menú móvil" class="container">
       {showMarketplaces && (
         <>
+          <ul>
+            <li><a href={liveLink.href} data-menu-link aria-current={currentPath === liveLink.href ? 'page' : undefined}>{liveLink.label}</a></li>
+          </ul>
           <p class="mobile-menu__group">Marketplaces</p>
           <ul class="mobile-menu__sub">
             {marketplaceLinks.map((link) => (

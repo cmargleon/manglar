@@ -1,0 +1,21 @@
+---
+// Etiqueta temporal para comparar variantes. Se elimina al elegir una.
+interface Props { letter: string; name: string; note: string }
+const { letter, name, note } = Astro.props;
+---
+
+<div class="lab-banner">
+  <div class="container lab-banner__inner">
+    <span class="lab-banner__letter">Opción {letter}</span>
+    <strong>{name}</strong>
+    <span class="lab-banner__note">{note}</span>
+  </div>
+</div>
+
+<style>
+  .lab-banner { border-block: 1px dashed var(--brand); background: rgba(232, 0, 72, 0.08); }
+  .lab-banner__inner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding-block: 14px; font-size: 0.875rem; }
+  .lab-banner__letter { color: var(--brand-tint); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; }
+  .lab-banner strong { color: var(--ink); font-weight: 600; }
+  .lab-banner__note { color: var(--text-muted); }
+</style>

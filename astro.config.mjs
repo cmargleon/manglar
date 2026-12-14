@@ -10,9 +10,10 @@ export default defineConfig({
   integrations: [
     sitemap({
       // El aviso de privacidad se excluye mientras tenga datos legales pendientes (es noindex).
+      // El blog se excluye mientras no se enlace desde el sitio.
       // Sin lastmod/changefreq/priority: Google ignora changefreq/priority y un lastmod con la
       // fecha de cada build le resta confianza al sitemap.
-      filter: (page) => !page.includes('/aviso-de-privacidad'),
+      filter: (page) => !page.includes('/aviso-de-privacidad') && !page.includes('/blog/'),
       namespaces: { news: false, xhtml: false, image: false, video: false },
     }),
   ],

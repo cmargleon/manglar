@@ -153,21 +153,20 @@ const swatchPhotos = Object.fromEntries(
   <div class="container">
     <div class="studio__head" data-reveal>
       <div>
-        <p class="eyebrow">Ropa y objetos · Reglas por canal</p>
+        <p class="eyebrow">Fotos para marketplaces</p>
         <h2 id="cp-title" class="section-title">
-          Mándanos una foto de tu producto. <span class="text-accent">La adaptamos a cada marketplace.</span>
+          De tu foto a la <span class="text-accent">ficha de producto.</span>
         </h2>
       </div>
       <p class="section-lead">
-        Creamos las fotos con IA, armamos las fichas y adaptamos cada prenda u objeto a las reglas de SHEIN, TikTok Shop
-        y Mercado Libre. Tú te olvidas de operar la tienda.
+        Envíanos una foto simple. Creamos imágenes con IA, las revisamos y armamos tus fichas para SHEIN, TikTok Shop y Mercado Libre.
       </p>
     </div>
 
     <div class="cp__stage" data-reveal>
       <!-- 1 · Lo que manda el cliente -->
       <div class="cp__input">
-        <span class="cp-step">1 · Tú nos envías</span>
+        <span class="cp-step">1 · Foto de referencia</span>
         <div class="cp-ref" aria-roledescription="carrusel" aria-label="Fotos de referencia">
           <div class="cp-ref__viewport">
             <!-- Referencia: Ropa -->
@@ -183,13 +182,14 @@ const swatchPhotos = Object.fromEntries(
                       width={p.width}
                       height={p.height}
                       alt={`Foto simple del suéter color ${c.name.toLowerCase()}`}
+                      aria-hidden={i !== 0}
                       loading="lazy"
                       decoding="async"
                     />
                   );
                 })}
               </div>
-              <span class="cp-ref__stamp">Referencia · <b data-cp-colorname>Oliva</b></span>
+              <span class="cp-ref__stamp"><b data-cp-colorname>Oliva</b></span>
             </div>
 
             <!-- Referencia: Objeto -->
@@ -204,7 +204,7 @@ const swatchPhotos = Object.fromEntries(
                 decoding="async"
                 class="cp-ref__obj-img"
               />
-              <span class="cp-ref__stamp">Referencia · <b>Termo</b></span>
+              <span class="cp-ref__stamp"><b>Termo</b></span>
             </div>
           </div>
 
@@ -247,8 +247,6 @@ const swatchPhotos = Object.fromEntries(
             </div>
           </div>
         </div>
-        <p class="cp-note" data-cp-only="ropa">Una foto simple por color. Sin modelo, sin estudio ni edición.</p>
-        <p class="cp-note" data-cp-only="objetos" hidden inert>Una foto simple de tu objeto. Sin estudio ni edición.</p>
       </div>
 
       <!-- Conector visual de transformación -->
@@ -261,6 +259,7 @@ const swatchPhotos = Object.fromEntries(
 
       <!-- 2 · La ficha en el celular -->
       <div class="cp__phone-col">
+        <span class="cp-step cp-step--preview">2 · Ficha por marketplace</span>
         <div class="cp-pills" role="group" aria-label="Marketplace">
           {channels.map((ch, i) => (
             <button type="button" class:list={['cp-pill', i === 0 && 'is-active']} data-cp-channel={ch.id} aria-pressed={i === 0 ? 'true' : 'false'}>{ch.name}</button>
@@ -300,6 +299,7 @@ const swatchPhotos = Object.fromEntries(
                         width={p.width}
                         height={p.height}
                         alt={`Suéter ${c.name.toLowerCase()} en modelo, ${s.label}, para ${ch.name}`}
+                        aria-hidden={!eager}
                         loading="lazy"
                         decoding="async"
                         class:list={['cp-shot__img', cIdx === 0 && sIdx === 0 && 'is-on']}
@@ -320,6 +320,7 @@ const swatchPhotos = Object.fromEntries(
                         width={p.width}
                         height={p.height}
                         alt={`${objetoTitle}, ${s.label}, para ${ch.name}`}
+                        aria-hidden="true"
                         loading="lazy"
                         decoding="async"
                         class="cp-shot__img"
@@ -411,13 +412,12 @@ const swatchPhotos = Object.fromEntries(
         ))}
         <div class="cp-metrics" data-cp-only="ropa">
           <p class="cp-count"><b>{colors.length}</b> fotos tuyas <span aria-hidden="true">→</span> <b>{ropaTotal}</b> fotos listas</p>
-          <p class="cp-breakdown">{colors.length} colores × {channels.length} canales × {shots.length} tomas</p>
+          <p class="cp-breakdown">{colors.length} colores × {channels.length} marketplaces × {shots.length} tomas</p>
         </div>
         <div class="cp-metrics" data-cp-only="objetos" hidden inert>
           <p class="cp-count"><b>1</b> foto tuya <span aria-hidden="true">→</span> <b>{objetoTotal}</b> fotos listas</p>
-          <p class="cp-breakdown">1 objeto × {channels.length} canales × {objetoShots} tomas</p>
+          <p class="cp-breakdown">1 objeto × {channels.length} marketplaces × {objetoShots} tomas</p>
         </div>
-        <p class="cp-note">Fotos con IA revisadas por nuestro equipo. Vista ilustrativa de la ficha en el celular.</p>
       </div>
     </div>
   </div>
@@ -426,6 +426,7 @@ const swatchPhotos = Object.fromEntries(
 <style is:global>
   .cp [hidden] { display: none !important; }
   .cp-step { display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--bg-soft); color: var(--ink); font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .cp-step--preview { display: none; }
   .cp-note { margin: 14px 0 0; font-size: .86rem; color: var(--text-muted); }
 
   .cp__stage { display: grid; gap: 28px; padding: 24px 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-sunk); }
@@ -597,6 +598,81 @@ const swatchPhotos = Object.fromEntries(
     .cp-buy { position: static; margin-top: 14px; padding: 10px 12px 14px; }
     .cp-screen--shein .cp-colors__btn { width: 36px; height: 46px; }
     .cp-screen--tiktok .cp-colors__btn { width: 48px; height: 48px; }
+
+    .cp[data-cp] .studio__head { gap: 12px; margin-bottom: 20px; }
+    .cp[data-cp] .cp__stage { gap: 16px; padding: 14px 10px; }
+    .cp[data-cp] .cp__input { text-align: left; }
+    .cp[data-cp] .cp-ref {
+      display: grid;
+      grid-template-columns: clamp(64px, 21vw, 92px) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      align-items: start;
+      gap: 8px;
+      max-width: none;
+      margin: 8px 0 0;
+    }
+    .cp[data-cp] .cp-ref__viewport { grid-row: 1 / span 2; }
+    .cp[data-cp] .cp-ref__stamp { inset: auto 3px 3px; padding: 2px 4px; text-align: center; }
+    .cp[data-cp] .cp-examples { margin: 0; gap: 4px; }
+    .cp[data-cp] .cp-ex { min-height: 44px; gap: 4px; padding: 5px 4px; justify-content: center; }
+    .cp[data-cp] .cp-ex__thumb { width: 19px; height: 26px; }
+    .cp[data-cp] .cp-ref__nav { justify-content: start; margin: 0; }
+    .cp[data-cp] .cp-swatches { gap: 0; }
+    .cp[data-cp] .cp-swatch { width: 44px; height: 44px; background: transparent; border: 0; outline: none; }
+    .cp[data-cp] .cp-swatch::before {
+      content: "";
+      display: block;
+      width: 24px;
+      height: 24px;
+      margin: auto;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      background: var(--sw);
+    }
+    .cp[data-cp] .cp-swatch.is-active::before { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .cp[data-cp] .cp-swatch:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+    .cp[data-cp] .cp__flow, .cp[data-cp] .cp__rules .cp-step { display: none; }
+    .cp[data-cp] .cp-step--preview { display: inline-block; justify-self: start; }
+    .cp[data-cp] .cp__phone-col { gap: 8px; max-width: 420px; margin-inline: auto; }
+    .cp[data-cp] .cp-pills { max-width: 100%; gap: 2px; padding: 3px; }
+    .cp[data-cp] .cp-pill { min-height: 44px; padding-inline: 8px; }
+    .cp[data-cp] .cp-phone { max-width: 270px; }
+    .cp[data-cp] .cp-buy { display: none; }
+    .cp[data-cp] .cp-info { padding-bottom: 12px; }
+    .cp[data-cp] .cp-colors { display: none; }
+    .cp[data-cp] .cp-shot__dots,
+    .cp[data-cp] .cp-screen--ml .cp-shot__dots {
+      display: flex;
+      bottom: 0;
+      gap: 0;
+    }
+    .cp[data-cp] .cp-shot__dots button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      background: transparent;
+    }
+    .cp[data-cp] .cp-shot__dots button::before {
+      content: "";
+      width: 18px;
+      height: 5px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 0 0 1px #121216;
+    }
+    .cp[data-cp] .cp-shot__dots button.is-active::before { width: 28px; background: #121216; box-shadow: 0 0 0 1px #fff; }
+    .cp[data-cp] .cp-shot__dots button:focus-visible { outline: 2px solid #121216; outline-offset: -3px; box-shadow: inset 0 0 0 5px #fff; }
+    .cp[data-cp] .cp-rules { margin-top: 0; }
+    .cp[data-cp] .cp-rules h3 { margin: 4px 0 8px; font-size: 1.1rem; }
+    .cp[data-cp] .cp-rules .check-list { gap: 4px; }
+    .cp[data-cp] .cp-metrics { margin-top: 12px; padding-top: 10px; }
+  }
+
+  @media (max-width: 359px) {
+    .cp[data-cp] .cp-ex__thumb { display: none; }
+    .cp[data-cp] .cp-ref { grid-template-columns: 58px minmax(0, 1fr); }
+    .cp[data-cp] .cp-swatches { flex-wrap: wrap; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -699,6 +775,7 @@ const swatchPhotos = Object.fromEntries(
         el.inert = !show;
       });
       all('[data-cp-color]').forEach((b) => mark(b, b.dataset.cpColor === state.color));
+      all('[data-cp-ref-c]').forEach((i) => i.setAttribute('aria-hidden', String(i.dataset.cpRefC !== state.color)));
       all('[data-cp-channel]').forEach((b) => mark(b, b.dataset.cpChannel === state.channel));
       all('[data-cp-shot]').forEach((b) => mark(b, b.dataset.cpShot === state.shot));
 
@@ -718,6 +795,7 @@ const swatchPhotos = Object.fromEntries(
           i.dataset.cpImg === state.example &&
           (isRopa ? i.dataset.c === state.color && i.dataset.s === state.shot : i.dataset.s === state.shot);
         i.classList.toggle('is-on', on);
+        i.setAttribute('aria-hidden', String(!on));
       });
       hydrateActive();
 
@@ -748,6 +826,8 @@ const swatchPhotos = Object.fromEntries(
       autoLocked = true;
       stopTimers();
     };
+
+    root.addEventListener('focusin', lockForever);
 
     const startAuto = () => {
       stopTimers();

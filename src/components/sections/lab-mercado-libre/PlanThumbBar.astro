@@ -1,0 +1,184 @@
+---
+// Sección de planes «Barra al pulgar» (opción D del laboratorio). Se usa en /mercado-libre/,
+// /gestion-shein/ y /tiktok-shop/: `start` es el marketplace de la página, que va primero y marcado.
+// Tarjetas grandes por marketplace y una barra de resumen pegada al pie
+// (position: sticky DENTRO de la sección: aparece mientras se ve la sección y se va al salir de ella;
+// no fija nada en el resto de la página). Escritorio: tres tarjetas en fila y la barra debajo.
+import './lab.css';
+import Head from './Head.astro';
+import Icon from '../../Icon.astro';
+import { formatMXN, type MarketplaceId } from '../../../data/site';
+import { planCopy } from './data';
+import { channelsFor, planFor, waFor } from './plan-lab';
+
+interface Props {
+  no?: string;
+  /** Marketplace de la página: va primero y viene marcado. */
+  start?: MarketplaceId;
+  /** Deja libre la esquina del botón flotante de WhatsApp (en móvil). Falso si la página lo oculta. */
+  fabGap?: boolean;
+  /** Atributos extra para la sección (p. ej. para que la barra de acción de la página se oculte aquí). */
+  attrs?: Record<string, string>;
+  /** Variante compacta para la portada. */
+  home?: boolean;
+}
+const { no = '01', start = 'mercado-libre', fabGap = true, attrs = {}, home = false } = Astro.props;
+const channels = channelsFor(start);
+const first = planFor(1);
+---
+<section class:list={['mlb', home ? 'section section--paper mlb--home' : 'mlx', { 'mlb--nofab': !fabGap }]} id="planes" aria-labelledby="mlb-title" {...attrs}>
+  {!home && <div class="mlx__grid" aria-hidden="true"></div>}
+  <div class="container" data-mlb>
+    {home ? (
+      <header class="mlb__intro">
+        <h2 class="section-title" id="mlb-title">Planes de catálogo</h2>
+        <p>TikTok LIVE se cotiza aparte.</p>
+      </header>
+    ) : (
+      <Head no={no} label="Planes" title="¿En qué marketplaces quieres vender?" tail="Toca uno, dos o los tres. El plan se ajusta solo." id="mlb-title" />
+    )}
+
+    <fieldset class="mlb__pick">
+      <legend class:list={{ 'mlx-label': !home }}>{home ? 'Elige uno, dos o tres marketplaces' : 'Marketplaces · elige al menos uno'}</legend>
+      <div class="mlb__tiles">
+        {channels.map((m, i) => (
+          <label class="mlb__tile">
+            <input type="checkbox" data-mk value={m.name} checked={i === 0} />
+            <span class="mlb__head">
+              <strong>{m.name}</strong>
+              <span class="mlb__tick" aria-hidden="true"><Icon name="check" size={16} /></span>
+            </span>
+            {!home && <span class="mlb__desc">{m.desc}</span>}
+            {!home && <span class="mlb__state" aria-hidden="true"><span class="mlb__on">En tu plan</span><span class="mlb__off">Tocar para sumar</span></span>}
+          </label>
+        ))}
+      </div>
+      <p class="mlb__hint" data-hint={home ? 'Elige al menos un marketplace.' : ''} aria-live={home ? 'polite' : undefined}>{home ? '' : 'Siempre queda al menos uno elegido.'}</p>
+    </fieldset>
+
+    <div class="mlb__bar" aria-live="polite">
+      <div class="mlb__sum">
+        <p><strong data-name>{first.name}</strong> <span data-markets>{planCopy[first.id].markets}</span></p>
+        <p class="mlb__price"><strong data-price>{formatMXN(first.price!)}</strong> <span data-note>desde · MXN / mes</span></p>
+      </div>
+      <a
+        href={waFor(first.name, first.price, [channels[0].name])}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn--primary mlb__btn"
+        data-wa
+        data-plan-name={first.name}
+        data-track="plan_click"
+        data-track-label={first.id}
+      ><Icon name="whatsapp" size={18} /><span data-wa-label>Solicitar diagnóstico</span></a>
+    </div>
+
+    <p class="mlb__foot">{home ? 'Incluye fotografía comercial con IA, fichas, publicación, tienda y campañas.' : 'Incluye fotografía comercial con IA, fichas, publicación, tienda y campañas en cada marketplace elegido. El alcance se define en el diagnóstico. No garantizamos un volumen de ventas.'}</p>
+  </div>
+</section>
+
+<script>
+  import { formatMXN } from '../../../data/site';
+  import { planCopy } from './data';
+  import { planFor, watchChoice, setWa } from './plan-lab';
+
+  document.querySelectorAll<HTMLElement>('[data-mlb]').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    watchChoice(root, (names) => {
+      const plan = planFor(names.length);
+      $('[data-name]').textContent = plan.name;
+      $('[data-markets]').textContent = planCopy[plan.id].markets;
+      $('[data-price]').textContent = plan.price ? formatMXN(plan.price) : 'A medida';
+      $('[data-note]').textContent = plan.price ? 'desde · MXN / mes' : 'según operación';
+      setWa($<HTMLAnchorElement>('[data-wa]'), plan, names);
+    });
+  });
+</script>
+
+<style is:global>
+  .mlb__pick legend { padding: 0; margin-bottom: 12px; }
+  .mlb__tiles { display: grid; gap: 8px; }
+  .mlb__tile { position: relative; display: grid; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease); }
+  .mlb__tile input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .mlb__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .mlb__head strong { font-family: var(--font-head); font-weight: 500; font-size: 1.25rem; letter-spacing: -0.02em; color: var(--ink); }
+  .mlb__tick { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--line-strong); border-radius: 50%; color: transparent; transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
+  .mlb__desc { font-size: 0.9375rem; line-height: 1.45; color: var(--text-muted); }
+  .mlb__state { font-family: var(--font-head); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); }
+  .mlb__on { display: none; color: var(--brand-tint); }
+  .mlb__tile:has(input:checked) { border-color: var(--brand); background: rgba(232, 0, 72, 0.08); }
+  .mlb__tile:has(input:checked) .mlb__tick { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .mlb__tile:has(input:checked) .mlb__on { display: inline; }
+  .mlb__tile:has(input:checked) .mlb__off { display: none; }
+  .mlb__tile:has(input:focus-visible) { outline: 1px solid var(--brand); outline-offset: 3px; }
+  .mlb__hint { min-height: 20px; margin-top: 6px; font-size: 0.8125rem; color: var(--brand-tint); visibility: hidden; }
+  .mlb__hint.is-on { visibility: visible; }
+
+  /* Pegada al pie solo mientras la sección está en pantalla. */
+  .mlb__bar {
+    position: sticky; bottom: 0; z-index: 2;
+    display: grid; gap: 10px; margin: 8px calc(var(--gutter) * -1) 0;
+    padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line-strong); background: rgba(21, 21, 24, 0.96);
+    backdrop-filter: blur(8px);
+  }
+  .mlb__sum { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .mlb__sum p { font-size: 0.8125rem; color: var(--text-muted); }
+  .mlb__sum p > strong { font-family: var(--font-head); font-weight: 500; font-size: 1.125rem; color: var(--ink); margin-right: 4px; }
+  .mlb__price { text-align: right; }
+  .mlb__price strong { font-family: var(--font-head); font-weight: 500; font-size: 1.25rem; color: var(--ink); white-space: nowrap; }
+  .mlb__sum p > span, .mlb__price > span { display: block; }
+  /* Deja libre la esquina del botón flotante de WhatsApp del sitio (56 px + margen). */
+  .mlb__btn.btn { width: calc(100% - 68px); min-height: 52px; font-size: 1rem; }
+  .mlb--nofab .mlb__btn.btn { width: 100%; }
+  .mlb__foot { margin-top: 16px; font-size: 0.8125rem; line-height: 1.55; color: var(--text-faint); max-width: 70ch; }
+
+  @media (min-width: 768px) {
+    .mlb__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .mlb__tile { padding: 22px 20px; align-content: start; min-height: 200px; }
+    .mlb__state { align-self: end; }
+    .mlb__bar { position: static; margin: 16px 0 0; padding: 18px 20px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg-soft); backdrop-filter: none; }
+    .mlb__sum { justify-content: flex-start; gap: 40px; }
+    .mlb__sum p > span, .mlb__price > span { display: inline; }
+    .mlb__sum p > strong { font-size: 1.375rem; }
+    .mlb__price strong { font-size: 1.75rem; }
+    .mlb__btn.btn, .mlb--nofab .mlb__btn.btn { width: auto; padding-inline: 32px; }
+  }
+
+  .mlb--home > .container { display: grid; gap: 12px; }
+  .mlb--home .mlb__intro p { margin-top: 6px; font-size: 0.9375rem; color: var(--text-muted); }
+  .mlb--home .mlb__pick legend { margin-bottom: 8px; font-size: 0.875rem; color: var(--text-muted); }
+  .mlb--home .mlb__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .mlb--home .mlb__tile { min-height: 58px; padding: 8px 6px; align-content: center; background: var(--bg-sunk); }
+  .mlb--home .mlb__tile:has(input:checked) { background: rgba(232, 0, 72, 0.08); }
+  .mlb--home .mlb__head { gap: 4px; }
+  .mlb--home .mlb__head strong { font-size: 0.8125rem; line-height: 1.15; }
+  .mlb--home .mlb__tick { flex: none; width: 17px; height: 17px; }
+  .mlb--home .mlb__tick svg { width: 11px; height: 11px; }
+  .mlb--home .mlb__hint { min-height: 0; margin: 0; visibility: visible; }
+  .mlb--home .mlb__hint.is-on { margin-top: 6px; }
+  .mlb--home .mlb__bar {
+    position: static; margin: 0; padding: 12px; gap: 10px;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-sunk);
+    backdrop-filter: none;
+  }
+  .mlb--home .mlb__sum { justify-content: space-between; align-items: start; gap: 8px; }
+  .mlb--home .mlb__sum p > strong { margin: 0; font-size: 1.0625rem; }
+  .mlb--home .mlb__price > strong { font-size: 1.1875rem; }
+  .mlb--home .mlb__sum p > span { display: block; }
+  .mlb--home .mlb__btn.btn { width: 100%; min-height: 44px; padding-inline: 12px; font-size: 0.875rem; }
+  .mlb--home .mlb__foot { margin: 0; }
+
+  @media (min-width: 768px) {
+    .mlb--home .mlb__tiles { gap: 8px; }
+    .mlb--home .mlb__tile { min-height: 56px; padding: 12px; }
+    .mlb--home .mlb__head strong { font-size: 1rem; }
+    .mlb--home .mlb__bar { gap: 24px; }
+    .mlb--home .mlb__btn.btn { padding-inline: 18px; }
+  }
+
+  @media (min-width: 1024px) {
+    .mlb--home > .container { grid-template-columns: 2fr 3fr; column-gap: 40px; }
+    .mlb--home .mlb__intro { grid-row: 1 / span 3; }
+  }
+</style>

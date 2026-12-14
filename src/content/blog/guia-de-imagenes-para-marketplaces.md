@@ -9,7 +9,7 @@ draft: true
 
 Cada marketplace pide sus imágenes de forma distinta. SHEIN prefiere fotos verticales; Mercado Libre,
 TikTok Shop y Amazon trabajan con imágenes cuadradas y piden fondo blanco en la portada. Si subes la
-misma foto a todos los canales, en alguno se va a ver recortada, con bordes o directamente será
+misma foto a todos los marketplaces, en alguno se va a ver recortada, con bordes o directamente será
 rechazada.
 
 En esta guía comparamos lo que pide cada plataforma para la **foto de portada** (la imagen principal
@@ -31,7 +31,7 @@ veces cambian por categoría, así que revisa siempre el centro de vendedores an
 
 ## SHEIN: vertical 3:4 y la prenda como protagonista
 
-SHEIN es un canal de moda, y sus fichas se ven en formato vertical. Es el único de los cuatro donde
+SHEIN es un marketplace de moda, y sus fichas se ven en formato vertical. Es el único de los cuatro donde
 la portada **no** tiene que ser cuadrada.
 
 - **Proporción:** 3:4 vertical. La plataforma también acepta otras proporciones (1:1, 4:5), pero la
@@ -65,7 +65,7 @@ que entenderse de un vistazo en una pantalla pequeña.
   cambiar el tamaño de una foto puede detectarse como borde.
 - **Evita:** textos promocionales, marcas de agua, collages.
 - **Fotos secundarias:** usa varias. Las fotos lifestyle (producto en uso, con personas y ambientes
-  reales) son las que más ayudan a vender en este canal.
+  reales) son las que más ayudan a vender en este marketplace.
 
 ## Amazon México: la regla más estricta de fondo blanco
 
@@ -79,7 +79,7 @@ Amazon es el marketplace con las reglas de portada más precisas.
 - **Evita en portada:** textos, logotipos, accesorios que no se incluyen, ilustraciones.
 - **Fotos secundarias:** aquí sí se permiten ambientes, personas, medidas e infografías.
 
-## Cómo preparar una sola sesión de fotos para los cuatro canales
+## Cómo preparar una sola sesión de fotos para los cuatro marketplaces
 
 No hace falta fotografiar cada producto cuatro veces. Lo que funciona es planear la sesión pensando
 en todos los recortes:
@@ -89,14 +89,14 @@ en todos los recortes:
 2. **Haz una versión en fondo blanco puro** para las portadas de Mercado Libre, TikTok Shop y
    Amazon.
 3. **Haz fotos con modelo o en ambiente** para la portada de SHEIN y las fotos secundarias de todos
-   los canales.
+   los marketplaces.
 4. **Exporta en alta resolución** (2000 px en el lado mayor) y genera desde ahí cada tamaño.
 5. **Nombra los archivos por SKU y color,** para que cada variante tenga sus fotos correctas en cada
    marketplace.
 
 ## Lista de revisión antes de subir
 
-- La portada tiene la proporción que pide el canal (3:4 en SHEIN, 1:1 en los demás).
+- La portada tiene la proporción que pide el marketplace (3:4 en SHEIN, 1:1 en los demás).
 - El fondo de la portada es blanco donde se exige.
 - No hay textos, logotipos, marcas de agua ni bordes en la portada.
 - La imagen es lo bastante grande para hacer zoom.
@@ -107,5 +107,5 @@ en todos los recortes:
 
 En Agencia Manglar preparamos las fotografías y las fichas de tu catálogo para
 [SHEIN](/gestion-shein/), [Mercado Libre](/mercado-libre/) y [TikTok Shop](/tiktok-shop/), con los
-criterios de cada canal. Si todavía no vendes en SHEIN, revisa
+criterios de cada marketplace. Si todavía no vendes en SHEIN, revisa
 [cómo comenzar a vender en SHEIN](/vender-en-shein/).

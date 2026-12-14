@@ -1,0 +1,150 @@
+---
+// «Qué hacemos» · Opción B — «Anatomía de una publicación». Una publicación de ejemplo en recuadro
+// blanco con cinco marcas numeradas; cada marca explica qué preparamos en esa parte.
+// Móvil: bajo la publicación, una fila de cinco números (48 px) y UNA explicación que cambia, para que
+// marca y texto se vean a la vez sin desplazarse. ≥900 px: publicación fija a la izquierda y la
+// leyenda completa a la derecha.
+import './lab.css';
+import { Image } from 'astro:assets';
+import Head from './Head.astro';
+import { img, sampleListing, EXAMPLE_LABEL } from './data';
+import { whatAnatomy } from './what-data';
+
+interface Props { no?: string }
+const { no = '01' } = Astro.props;
+const swatches = [['Azul', '#2f5fd0'], ['Negro', '#1c1c21'], ['Verde', '#4f7a5a']];
+---
+<section class="mlx mlx--soft mlq-b" id="que-hacemos" aria-labelledby="mlq-b-title">
+  <div class="mlx__grid" aria-hidden="true"></div>
+  <div class="container">
+    <Head no={no} label="Qué hacemos" title="Cinco partes de cada publicación," tail="preparadas por nosotros." id="mlq-b-title" />
+
+    <div class="mlq-b__layout" data-mlq-b data-on="0">
+      <div class="mlq-b__stick">
+        <div class="mlq-b__mock" role="group" aria-label="Ejemplo ilustrativo de una publicación con sus partes numeradas">
+          <div class="mlq-b__media">
+            <div class="mlq-b__part mlq-b__thumbs" data-part="1">
+              <span><Image src={img('manglar-termo-ml-3')} alt="" widths={[96, 160]} sizes="56px" format="webp" quality={68} loading="lazy" /></span>
+              <span><Image src={img('manglar-galeria-botella-deportiva')} alt="" widths={[96, 160]} sizes="56px" format="webp" quality={68} loading="lazy" /></span>
+              <span><Image src={img('manglar-termo-tiktok-1')} alt="" widths={[96, 160]} sizes="56px" format="webp" quality={68} loading="lazy" /></span>
+              <button type="button" class="mlq-b__pin" data-pin="1" aria-label="2. Fotos secundarias">2</button>
+            </div>
+            <div class="mlq-b__part mlq-b__cover" data-part="0">
+              <Image src={img('manglar-termo-ml-1')} alt="Botella deportiva azul sobre fondo blanco" widths={[360, 540, 720]} sizes="(min-width: 900px) 320px, 64vw" format="webp" quality={76} loading="lazy" />
+              <button type="button" class="mlq-b__pin" data-pin="0" aria-label="1. Portada">1</button>
+            </div>
+          </div>
+          <div class="mlq-b__info">
+            <p class="mlq-b__part mlq-b__title" data-part="2">
+              {sampleListing.title}
+              <button type="button" class="mlq-b__pin" data-pin="2" aria-label="3. Título">3</button>
+            </p>
+            <div class="mlq-b__part mlq-b__vars" data-part="3">
+              <span class="mlq-b__k">Color</span>
+              <span class="mlq-b__dots">{swatches.map(([n, c], i) => <i style={`--c:${c}`} class:list={{ 'is-on': i === 0 }} title={n}></i>)}</span>
+              <button type="button" class="mlq-b__pin" data-pin="3" aria-label="4. Variantes">4</button>
+            </div>
+            <dl class="mlq-b__part mlq-b__specs" data-part="4">
+              {sampleListing.specs.slice(0, 4).map((s, i) => <div class:list={{ 'mlq-b__xtra': i === 3 }}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
+              <button type="button" class="mlq-b__pin" data-pin="4" aria-label="5. Ficha técnica">5</button>
+            </dl>
+          </div>
+        </div>
+        <p class="mlx-eg">{EXAMPLE_LABEL}</p>
+      </div>
+
+      <ol class="mlq-b__legend">
+        {whatAnatomy.map((a, i) => (
+          <li>
+            <button type="button" data-row={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`${i + 1}. ${a.title}: ${a.desc}`}>
+              <span class="mlq-b__n" aria-hidden="true">{i + 1}</span>
+              <span class="mlq-b__txt"><strong>{a.title}</strong><span>{a.desc}</span></span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-mlq-b]').forEach((root) => {
+    const parts = Array.from(root.querySelectorAll<HTMLElement>('[data-part]'));
+    const rows = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-row]'));
+    const set = (i: number) => {
+      root.dataset.on = String(i);
+      parts.forEach((p) => p.classList.toggle('is-on', p.dataset.part === String(i)));
+      rows.forEach((r, k) => r.setAttribute('aria-pressed', String(k === i)));
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-pin]').forEach((b) => b.addEventListener('click', () => set(Number(b.dataset.pin))));
+    rows.forEach((r, k) => r.addEventListener('click', () => set(k)));
+    set(0);
+  });
+</script>
+
+<style>
+  .mlq-b__mock { display: grid; gap: 14px; padding: 14px; border-radius: var(--radius); background: #fff; color: #121216; }
+  .mlq-b__media { display: grid; grid-template-columns: 56px 1fr; gap: 10px; }
+  .mlq-b__part { position: relative; border-radius: 3px; outline: 2px solid transparent; outline-offset: 4px; transition: outline-color 0.3s var(--ease), background-color 0.3s var(--ease); }
+  .mlq-b__part.is-on { outline-color: #e80048; background: rgba(232, 0, 72, 0.05); }
+  .mlq-b__thumbs { display: grid; align-content: start; gap: 8px; }
+  .mlq-b__thumbs span { display: block; aspect-ratio: 1; border: 1px solid rgba(18, 18, 22, 0.14); border-radius: 3px; overflow: hidden; }
+  .mlq-b__thumbs img, .mlq-b__cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .mlq-b__cover { aspect-ratio: 1; }
+  .mlq-b__cover img { object-fit: contain; }
+  .mlq-b__info { display: grid; gap: 14px; }
+  .mlq-b__title { padding-right: 40px; font-family: var(--font-head); font-size: 1.125rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
+  .mlq-b__vars { display: flex; align-items: center; gap: 12px; min-height: 36px; padding-right: 40px; }
+  .mlq-b__k { font-size: 0.8125rem; color: #555560; }
+  .mlq-b__dots { display: flex; gap: 8px; }
+  .mlq-b__dots i { width: 26px; height: 26px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(18, 18, 22, 0.2); }
+  .mlq-b__dots i.is-on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #121216; }
+  .mlq-b__specs { margin: 0; padding-right: 40px; border-top: 1px solid rgba(18, 18, 22, 0.14); }
+  .mlq-b__specs div { display: flex; justify-content: space-between; gap: 12px; padding-block: 7px; border-bottom: 1px solid rgba(18, 18, 22, 0.1); font-size: 0.8125rem; line-height: 1.35; }
+  .mlq-b__specs dt { color: #555560; }
+  .mlq-b__specs dd { margin: 0; font-weight: 600; text-align: right; }
+
+  /* Marca numerada: círculo de 28 px con zona táctil de 44 px. */
+  .mlq-b__pin { position: absolute; top: -8px; right: -8px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; font-family: var(--font-head); font-size: 0.8125rem; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .mlq-b__pin::before { content: ''; position: absolute; inset: 8px; z-index: -1; border-radius: 50%; background: #121216; box-shadow: 0 0 0 2px #fff; transition: background-color 0.3s var(--ease), transform 0.3s var(--ease); }
+  .mlq-b__part.is-on > .mlq-b__pin::before { background: #e80048; transform: scale(1.12); }
+  .mlq-b__pin:focus-visible { outline: 2px solid #e80048; outline-offset: -4px; border-radius: 50%; }
+  .mlq-b__thumbs .mlq-b__pin { top: -14px; right: auto; left: -14px; }
+  .mlq-b__title .mlq-b__pin, .mlq-b__vars .mlq-b__pin, .mlq-b__specs .mlq-b__pin { top: 50%; right: -6px; transform: translateY(-50%); }
+  .mlq-b__specs .mlq-b__pin { top: 22px; }
+  .mlq-b__stick .mlx-eg { margin-top: 12px; }
+
+  .mlq-b__xtra { display: none !important; }
+
+  /* Leyenda en el teléfono: cinco números a lo ancho y una sola explicación debajo. */
+  .mlq-b__legend { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 16px 0 0; padding: 0 0 116px; list-style: none; }
+  .mlq-b__legend button { display: grid; place-items: center; width: 100%; min-height: 48px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); background: none; color: var(--text-muted); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease); }
+  .mlq-b__legend button:focus-visible { outline: 2px solid var(--brand-tint); outline-offset: 2px; }
+  .mlq-b__legend [aria-pressed='true'] { border-color: var(--brand); background: var(--brand); color: #fff; }
+  .mlq-b__n { font-family: var(--font-head); font-size: 1rem; font-weight: 700; }
+  .mlq-b__txt { position: absolute; top: 62px; left: 0; right: 0; display: none; gap: 4px; text-align: left; }
+  .mlq-b__legend [aria-pressed='true'] .mlq-b__txt { display: grid; }
+  .mlq-b__txt strong { color: var(--ink); font-family: var(--font-head); font-size: 1.25rem; font-weight: 500; letter-spacing: -0.025em; line-height: 1.2; }
+  .mlq-b__txt span { color: var(--text-muted); font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
+
+  @media (min-width: 640px) {
+    .mlq-b__mock { grid-template-columns: 1.1fr 1fr; gap: 24px; padding: 24px; }
+    .mlq-b__media { grid-template-columns: 64px 1fr; }
+    .mlq-b__title { font-size: 1.25rem; }
+    .mlq-b__specs div { font-size: 0.875rem; }
+  }
+  @media (min-width: 900px) {
+    .mlq-b__layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 64px; align-items: start; }
+    .mlq-b__stick { position: sticky; top: calc(var(--header-h) + 24px); }
+    .mlq-b__xtra { display: flex !important; }
+    /* Con espacio, la leyenda es una lista con todas las explicaciones a la vista. */
+    .mlq-b__legend { display: block; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+    .mlq-b__legend li { border-bottom: 1px solid var(--line); }
+    .mlq-b__legend button, .mlq-b__legend [aria-pressed='true'] { display: grid; grid-template-columns: 28px 1fr; gap: 14px; place-items: start; padding: 20px 0; border: 0; border-radius: 0; background: none; color: inherit; text-align: left; }
+    .mlq-b__n { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--line-strong); border-radius: 50%; color: var(--text-muted); font-size: 0.8125rem; transition: all 0.3s var(--ease); }
+    .mlq-b__legend [aria-pressed='true'] .mlq-b__n { border-color: var(--brand); background: var(--brand); color: #fff; }
+    .mlq-b__txt, .mlq-b__legend [aria-pressed='true'] .mlq-b__txt { position: static; display: grid; }
+    .mlq-b__txt strong { color: var(--text-muted); font-size: 1.375rem; transition: color 0.3s var(--ease); }
+    .mlq-b__legend [aria-pressed='true'] strong, .mlq-b__legend button:hover strong { color: var(--ink); }
+  }
+</style>

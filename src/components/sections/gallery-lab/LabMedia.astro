@@ -1,0 +1,55 @@
+---
+// Foto + video opcional encima (se muestra al reproducirse). Lo usan todas las variantes.
+import { Picture, getImage } from 'astro:assets';
+import type { WorkItem } from './items';
+
+interface Props {
+  item: WorkItem;
+  sizes: string;
+  class?: string;
+  auto?: boolean; // autoplay al entrar en pantalla (lab-video autoplayInView)
+  eager?: boolean;
+  decorative?: boolean;
+}
+const { item, sizes, class: cls, auto = false, eager = false, decorative = false } = Astro.props;
+const poster = item.video ? await getImage({ src: item.src, width: 720, format: 'webp', quality: 60 }) : null;
+---
+
+<div class:list={['lab-media', cls, item.video && 'has-video']} data-id={item.id}>
+  <Picture
+    src={item.src}
+    alt={decorative ? '' : item.alt}
+    widths={[360, 540, 720, 1080]}
+    sizes={sizes}
+    formats={['avif', 'webp']}
+    fallbackFormat="webp"
+    quality={70}
+    loading={eager ? 'eager' : 'lazy'}
+    draggable="false"
+    class="lab-media__img"
+  />
+  {item.video && (
+    <video
+      class="lab-media__video"
+      muted
+      loop
+      playsinline
+      preload="none"
+      poster={poster?.src}
+      aria-hidden="true"
+      data-lab-auto={auto ? '' : undefined}
+    >
+      {item.videoWebm && <source data-src={item.videoWebm} type="video/webm" />}
+      <source data-src={item.video} type="video/mp4" />
+    </video>
+  )}
+</div>
+
+<style>
+  .lab-media { position: relative; overflow: hidden; background: var(--bg-sunk); }
+  .lab-media :global(picture), .lab-media :global(img), .lab-media__video {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .lab-media__video { opacity: 0; transition: opacity 0.5s var(--ease); }
+  .lab-media:global(.is-playing) .lab-media__video { opacity: 1; }
+</style>

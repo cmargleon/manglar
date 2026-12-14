@@ -1,0 +1,89 @@
+---
+// «Qué hacemos» · Opción C — «La lista». Sobre papel marfil (única sección clara de la página),
+// la lista de pendientes para vender en vivo: ocho ya vienen tachados por Manglar y quedan dos
+// casillas vacías, las del cliente. El tachado se dibuja al entrar en pantalla.
+import Icon from '../../Icon.astro';
+import './screen.css';
+import { liveService, whatsappLink } from '../../../data/site';
+import { whatList, heroCopy, dockLabels } from './data';
+---
+
+<section class="ls-section section--paper lq-c" aria-labelledby="lq-c-title" data-dock-label={dockLabels.base}>
+  <div class="container lq-c__inner">
+    <header class="ls-head lq-c__head">
+      <p class="ls-label">Qué hacemos</p>
+      <h2 id="lq-c-title" class="ls-h2">Tu lista para vender en vivo. <span>Ya tachamos casi todo.</span></h2>
+    </header>
+
+    <div class="lq-c__sheet" data-reveal>
+      <p class="ls-label lq-c__cap"><span>{whatList.ours.length + whatList.yours.length} pendientes</span><span>{whatList.ours.length} tachados por Manglar</span></p>
+      <ul class="lq-c__list" role="list">
+        {whatList.ours.map((t, i) => (
+          <li class="lq-c__item lq-c__item--done" style={`--i:${i}`}>
+            <span class="lq-c__box" aria-hidden="true"><Icon name="check" size={14} /></span>
+            <span class="lq-c__txt"><s>{t}</s></span>
+            <span class="lq-c__by">Manglar</span>
+          </li>
+        ))}
+        {whatList.yours.map((t) => (
+          <li class="lq-c__item lq-c__item--you">
+            <span class="lq-c__box" aria-hidden="true"></span>
+            <span class="lq-c__txt">{t}</span>
+            <span class="lq-c__by">Tú</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="lq-c__foot">
+      <p><strong>Te quedan dos.</strong> Con eso planeamos precios y promociones del LIVE.</p>
+      <a href={whatsappLink(liveService.whatsappMessage)} target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--lg ls-cta" data-track="cta_live_click" data-track-label={heroCopy.trackLabel}>
+        <Icon name="whatsapp" size={18} />{liveService.cta}
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lq-c__head .ls-h2 span { color: var(--text-muted); }
+  .lq-c__sheet { padding: 8px 16px 12px; border-radius: var(--radius-lg); background: #fff; border: 1px solid var(--line); }
+  .lq-c__cap { display: flex; justify-content: space-between; padding-block: 12px; border-bottom: 1px solid var(--line-strong); color: var(--text-muted); }
+  .lq-c__list { margin: 0; padding: 0; list-style: none; }
+  .lq-c__item { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 12px; min-height: 52px; padding-block: 10px; border-bottom: 1px solid var(--line); }
+  .lq-c__item:last-child { border-bottom: 0; }
+  .lq-c__box { display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--ink); border-radius: 4px; }
+  .lq-c__txt { font-family: var(--font-head); font-size: 1.0625rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.015em; color: var(--ink); text-wrap: pretty; }
+  .lq-c__by { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint); }
+
+  /* En 375 px la casilla marcada ya dice quién lo hizo; la columna «Manglar» vuelve desde 640 px. */
+  .lq-c__item--done { grid-template-columns: 22px 1fr; min-height: 48px; }
+  .lq-c__item--done .lq-c__by { display: none; }
+  .lq-c__item--done .lq-c__box { border-color: var(--text-faint); background: var(--text-faint); color: #fff; }
+  .lq-c__item--done .lq-c__txt { color: var(--text-faint); }
+  /* Tachado dibujado con un degradado, para poder animar su ancho renglón por renglón. */
+  .lq-c__item--done s { text-decoration: none; background: linear-gradient(currentColor, currentColor) left 56% / 100% 1.5px no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size 0.5s var(--ease); transition-delay: calc(var(--i) * 90ms + 200ms); }
+  :global(.js-reveal) .lq-c__sheet[data-reveal]:not(.is-visible) .lq-c__item--done s { background-size: 0 1.5px; }
+
+  .lq-c__item--you { min-height: 64px; }
+  .lq-c__item--you .lq-c__box { border-color: var(--brand); border-width: 2px; }
+  .lq-c__item--you .lq-c__txt { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.025em; }
+  .lq-c__item--you .lq-c__by { padding: 4px 8px; border-radius: 999px; background: var(--brand); color: #fff; }
+
+  .lq-c__foot { display: grid; gap: 20px; margin-top: 24px; }
+  .lq-c__foot p { color: var(--text-muted); font-size: 1rem; line-height: 1.55; max-width: 44ch; }
+  .lq-c__foot strong { color: var(--ink); font-weight: 700; }
+
+  @media (min-width: 640px) {
+    .lq-c__item--done { grid-template-columns: 22px 1fr auto; }
+    .lq-c__item--done .lq-c__by { display: block; }
+  }
+  @media (min-width: 900px) {
+    .lq-c__inner { display: grid; grid-template-columns: 1fr 1.15fr; gap: 0 72px; align-items: start; }
+    .lq-c__head { margin: 0; }
+    .lq-c__sheet { grid-column: 2; grid-row: 1 / span 2; padding: 12px 28px 16px; }
+    .lq-c__foot { grid-column: 1; align-self: end; margin-top: 40px; }
+    .lq-c__item { min-height: 56px; }
+    .lq-c__txt { font-size: 1.125rem; }
+    .lq-c__item--you .lq-c__txt { font-size: 1.375rem; }
+  }
+</style>

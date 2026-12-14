@@ -4,7 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFab from '../components/WhatsAppFab.astro';
 import { Font } from 'astro:assets';
-import { site, type FaqItem } from '../data/site';
+import { site, faqText, type FaqItem } from '../data/site';
 
 interface Props {
   title: string;
@@ -17,8 +17,10 @@ interface Props {
   /** Datos estructurados adicionales específicos de la página. */
   schema?: Record<string, unknown>[];
   noindex?: boolean;
+  /** Páginas sin URL propia (404): no declaran canonical ni og:url. */
+  canonical?: boolean;
   nav?: 'home' | 'landing' | 'minimal' | 'inner';
-  /** Imagen Open Graph propia (URL absoluta). Por defecto, og-image.jpg. */
+  /** Imagen Open Graph propia (URL absoluta). Por defecto, og-image.jpg. Las de public/og/ son JPG de 1200×630. */
   ogImage?: string;
   ogImageAlt?: string;
   ogType?: 'website' | 'article';
@@ -34,6 +36,7 @@ const {
   pageEvent,
   schema = [],
   noindex = false,
+  canonical = true,
   nav = 'home',
   ogImage: ogImageProp,
   ogImageAlt: ogImageAltProp,
@@ -43,7 +46,7 @@ const {
 
 const canonicalHref = new URL(path, `${site.url}/`).href;
 const ogImage = ogImageProp ?? `${site.url}/og-image.jpg`;
-const ogImageAlt = ogImageAltProp ?? 'Agencia Manglar: operación de catálogos para SHEIN, Mercado Libre y TikTok Shop';
+const ogImageAlt = ogImageAltProp ?? 'Agencia Manglar: TikTok LIVE con presentador y operación de catálogos para SHEIN, Mercado Libre y TikTok Shop';
 const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 const ga4Id = import.meta.env.PUBLIC_GA4_ID as string | undefined;
 const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN as string | undefined;
@@ -65,7 +68,7 @@ const organizationSchema = {
   email: site.email,
   telephone: site.phoneDisplay,
   description:
-    'Empresa mexicana especializada en la externalización de la operación de catálogos para ecommerce y marketplaces, y en la gestión de transmisiones de TikTok LIVE.',
+    'Empresa mexicana especializada en la gestión de transmisiones de TikTok LIVE con presentador incluido y en la externalización de la operación de catálogos para ecommerce en SHEIN, Mercado Libre y TikTok Shop.',
   sameAs: [site.social.tiktok, site.social.instagram],
   areaServed: { '@type': 'Country', name: 'México' },
   contactPoint: {
@@ -108,7 +111,7 @@ const faqSchema =
         mainEntity: faqItems.map((item) => ({
           '@type': 'Question',
           name: item.question,
-          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+          acceptedAnswer: { '@type': 'Answer', text: faqText(item) },
         })),
       }
     : undefined;
@@ -125,18 +128,18 @@ const structuredData = [organizationSchema, websiteSchema, webPage ? webPageSche
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0e0e10" />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
-    <link rel="canonical" href={canonicalHref} />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {canonical && <link rel="canonical" href={canonicalHref} />}
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     {googleSiteVerification && <meta name="google-site-verification" content={googleSiteVerification} />}
 
     <meta property="og:type" content={ogType} />
-    <meta property="og:url" content={canonicalHref} />
+    {canonical && <meta property="og:url" content={canonicalHref} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
-    {!ogImageProp && (
+    {ogImage.endsWith('.jpg') && (
       <>
         <meta property="og:image:type" content="image/jpeg" />
         <meta property="og:image:width" content="1200" />
@@ -150,7 +153,6 @@ const structuredData = [organizationSchema, websiteSchema, webPage ? webPageSche
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <link rel="alternate" type="application/rss+xml" title={`Blog de ${site.name}`} href={`${site.url}/blog/rss.xml`} />
     <slot name="head" />
 
     <script is:inline>
@@ -163,8 +165,6 @@ const structuredData = [organizationSchema, websiteSchema, webPage ? webPageSche
 
     <Font cssVariable="--font-jakarta" preload={[{ weight: 500 }]} />
     <Font cssVariable="--font-manrope" preload={[{ weight: 400 }]} />
-    <Font cssVariable="--font-anton" />
-    <Font cssVariable="--font-tiktok" />
 
     {ga4Id && (
       <>
@@ -177,7 +177,13 @@ const structuredData = [organizationSchema, websiteSchema, webPage ? webPageSche
         </script>
       </>
     )}
-    {plausibleDomain && <script defer data-domain={plausibleDomain} src="https://plausible.io/js/script.js"></script>}
+    {plausibleDomain && (
+      <>
+        <script defer data-domain={plausibleDomain} src="https://plausible.io/js/script.js"></script>
+        {/* Cola: los eventos disparados antes de que cargue el script no se pierden */}
+        <script is:inline>window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };</script>
+      </>
+    )}
   </head>
   <body data-page-event={pageEvent}>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>

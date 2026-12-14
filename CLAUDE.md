@@ -2,18 +2,21 @@
 
 ## Project Overview
 
-Sitio B2B de **Agencia Manglar**, empresa mexicana que externaliza la operación de catálogos ecommerce
-(fotografía comercial, organización de fichas, publicación y mantenimiento) en **SHEIN, Mercado Libre y
-TikTok Shop**. **TikTok LIVE** (transmisiones con presentador de Manglar) es el segundo servicio principal y tiene
-protagonismo en el home (hero, menú, sección propia). Público: fabricantes, distribuidores, importadores y marcas. El tráfico principal llega desde campañas de
+Sitio B2B de **Agencia Manglar**, empresa mexicana cuyo servicio primario es la gestión de **TikTok LIVE**
+(transmisiones con presentador de Manglar: estrategia, guion, operación y análisis); abre el home (hero, cinta,
+primera sección), el título y las descripciones. El segundo servicio es la operación externalizada de catálogos
+ecommerce (fotografía comercial, organización de fichas, publicación y mantenimiento) en **SHEIN, Mercado Libre y
+TikTok Shop**. En todo texto que nombre ambos servicios, LIVE va primero. Público: fabricantes, distribuidores, importadores y marcas. El tráfico principal llega desde campañas de
 prospección por correo. Sitio en español (`lang="es-MX"`), estático, servido con nginx.
 
 Reglas de contenido:
 - No mencionar herramientas internas, proveedores ni arquitectura tecnológica. No posicionar como software/SaaS.
 - La IA solo se menciona como apoyo para imágenes, con aviso de revisión y transparencia hacia el cliente.
 - Nada de testimonios, métricas, logos de clientes, garantías de ventas ni afiliación con marketplaces.
-- El primer mes siempre se enfoca en SHEIN; los demás canales se incorporan desde el mes 2 (no garantizado).
-- Excepción: la gestión de **TikTok LIVE** (sección `Live.astro`, contenido en `liveService` de `site.ts`) está disponible desde el inicio del servicio. No se publica precio de LIVE; el alcance se define en el diagnóstico. Manglar pone al presentador.
+- El cliente puede comenzar con cualquier marketplace (SHEIN, Mercado Libre o TikTok Shop) y con 1, 2 o 3 al mismo tiempo. No decir «SHEIN primero» ni «desde el mes 2».
+- El blog existe pero aún no se enlaza desde ningún lado (ni menú, ni footer, ni sitemap, ni llms.txt).
+- No hay páginas de laboratorio en `src/pages/`; los componentes `lab-*` que quedan son los que usan las páginas reales.
+- La gestión de **TikTok LIVE**, servicio primario (sección `Live.astro`, página `/tiktok-live/`, contenido en `liveService` de `site.ts`) está disponible desde el inicio del servicio. No se publica precio de LIVE; el alcance se define en el diagnóstico. Manglar pone al presentador.
 
 ## Tech Stack
 

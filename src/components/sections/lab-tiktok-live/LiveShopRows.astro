@@ -1,0 +1,92 @@
+---
+// «Además del LIVE»: filas de 72px con miniatura y botón circular; la fila entera se toca.
+// La primera llega abierta con su imagen 3:4. <details name> = acordeón exclusivo nativo, sin JS.
+// ≥900px: índice con ventana lateral; con cursor fino, pasar por una fila la abre.
+import { Image } from 'astro:assets';
+import Icon from '../../Icon.astro';
+import './screen.css';
+import { shopIndex, dockLabels } from './data';
+import imgFichas from '../../../assets/images/manglar-roles-fichas.webp';
+import imgCampanas from '../../../assets/images/manglar-roles-campanas.webp';
+import imgFotografia from '../../../assets/images/manglar-roles-fotografia-ia.webp';
+import imgPublicacion from '../../../assets/images/manglar-roles-publicacion.webp';
+
+const images = { fichas: imgFichas, campanas: imgCampanas, fotografia: imgFotografia, publicacion: imgPublicacion };
+const services = shopIndex.services.map((s) => ({ ...s, note: 'note' in s ? s.note : undefined, img: images[s.id] }));
+---
+
+<section class="ls-section sr" aria-labelledby="sr-title" data-sr data-dock-label={dockLabels.base}>
+  <div class="container">
+    <header class="ls-head">
+      <p class="ls-label ls-label--tint">{shopIndex.eyebrow}</p>
+      <h2 id="sr-title" class="ls-h2">{shopIndex.title}</h2>
+    </header>
+
+    <div class="sr__list">
+      {services.map((s, i) => (
+        <details class="sr__row" name="sr-servicio" open={i === 0}>
+          <summary>
+            <Image class="sr__thumb" src={s.img} alt="" width={112} height={112} fit="cover" loading="lazy" quality={70} />
+            <span class="sr__name">{s.title}</span>
+            <span class="sr__go" aria-hidden="true"><Icon name="arrowRight" size={18} /></span>
+          </summary>
+          <div class="sr__panel">
+            <p>{s.desc}</p>
+            {s.note && <p class="sr__note">{s.note}</p>}
+            <Image class="sr__img" src={s.img} alt="" widths={[400, 720]} sizes="(min-width: 900px) 400px, 92vw" loading="lazy" quality={72} />
+          </div>
+        </details>
+      ))}
+    </div>
+
+    <p class="sr__more">
+      {shopIndex.lead}
+      <span><a href="/gestion-shein/">Ver SHEIN</a><a href="/mercado-libre/">Ver Mercado Libre</a></span>
+    </p>
+  </div>
+</section>
+
+<script>
+  // Solo con cursor fino y pantalla ancha: pasar por una fila la abre (en táctil se toca)
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)');
+  document.querySelectorAll<HTMLDetailsElement>('[data-sr] details').forEach((row) => {
+    row.addEventListener('pointerenter', () => { if (fine.matches) row.open = true; });
+    // En escritorio una fila abierta no se cierra al hacer clic: siempre hay una imagen en la ventana
+    row.querySelector('summary')!.addEventListener('click', (e) => { if (fine.matches && row.open) e.preventDefault(); });
+  });
+</script>
+
+<style>
+  .sr { background: var(--bg-soft); border-block: 1px solid var(--line); }
+  .sr__list { border-top: 1px solid var(--line-strong); }
+  .sr__row { border-bottom: 1px solid var(--line-strong); }
+  .sr__row summary { display: grid; grid-template-columns: 56px minmax(0, 1fr) 44px; align-items: center; gap: 14px; min-height: 72px; padding-block: 8px; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+  .sr__row summary::-webkit-details-marker { display: none; }
+  .sr__row summary:focus-visible { outline: 2px solid var(--brand-tint); outline-offset: 2px; }
+  .sr__row :global(.sr__thumb) { width: 56px; height: 56px; border-radius: var(--radius); object-fit: cover; }
+  .sr__name { color: var(--ink); font-family: var(--font-head); font-weight: 500; font-size: 1.125rem; line-height: 1.2; letter-spacing: -0.02em; }
+  .sr__go { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line-strong); border-radius: 50%; color: var(--ink); transition: transform 0.3s var(--ease), background-color 0.3s var(--ease), color 0.3s var(--ease); }
+  .sr__row[open] .sr__go { transform: rotate(90deg); background: var(--ink); color: var(--bg); }
+  .sr__panel { display: grid; gap: 10px; padding-bottom: 20px; }
+  .sr__panel p { color: var(--text-muted); font-size: 1rem; line-height: 1.5; }
+  .sr__panel .sr__note { padding-left: 12px; border-left: 2px solid var(--brand); color: var(--text-faint); font-size: 0.875rem; }
+  .sr__panel :global(.sr__img) { display: block; width: 100%; aspect-ratio: 3 / 4; margin-top: 6px; object-fit: cover; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); }
+
+  .sr__more { display: grid; gap: 14px; margin-top: 24px; color: var(--text-muted); font-size: 1rem; }
+  .sr__more span { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sr__more a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink); font-weight: 600; font-size: 0.9375rem; text-decoration: none; }
+
+  /* ≥900px: índice tipográfico a la izquierda y ventana 3:4 a la derecha */
+  @media (min-width: 900px) {
+    .sr__list { position: relative; min-height: 560px; padding-right: 472px; border-top: 0; }
+    .sr__row:first-child { border-top: 1px solid var(--line-strong); }
+    .sr__row summary { grid-template-columns: 64px minmax(0, 1fr) 44px; min-height: 104px; gap: 24px; }
+    .sr__row :global(.sr__thumb) { width: 64px; height: 64px; }
+    .sr__name { font-size: 2.25rem; letter-spacing: -0.035em; line-height: 1.05; }
+    .sr__row:not([open]) .sr__name { color: var(--text-muted); }
+    .sr__row[open] .sr__go { transform: none; }
+    .sr__panel { padding: 0 0 28px 88px; max-width: 560px; }
+    .sr__panel :global(.sr__img) { position: absolute; top: 0; right: 0; width: 400px; margin: 0; }
+    .sr__more { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px; margin-top: 40px; max-width: none; }
+  }
+</style>

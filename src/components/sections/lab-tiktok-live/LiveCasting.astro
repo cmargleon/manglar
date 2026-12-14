@@ -1,0 +1,63 @@
+---
+// Cierre: convocatoria de presentadores como tarjeta con encuadre 9:16 y botón de contorno
+// (para no competir con el CTA principal).
+import Icon from '../../Icon.astro';
+import './screen.css';
+import { whatsappLink } from '../../../data/site';
+import { casting, heroCopy } from './data';
+---
+
+<section class="ls-section cs" aria-labelledby="hosts-title">
+  <div class="container">
+    <div class="cs__card">
+      <div class="cs__frame" aria-hidden="true">
+        <span class="ls-marks"></span>
+        <span class="ls-label cs__rec"><span class="ls-dot"></span>Casting</span>
+        <span class="cs__you">Tú, aquí</span>
+      </div>
+      <div class="cs__copy">
+        <p class="ls-label ls-label--tint">Buscamos presentadores</p>
+        <h2 id="hosts-title" class="ls-h2">{casting.title}</h2>
+        <p>{casting.desc}</p>
+      </div>
+      <a
+        class="btn btn--outline btn--lg ls-cta"
+        href={whatsappLink(casting.message)}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track="cta_host_click"
+        data-track-label={heroCopy.trackLabel}
+        data-dock-hide
+      >
+        {casting.cta}<Icon name="arrowRight" size={18} />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cs { border-top: 1px solid var(--line); }
+  .cs__card { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 20px 16px; align-items: start; padding: 20px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--bg-soft); }
+  .cs__frame { position: relative; display: grid; place-items: center; aspect-ratio: 9 / 16; border-radius: var(--radius); background: var(--bg-sunk); }
+  .cs__frame :global(.ls-marks) { inset: 6px; }
+  .cs__rec { display: none; }
+  .cs__you { color: var(--text-faint); font-size: 0.75rem; font-weight: 600; text-align: center; }
+  .cs__copy { display: grid; gap: 10px; }
+  .cs__copy .ls-h2 { font-size: 1.5rem; }
+  .cs__copy > p:last-child { grid-column: 1 / -1; color: var(--text-muted); font-size: 1rem; line-height: 1.5; }
+  .cs__card .btn { grid-column: 1 / -1; }
+
+  @media (min-width: 640px) {
+    .cs__card { grid-template-columns: 150px minmax(0, 1fr); gap: 24px 32px; padding: 32px; align-items: center; }
+    .cs__rec { position: absolute; top: 16px; left: 16px; display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+    .cs__frame :global(.ls-marks) { inset: 10px; }
+    .cs__frame { grid-row: span 2; }
+    .cs__you { font-size: 1rem; }
+    .cs__copy .ls-h2 { font-size: 2.25rem; }
+    .cs__card .btn { grid-column: 2; justify-self: start; }
+  }
+  @media (min-width: 1024px) {
+    .cs__card { grid-template-columns: 180px minmax(0, 1fr); gap: 28px 56px; padding: 48px; }
+    .cs__copy > p:last-child { max-width: 560px; font-size: 1.125rem; }
+  }
+</style>

@@ -1,10 +1,10 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import a from '../../assets/images/manglar-galeria-polo-azul-hombre.webp';
 import b from '../../assets/images/manglar-galeria-vasos-cristal-rosa.webp';
 import c from '../../assets/images/manglar-galeria-tenis-negros-mujer.webp';
 import d from '../../assets/images/manglar-galeria-mancuerna-fitness.webp';
-const strip = [
+const photos = [
   { src: a, alt: 'Fotografía de catálogo: hombre con playera tipo polo azul marino sobre fondo de estudio' },
   { src: b, alt: 'Fotografía de producto: juego de vasos de cristal rosa con su empaque' },
   { src: c, alt: 'Fotografía de calzado: tenis de lona negros con suela blanca en exterior' },
@@ -18,9 +18,11 @@ interface Props {
   title?: string;
   lead?: string;
   intro?: boolean;
+  strip?: boolean;
 }
 const {
   intro = true,
+  strip = true,
   title = 'Nos encargamos de la operación de tu catálogo.',
   lead = 'Un servicio profesional gestionado por personas y apoyado por tecnología. Tú no tienes que aprender ni operar ninguna herramienta.',
 } = Astro.props;
@@ -31,9 +33,9 @@ const {
     {intro && (
       <>
         <SectionHeader id="servicios-title" eyebrow="Servicios" title={title} lead={lead} />
-        <div class="photo-strip" data-reveal>
-          {strip.map((p) => <Image src={p.src} alt={p.alt} widths={[400, 700]} sizes="(min-width: 768px) 25vw, 50vw" loading="lazy" />)}
-        </div>
+        {strip && <div class="photo-strip" data-reveal>
+          {photos.map((p) => <Picture src={p.src} alt={p.alt} widths={[400, 640]} sizes="(min-width: 768px) 25vw, 50vw" formats={['avif', 'webp']} fallbackFormat="webp" quality={72} loading="lazy" />)}
+        </div>}
       </>
     )}
     <div class="service-grid">

@@ -1,0 +1,99 @@
+---
+// Hero «Vertical»: la pantalla del teléfono es el LIVE. Video a sangre, sin marco dibujado,
+// y todo el mensaje (comentarios fijados, H1, lead, CTA) en el tercio inferior, en la zona del pulgar.
+import Icon from '../../Icon.astro';
+import LsVideo from './LsVideo.astro';
+import './screen.css';
+import { liveService, whatsappLink } from '../../../data/site';
+import { heroCopy } from './data';
+
+interface Props { as?: 'h1' | 'h2' }
+const { as: Tag = 'h2' } = Astro.props;
+---
+
+<section class="hv" aria-labelledby="hv-title" data-hv>
+  <div class="hv__screen">
+    <LsVideo eager alt="Presentadora de Manglar mostrando un suéter durante una transmisión en vivo" />
+    <span class="ls-marks hv__marks" aria-hidden="true"></span>
+    <p class="ls-live hv__live"><span class="ls-dot" aria-hidden="true"></span>En vivo · Simulación</p>
+  </div>
+
+  <div class="hv__body">
+    <ul class="ls-chat hv__pins" role="list" aria-label="Incluido en el servicio">
+      {liveService.highlights.map((h, i) => (
+        <li style={`--i:${i}`}><span class="ls-av" style="--c:#fff" aria-hidden="true">M</span><span>{h}</span></li>
+      ))}
+    </ul>
+    <p class="ls-label hv__eyebrow">{heroCopy.eyebrow}</p>
+    <Tag id="hv-title" class="hv__title">{heroCopy.shortTitle}</Tag>
+    <p class="hv__lead">{heroCopy.shortLead}</p>
+    <a
+      class="btn btn--primary btn--lg ls-cta"
+      href={whatsappLink(liveService.whatsappMessage)}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-track="cta_live_click"
+      data-track-label={heroCopy.trackLabel}
+      data-dock-hide
+    >
+      {liveService.cta}<Icon name="arrowRight" size={18} />
+    </a>
+  </div>
+</section>
+
+<script>
+  import { motionOk } from './lab';
+
+  document.querySelectorAll<HTMLElement>('[data-hv]').forEach((root) => {
+    if (!motionOk()) return;
+    root.classList.add('hv--motion');
+    new IntersectionObserver(([e], io) => {
+      if (!e.isIntersecting) return;
+      root.classList.add('is-on');
+      io.disconnect();
+    }, { threshold: 0.3 }).observe(root);
+  });
+</script>
+
+<style>
+  /* 375px: una sola pantalla. El video ocupa todo y el texto va al pie. */
+  .hv { position: relative; display: grid; align-content: end; min-height: calc(100svh - var(--header-h)); overflow: hidden; background: #000; }
+  .hv__screen { position: absolute; inset: 0; }
+  .hv__screen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, #0e0e10 0%, rgba(14, 14, 16, 0.94) 30%, rgba(14, 14, 16, 0.5) 52%, transparent 72%); pointer-events: none; }
+  .hv__marks { display: none; }
+  .hv__live { position: absolute; top: 16px; left: var(--gutter); z-index: 2; }
+
+  .hv__body { position: relative; z-index: 2; display: grid; gap: 12px; padding: 0 var(--gutter) calc(20px + env(safe-area-inset-bottom)); }
+  .hv__pins { margin-bottom: 4px; }
+  .hv__eyebrow { display: none; }
+  .hv__title { font-family: var(--ls-anton); font-weight: 400; font-size: 2.75rem; line-height: 1; letter-spacing: 0.005em; text-transform: uppercase; text-wrap: balance; color: #fff; }
+  .hv__lead { font-size: 1rem; line-height: 1.5; color: rgba(255, 255, 255, 0.86); }
+  .hv__body .btn { margin-top: 6px; }
+
+  /* Los destacados entran uno a uno, como comentarios, y se quedan */
+  .hv--motion .hv__pins li { opacity: 0; }
+  .hv--motion.is-on .hv__pins li { animation: ls-msg 0.5s var(--ease) both; animation-delay: calc(500ms + var(--i) * 600ms); }
+
+  /* ≥640px: el video deja de ir a sangre; columna 9:16 centrada con el texto debajo */
+  @media (min-width: 640px) {
+    .hv { min-height: 0; align-content: start; justify-items: center; gap: 28px; padding: 40px var(--gutter) 56px; background: var(--bg); overflow: visible; }
+    .hv__screen { position: relative; inset: auto; width: min(100%, 420px); aspect-ratio: 9 / 16; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); overflow: hidden; }
+    .hv__screen::after { background: linear-gradient(to top, rgba(14, 14, 16, 0.5), transparent 40%); }
+    .hv__marks { display: block; }
+    .hv__body { width: min(100%, 560px); padding: 0; }
+    .hv__eyebrow { display: block; }
+    .hv__title { font-size: 3.5rem; }
+    .hv__lead { color: var(--text-muted); }
+    .hv__pins li { background: var(--bg-sunk); }
+    .hv__body .btn { justify-self: start; }
+  }
+  /* ≥900px: dos columnas; el texto a la izquierda y la columna de video a la derecha */
+  @media (min-width: 900px) {
+    .hv { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: stretch; gap: 72px; max-width: var(--container); margin-inline: auto; padding-block: 56px 72px; min-height: calc(100svh - var(--header-h)); }
+    .hv__screen { grid-column: 2; grid-row: 1; width: min(420px, calc((100svh - var(--header-h) - 128px) * 0.5625)); }
+    .hv__body { grid-column: 1; grid-row: 1; width: auto; max-width: 640px; gap: 18px; }
+    .hv__title { font-size: clamp(3.5rem, 5.6vw, 5.5rem); }
+    .hv__lead { font-size: 1.125rem; max-width: 520px; }
+    .hv__pins { order: 5; margin: 12px 0 0; }
+  }
+</style>

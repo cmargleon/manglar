@@ -88,7 +88,20 @@ const LAST = KEYS.wide.length - 1;
 const PORTAL = new Vector3(4, 2.8, -11.8);
 const HERO_ROT = 0.2;
 const LIVE_ROT = 0.62;
-const TRAVEL = 0.8;
+// Reparto del scroll del hero: [vh recorridos, n]. Se normaliza con el último punto, así que
+// los tramos conservan su proporción aunque cambie el alto de .hero-world.is-ready.
+// Los tramos con texto completo en pantalla avanzan despacio (pausas); los tránsitos, rápido.
+const SCROLL_STOPS: [number, number][] = [
+  [0, 0], // 01 quieto
+  [30, 0.12],
+  [65, 0.7], // 01 se desvanece
+  [85, 1.05], // 02 entra
+  [175, 2.15], // 02 completo: tramo lento
+  [195, 2.5], // 02 sale
+  [240, 4.05], // tránsito al portal
+  [290, 5], // portal y revelado
+  [350, 5], // titular final fijo
+];
 
 export async function mountHeroWorld(root: HTMLElement, canvas: HTMLCanvasElement) {
   if (root.dataset.mounted) return;
@@ -100,7 +113,7 @@ export async function mountHeroWorld(root: HTMLElement, canvas: HTMLCanvasElemen
 
   // ---------- Renderer ----------
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch ? 1.5 : 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch ? 1.25 : 1.4));
   renderer.shadowMap.enabled = !isTouch;
   renderer.shadowMap.type = PCFSoftShadowMap;
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -867,21 +880,42 @@ export async function mountHeroWorld(root: HTMLElement, canvas: HTMLCanvasElemen
   const proj = new Vector3();
   const { smoothstep, damp, lerp, clamp } = MathUtils;
 
+  const scrollToN = (p: number) => {
+    const total = SCROLL_STOPS[SCROLL_STOPS.length - 1][0];
+    const at = p * total;
+    for (let i = 1; i < SCROLL_STOPS.length; i++) {
+      const [s1, n1] = SCROLL_STOPS[i];
+      if (at <= s1) {
+        const [s0, n0] = SCROLL_STOPS[i - 1];
+        return Math.min(lerp(n0, n1, s1 > s0 ? (at - s0) / (s1 - s0) : 1), LAST);
+      }
+    }
+    return LAST;
+  };
+
   const readScroll = () => {
     const r = root.getBoundingClientRect();
     const range = r.height - window.innerHeight;
     progress = range > 0 ? clamp(-r.top / range, 0, 1) : 0;
-    // El recorrido termina al 76% del scroll; el resto mantiene en pantalla el titular final
-    target = clamp(progress / TRAVEL, 0, 1) * LAST;
+    target = scrollToN(progress);
+  };
+
+  let wallHydrated = false;
+  const hydrateWall = () => {
+    if (wallHydrated) return;
+    wallHydrated = true;
+    root.querySelectorAll<HTMLImageElement>('img[data-wall-src]').forEach((img) => {
+      img.src = img.dataset.wallSrc!;
+      img.removeAttribute('data-wall-src');
+    });
   };
 
   const frame = (now: number) => {
     const dt = Math.min((now - prev) / 1000, 0.05);
     prev = now;
     clock += dt;
-    resize();
-    readScroll();
-    n = damp(n, target, 5, dt);
+    n = damp(n, target, 3.5, dt);
+    if (!wallHydrated && n > 2.2) hydrateWall();
     mouse.lerp(mouseT, 1 - Math.exp(-dt * 4));
 
     const path = camera.aspect < 0.8 ? paths.tall : paths.wide;
@@ -953,7 +987,7 @@ export async function mountHeroWorld(root: HTMLElement, canvas: HTMLCanvasElemen
       const pop = Math.min(1, gf.age / 0.18);
       gf.s.scale.setScalar(gf.size * (pop + Math.sin(pop * Math.PI) * 0.35));
     }
-    if (n < 1.3 && clock - uiDrawn > 1 / 30) {
+    if (n < 1.3 && clock - uiDrawn > 0.1) {
       uiDrawn = clock;
       drawLiveUi(clock);
     }
@@ -1011,7 +1045,14 @@ export async function mountHeroWorld(root: HTMLElement, canvas: HTMLCanvasElemen
 
   resize();
   readScroll();
+  new ResizeObserver(() => {
+    resize();
+    readScroll();
+  }).observe(stage);
+  window.addEventListener('scroll', readScroll, { passive: true });
+  window.addEventListener('resize', readScroll, { passive: true });
   n = target;
+  if (n > 2.2) hydrateWall();
   frame(performance.now());
   root.classList.add('is-ready');
 
@@ -1027,6 +1068,7 @@ export async function mountHeroWorld(root: HTMLElement, canvas: HTMLCanvasElemen
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     pause();
+    hydrateWall();
     root.classList.remove('is-ready');
   });
   play();

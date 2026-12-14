@@ -1,0 +1,76 @@
+---
+// «Cuatro tomas»: el proceso como claqueta, en un carrusel con cuatro segmentos de progreso tocables.
+// ≥640px dos tarjetas a la vista; ≥1024px las cuatro en fila.
+import LsVideo from './LsVideo.astro';
+import './screen.css';
+import { liveProcess } from '../../../data/site';
+import { dockLabels } from './data';
+
+const pad = (v: number) => String(v).padStart(2, '0');
+---
+
+<section class="ls-section tk" aria-labelledby="tk-title" data-ls-carousel data-step="0" data-dock-label={dockLabels.base}>
+  <div class="container">
+    <header class="ls-head">
+      <p class="ls-label ls-label--tint">Proceso</p>
+      <h2 id="tk-title" class="ls-h2">Del diagnóstico a tu primer LIVE en cuatro pasos.</h2>
+    </header>
+
+    <ol class="ls-segs tk__segs" aria-label="Pasos del proceso">
+      {liveProcess.map((s, i) => (
+        <li><button type="button" data-ls-seg aria-current={i === 0 ? 'true' : 'false'} aria-label={`Toma ${i + 1}: ${s.title}`}>{pad(i + 1)}</button></li>
+      ))}
+    </ol>
+
+    <ol class="ls-rail tk__cards" data-ls-track>
+      {liveProcess.map((step, i) => (
+        <li class:list={['tk__card', i === 2 && 'tk__card--live']}>
+          <p class="tk__slate ls-label">
+            <span>Toma {pad(i + 1)}</span>
+            {i === 2 && <span class="tk__lamp"><span class="ls-dot" aria-hidden="true"></span>En vivo</span>}
+          </p>
+          <div class="tk__body">
+            {i === 2
+              ? <div class="tk__clip"><LsVideo /><span class="ls-marks" aria-hidden="true"></span></div>
+              : <span class="tk__num" aria-hidden="true">{pad(i + 1)}</span>}
+            <div class="tk__copy">
+              <h3>{step.title}</h3>
+              {i === 0 && <p class="tk__fact">Menos de 48 horas</p>}
+              <p>{step.desc}</p>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .tk { transition: background-color 0.5s var(--ease); }
+  /* En la toma 3 el set se enciende: fondo vino del hero del home */
+  .tk[data-step='2'] { background: #2a0a18; }
+  .tk :global(.ls-head) { margin-bottom: 12px; }
+  .tk__cards { margin-top: 8px; }
+  .tk__card { display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: rgba(14, 14, 16, 0.6); overflow: hidden; }
+  .tk__slate { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 8px 16px; border-bottom: 1px solid var(--line-strong); color: var(--ink); background: repeating-linear-gradient(-55deg, transparent 0 14px, rgba(255, 255, 255, 0.05) 14px 28px); }
+  .tk__lamp { display: inline-flex; align-items: center; gap: 8px; }
+  .tk__body { flex: 1; display: grid; align-content: space-between; gap: 16px; padding: 16px 16px 20px; min-height: 348px; }
+  .tk__num { font-family: var(--font-head); font-weight: 500; font-size: 6rem; line-height: 0.8; letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.45); font-variant-numeric: tabular-nums; }
+  .tk__clip { position: relative; width: 112px; aspect-ratio: 9 / 16; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+  .tk__clip :global(.ls-marks) { inset: 6px; }
+  .tk__copy { display: grid; gap: 10px; }
+  .tk__copy h3 { font-size: 1.625rem; line-height: 1.08; letter-spacing: -0.03em; }
+  .tk__copy > p:last-child { color: var(--text-muted); font-size: 1rem; line-height: 1.5; }
+  .tk__fact { padding-block: 10px; border-block: 1px solid var(--line-strong); color: var(--brand-tint); font-family: var(--font-head); font-weight: 500; font-size: 1.375rem; letter-spacing: -0.025em; line-height: 1.1; }
+
+  @media (min-width: 640px) {
+    .tk__cards > * { width: 46%; }
+  }
+  @media (min-width: 1024px) {
+    .tk :global(.ls-head) { margin-bottom: 24px; }
+    .tk__cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 12px 0 0; padding: 0; overflow: visible; }
+    .tk__cards > * { width: auto; }
+    .tk__body { min-height: 400px; padding: 20px 20px 24px; }
+    .tk__num { font-size: 7.5rem; }
+  }
+</style>

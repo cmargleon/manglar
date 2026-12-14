@@ -1,0 +1,53 @@
+---
+// «Texto que se enciende» (mobile first): la frase de problema se enciende palabra por palabra con el scroll.
+// Una frase propia por marketplace (problemCopyBy en data.ts).
+import type { MarketplaceId } from '../../../data/site';
+import { problemCopyBy } from './data';
+
+interface Props { marketplace?: MarketplaceId }
+const { marketplace = 'shein' } = Astro.props;
+const problemCopy = problemCopyBy[marketplace];
+const words = [
+  ...problemCopy.title.split(' ').map((w) => ({ w, accent: false })),
+  ...(problemCopy.accent?.split(' ') ?? []).map((w) => ({ w, accent: true })),
+];
+---
+
+<section class="lsm-ig" aria-labelledby="lsm-ig-title">
+  <div class="container">
+    <p class="lsm-ig__label">El problema</p>
+    <h2 id="lsm-ig-title" class:list={['lsm-ig__phrase', { 'lsm-ig__phrase--compact': problemCopy.compact }]} data-ls-p="enter" style={`--n:${words.length}`}>
+      {words.map(({ w, accent }, i) => (
+        <Fragment><span class:list={[{ 'lsm-ig__accent': accent }]} style={`--i:${i}`}>{w}</span>{' '}</Fragment>
+      ))}
+    </h2>
+    {problemCopy.lead && <p class="lsm-ig__lead">{problemCopy.lead}</p>}
+  </div>
+</section>
+
+<style>
+  .lsm-ig { padding-block: 44px 40px; border-top: 1px solid var(--line); }
+  .lsm-ig__label { margin: 0 0 12px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brand-tint); }
+
+  .lsm-ig__phrase { --p: 1; margin: 0; font-family: var(--font-head); font-weight: 500; font-size: 1.875rem; line-height: 1.12; letter-spacing: -0.04em; color: var(--ink); text-wrap: balance; }
+  .lsm-ig__phrase span { opacity: clamp(0.18, calc(var(--p) * (var(--n) + 1) - var(--i)), 1); }
+  .lsm-ig__phrase .lsm-ig__accent { color: var(--brand-tint); }
+  .lsm-ig__lead { margin: 16px 0 0; max-width: 52ch; font-size: 1rem; line-height: 1.6; color: var(--text-muted); text-wrap: pretty; }
+
+  @media (min-width: 640px) {
+    .lsm-ig { padding-block: 72px; }
+    .lsm-ig__phrase { font-size: 3rem; line-height: 1.02; max-width: 16ch; }
+    .lsm-ig__lead { margin-top: 20px; }
+    .lsm-ig__phrase--compact { font-size: 2.5rem; line-height: 1.08; max-width: 20ch; }
+  }
+  @media (min-width: 1024px) {
+    .lsm-ig { padding-block: 112px 96px; }
+    .lsm-ig__phrase { font-size: clamp(4rem, 7vw, 6.5rem); line-height: 0.98; letter-spacing: -0.05em; }
+    .lsm-ig__lead { font-size: 1.125rem; }
+    .lsm-ig__phrase--compact { font-size: clamp(2.75rem, 4.2vw, 4rem); line-height: 1.04; letter-spacing: -0.04em; max-width: 22ch; }
+  }
+</style>
+
+<script>
+  import './progress';
+</script>

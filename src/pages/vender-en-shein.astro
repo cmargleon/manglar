@@ -8,30 +8,22 @@ import Process from '../components/sections/Process.astro';
 import Gallery from '../components/sections/Gallery.astro';
 import Pricing from '../components/sections/Pricing.astro';
 import CtaBand from '../components/sections/CtaBand.astro';
-import Faq from '../components/sections/Faq.astro';
 import Contact from '../components/sections/Contact.astro';
-import { faqs } from '../data/site';
 
-const pageFaqs = faqs.filter((f) =>
-  [
-    '¿Por qué el primer mes se trabaja solo con SHEIN?',
-    '¿Quién mantiene el control de mis cuentas?',
-    '¿Qué incluye el precio mensual?',
-  ].includes(f.question)
-);
 ---
 
 <Layout
   title="Vender en SHEIN México: prepara tu catálogo | Agencia Manglar"
   description="¿Quieres vender en SHEIN México? Revisamos tu catálogo, preparamos imágenes y fichas, y operamos tu arranque. Para fabricantes, distribuidores y marcas."
   path="/vender-en-shein/"
-  faqItems={pageFaqs}
+  ogImage="https://agenciamanglar.mx/og/vender-en-shein.jpg"
+  ogImageAlt="Agencia Manglar: preparamos tu catálogo para empezar a vender en SHEIN México"
   pageEvent="landing_view_vender_en_shein"
   nav="landing"
 >
   <Hero
     eyebrow="Para fabricantes, distribuidores y marcas mexicanas"
-    title="Suma SHEIN como canal de venta, sin armar un equipo nuevo."
+    title="Suma SHEIN como marketplace, sin armar un equipo nuevo."
     subtitle="Revisamos tu catálogo, preparamos imágenes y fichas de producto, te acompañamos en la incorporación y operamos tus primeras publicaciones en SHEIN México."
     primaryLabel="Evaluar mi catálogo para SHEIN"
     secondaryLabel="Cómo funciona"
@@ -43,7 +35,7 @@ const pageFaqs = faqs.filter((f) =>
   <Benefits
     muted
     eyebrow="Por qué con Manglar"
-    title="Explorar un canal nuevo no debería frenar tu operación actual."
+    title="Explorar un marketplace nuevo no debería frenar tu operación actual."
     lead="Abrir SHEIN implica preparar imágenes, estructurar fichas y aprender requisitos nuevos. Nosotros nos encargamos de esa preparación para que tu equipo siga enfocado en lo que ya funciona."
     items={[
       { icon: 'file', title: 'Revisión inicial del catálogo', desc: 'Identificamos qué productos están listos, cuáles necesitan ajustes y qué información falta.' },
@@ -80,9 +72,8 @@ const pageFaqs = faqs.filter((f) =>
     trackLabel="banda_vender_en_shein"
   />
   <Pricing />
-  <Faq items={pageFaqs} />
   <Contact
     title="Evaluemos tu catálogo para SHEIN."
-    lead="Cuéntanos qué vendes y cómo está organizado tu catálogo. Te contactamos para revisar contigo si SHEIN es un buen canal para tu empresa y qué haría falta para empezar."
+    lead="Cuéntanos qué vendes y cómo está organizado tu catálogo. Te contactamos para revisar contigo si SHEIN es un buen marketplace para tu empresa y qué haría falta para empezar."
   />
 </Layout>

@@ -1,0 +1,105 @@
+---
+// «Qué hacemos» · Opción B — «El set, punto por punto». La foto del estudio con cinco marcas
+// numeradas; debajo, tarjetas que se deslizan y encienden la marca que explican (y al revés).
+// ≥900 px: foto a la izquierda y los cinco puntos en lista a la derecha.
+import { Image } from 'astro:assets';
+import './screen.css';
+import photo from '../../../assets/images/manglar-live-presentadora.webp';
+import { whatSet, dockLabels } from './data';
+---
+
+<section class="ls-section lq-b" aria-labelledby="lq-b-title" data-lq-b data-ls-carousel data-step="0" data-dock-label={dockLabels.host}>
+  <div class="container">
+    <header class="ls-head">
+      <p class="ls-label ls-label--tint">Qué hacemos</p>
+      <h2 id="lq-b-title" class="ls-h2">Todo lo que ves en esta toma lo ponemos nosotros.</h2>
+      <p class="ls-lead">Menos el producto: ese es tuyo. Toca cada punto para ver quién se encarga.</p>
+    </header>
+
+    <div class="lq-b__layout">
+      <div class="lq-b__shot">
+        <Image src={photo} alt="Presentadora de Manglar mostrando un suéter en el estudio, con iluminación y cámara a la vista" widths={[480, 720]} sizes="(min-width: 900px) 440px, 100vw" format="webp" quality={72} loading="lazy" />
+        <span class="ls-marks" aria-hidden="true"></span>
+        {whatSet.map((p, i) => (
+          <button type="button" class="lq-b__pin" data-ls-seg style={`left:${p.x}%;top:${p.y}%`} aria-current={i === 0 ? 'true' : 'false'} aria-label={`${i + 1}. ${p.title}`}>{i + 1}</button>
+        ))}
+      </div>
+
+      <div class="lq-b__side">
+        <p class="ls-label lq-b__count" aria-hidden="true"><b data-ls-count>1</b> / {whatSet.length} · desliza</p>
+        <ol class="ls-rail lq-b__cards" data-ls-track>
+          {whatSet.map((p, i) => (
+            <li class="lq-b__card" data-lq-card={i}>
+              <span class="lq-b__n" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3>{p.title}</h3>
+                <p>{p.desc}</p>
+                <p class="ls-label lq-b__who">{i === 1 ? 'Lo envías tú' : 'Lo pone Manglar'}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initCarousels } from './lab';
+  initCarousels();
+  // En escritorio las tarjetas son una lista: tocarlas enciende su marca.
+  document.querySelectorAll<HTMLElement>('[data-lq-b]').forEach((root) => {
+    const pins = Array.from(root.querySelectorAll<HTMLButtonElement>('.lq-b__pin'));
+    root.querySelectorAll<HTMLElement>('[data-lq-card]').forEach((card) =>
+      card.addEventListener('click', () => pins[Number(card.dataset.lqCard)]?.click()),
+    );
+  });
+</script>
+
+<style>
+  .lq-b__shot { position: relative; aspect-ratio: 4 / 5; margin-inline: calc(var(--gutter) * -1); overflow: hidden; background: var(--bg-sunk); }
+  .lq-b__shot :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
+  .lq-b__shot::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(14, 14, 16, 0.15), rgba(14, 14, 16, 0.45)); pointer-events: none; }
+
+  /* Marca: círculo de 30 px, zona táctil de 44 px, pulso en la activa. */
+  .lq-b__pin { position: absolute; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; color: #0e0e10; font-family: var(--font-head); font-size: 0.875rem; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .lq-b__pin::before { content: ''; position: absolute; inset: 7px; z-index: -1; border-radius: 50%; background: #fff; transition: background-color 0.3s var(--ease), transform 0.3s var(--ease); }
+  .lq-b__pin::after { content: ''; position: absolute; inset: 7px; z-index: -2; border-radius: 50%; border: 1px solid #fff; opacity: 0; }
+  .lq-b__pin[aria-current='true'] { color: #fff; }
+  .lq-b__pin[aria-current='true']::before { background: var(--brand); transform: scale(1.15); }
+  .lq-b__pin[aria-current='true']::after { animation: lq-b-ping 1.8s var(--ease) infinite; }
+  .lq-b__pin:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 50%; }
+  @keyframes lq-b-ping { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(2.1); } }
+
+  .lq-b__count { margin-top: 14px; }
+  .lq-b__count b { color: var(--ink); }
+  .lq-b__cards { margin-top: 10px; }
+  .lq-b__card { display: grid; grid-template-columns: auto 1fr; gap: 14px; padding: 18px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--bg-soft); transition: border-color 0.3s var(--ease); }
+  .lq-b__n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--text-muted); font-family: var(--font-head); font-size: 0.875rem; font-weight: 700; transition: all 0.3s var(--ease); }
+  .lq-b__card h3 { font-size: 1.25rem; line-height: 1.15; letter-spacing: -0.025em; }
+  .lq-b__card p { margin-top: 8px; color: var(--text-muted); font-size: 1rem; line-height: 1.5; }
+  .lq-b__card .lq-b__who { margin-top: 14px; color: var(--brand-tint); }
+  .lq-b__card:global(.is-current) { border-color: var(--brand); }
+  .lq-b__card:global(.is-current) .lq-b__n { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+  @media (min-width: 640px) {
+    .lq-b__shot { margin-inline: 0; border-radius: var(--radius-lg); }
+    .lq-b__cards > * { width: 46%; }
+  }
+  @media (min-width: 900px) {
+    .lq-b__count { display: none; }
+    .lq-b__layout { display: grid; grid-template-columns: minmax(0, 440px) 1fr; gap: 64px; align-items: center; }
+    .lq-b__cards { display: grid; gap: 0; margin: 0; padding: 0; overflow: visible; border-top: 1px solid var(--line-strong); }
+    .lq-b__cards > * { width: auto; }
+    .lq-b__card { padding: 20px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; cursor: pointer; }
+    .lq-b__card p:not(.lq-b__who) { display: none; }
+    .lq-b__card:global(.is-current) p { display: block; }
+    .lq-b__card h3 { font-size: 1.5rem; color: var(--text-muted); transition: color 0.3s var(--ease); }
+    .lq-b__card:global(.is-current) h3, .lq-b__card:hover h3 { color: var(--ink); }
+    .lq-b__card .lq-b__who { display: none; }
+    .lq-b__card:global(.is-current) .lq-b__who { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lq-b__pin[aria-current='true']::after { animation: none; }
+  }
+</style>

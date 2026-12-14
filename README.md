@@ -1,6 +1,6 @@
 # Manglar Landing
 
-Sitio estático de Agencia Manglar (operación de catálogos para SHEIN, Mercado Libre y TikTok Shop) construido con Astro.
+Sitio estático de Agencia Manglar (gestión de TikTok LIVE con presentador y operación de catálogos para SHEIN, Mercado Libre y TikTok Shop) construido con Astro.
 
 ## Comandos
 
@@ -20,27 +20,30 @@ Copia `.env.example` a `.env` y completa los valores antes de `npm run build`:
 | `PUBLIC_GA4_ID` | Opcional. ID de GA4 (`G-…`). Si falta, no se carga Google Analytics. |
 | `PUBLIC_PLAUSIBLE_DOMAIN` | Opcional. Dominio en Plausible. |
 | `PUBLIC_GOOGLE_SITE_VERIFICATION` | Opcional. Verificación de Search Console por meta tag. |
+| `PUBLIC_FORM_ENDPOINT` | Opcional. URL que recibe el formulario de contacto (`POST` JSON: `nombre`, `empresa`, `contacto`, `interes`, `producto`, `pagina`; debe responder 2xx y permitir CORS desde el dominio). Si falta, el formulario abre WhatsApp con el mensaje ya redactado. |
 
 Las variables `PUBLIC_*` quedan visibles en el HTML: nunca pongas claves privadas.
 
 ## Páginas
 
 - `/` — página principal.
+- `/tiktok-live/` — TikTok LIVE con presentador (servicio primario).
 - `/gestion-shein/` — landing para empresas que ya venden en SHEIN.
 - `/vender-en-shein/` — landing para empresas que quieren comenzar en SHEIN.
+- `/mercado-libre/` y `/tiktok-shop/` — catálogo en cada marketplace (`src/pages/mercado-libre.astro` y `src/pages/tiktok-shop.astro`).
 - `/aviso-de-privacidad/` — `noindex` y fuera del sitemap mientras tenga datos legales pendientes (ver `legal` en el archivo).
 
 ## Medición
 
 `src/scripts/analytics.ts` envía eventos a `dataLayer`, `gtag` y `plausible` si existen:
-`cta_diagnostico_click`, `whatsapp_click`, `email_click`, `plan_click`, `landing_view_gestion_shein`, `landing_view_vender_en_shein`.
+`cta_diagnostico_click`, `whatsapp_click`, `email_click`, `plan_click`, `landing_view_gestion_shein`, `landing_view_vender_en_shein`, `form_diagnostico_submit` (etiqueta: interés), `form_diagnostico_success`, `form_diagnostico_error`.
 Los eventos no incluyen datos personales.
 
 ## SEO e indexación
 
 La landing ya genera los archivos principales para indexación:
 
-- `dist/index.html`, `dist/gestion-shein/index.html`, `dist/vender-en-shein/index.html`
+- `dist/index.html`, `dist/tiktok-live/index.html`, `dist/gestion-shein/index.html`, `dist/vender-en-shein/index.html`, `dist/mercado-libre/index.html`, `dist/tiktok-shop/index.html`, `dist/blog/` (sin enlaces ni sitemap por ahora), `dist/og/` (imágenes de vista previa; ver `docs/og-images/`)
 - `dist/robots.txt`
 - `dist/sitemap-index.xml`
 - `dist/sitemap-0.xml`

@@ -1,331 +1,285 @@
 ---
-import { Image } from 'astro:assets';
-import SectionHeader from '../SectionHeader.astro';
-import Icon from '../Icon.astro';
-import poloAzul from '../../assets/images/manglar-galeria-polo-azul-hombre.webp';
-import lookRosa from '../../assets/images/manglar-galeria-look-rosa-nina.webp';
-import prensaCafe from '../../assets/images/manglar-galeria-prensa-francesa-cafe.webp';
-import sueterNavideno from '../../assets/images/manglar-galeria-sueter-navideno-mujer.webp';
-import mancuerna from '../../assets/images/manglar-galeria-mancuerna-fitness.webp';
-import vasosCristal from '../../assets/images/manglar-galeria-vasos-cristal-rosa.webp';
-import carritoOrganizador from '../../assets/images/manglar-galeria-carrito-organizador.webp';
-import sueterNegro from '../../assets/images/manglar-galeria-sueter-negro-mujer.webp';
-import botellaDeportiva from '../../assets/images/manglar-galeria-botella-deportiva.webp';
-import tenisNegros from '../../assets/images/manglar-galeria-tenis-negros-mujer.webp';
-import mochilaSkate from '../../assets/images/manglar-galeria-mochila-skate-hombre.webp';
-
-const items = [
-  {
-    src: poloAzul,
-    alt: 'Hombre con playera tipo polo azul marino y pantalón beige sobre fondo claro de estudio',
-    category: 'Moda masculina',
-    detail: 'Fondo de estudio uniforme',
-  },
-  {
-    src: lookRosa,
-    alt: 'Niña con blusa blanca sin mangas y falda a rayas rosas y blancas en un set de estudio rosa',
-    category: 'Moda infantil',
-    detail: 'Look completo en set',
-  },
-  {
-    src: prensaCafe,
-    alt: 'Manos usando una prensa francesa negra con café sobre una barra de cocina iluminada',
-    category: 'Hogar y cocina',
-    detail: 'Producto en uso',
-  },
-  {
-    src: sueterNavideno,
-    alt: 'Mujer con suéter rojo de motivos navideños y falda a cuadros frente a un escaparate decorado',
-    category: 'Moda femenina',
-    detail: 'Campaña de temporada',
-  },
-  {
-    src: mancuerna,
-    alt: 'Mujer entrenando con una mancuerna hexagonal negra en un espacio interior',
-    category: 'Fitness',
-    detail: 'Producto en contexto de uso',
-  },
-  {
-    src: tenisNegros,
-    alt: 'Tenis de lona negros con franja blanca y suela blanca puestos sobre pavimento',
-    category: 'Calzado',
-    detail: 'Detalle en exterior',
-  },
-  {
-    src: vasosCristal,
-    alt: 'Mujer bebiendo jugo en un vaso de cristal rosa junto a la caja del juego de vasos',
-    category: 'Hogar',
-    detail: 'Producto con empaque',
-  },
-  {
-    src: carritoOrganizador,
-    alt: 'Carrito organizador negro de tres niveles con artículos de baño y lavandería en una habitación',
-    category: 'Organización',
-    detail: 'Ambientación de espacio',
-  },
-  {
-    src: sueterNegro,
-    alt: 'Mujer con suéter negro, jeans claros y bolsa color vino en una calle urbana',
-    category: 'Moda femenina',
-    detail: 'Exterior urbano',
-  },
-  {
-    src: mochilaSkate,
-    alt: 'Joven de espaldas con mochila negra y amarilla con bolsillo a cuadros, sosteniendo una patineta',
-    category: 'Accesorios',
-    detail: 'Estilo de vida urbano',
-  },
-  {
-    src: botellaDeportiva,
-    alt: 'Mujer bebiendo de una botella deportiva azul con toalla al hombro después de entrenar',
-    category: 'Deportes',
-    detail: 'Estilo de vida',
-  },
-];
-
-// Tres copias para el bucle infinito; solo la copia central es accesible.
-const loop = [0, 1, 2].flatMap((copy) => items.map((item) => ({ ...item, clone: copy !== 1 })));
+// Nuestro trabajo visual como historias (patrón Stories, pensado para celular).
+// Tocar derecha/izquierda avanza o retrocede, mantener presionado pausa y deslizar
+// cambia de categoría. Un solo video activo a la vez.
+// Contenido (historias, fotos y videos) en gallery-lab/items.ts.
+import LabMedia from './gallery-lab/LabMedia.astro';
+import { stories } from './gallery-lab/items';
 ---
 
-<section id="trabajo" class="section" aria-labelledby="trabajo-title">
+<section class="section section--paper gst" id="trabajo" aria-labelledby="gst-title" data-gst>
   <div class="container">
-    <div class="gallery-head">
-      <SectionHeader
-        id="trabajo-title"
-        eyebrow="Nuestro trabajo visual"
-        title="Imágenes consistentes para todo tu catálogo."
-        lead="Preparamos fotografías comerciales con una línea visual coherente por colección, adaptadas a los formatos que pide cada canal."
-      />
-      <div class="gallery-nav" data-reveal>
-        <button type="button" class="gallery-nav__btn" data-gallery-prev aria-label="Ver fotos anteriores">
-          <span class="gallery-nav__flip"><Icon name="arrowRight" size={18} /></span>
-        </button>
-        <button type="button" class="gallery-nav__btn" data-gallery-next aria-label="Ver más fotos">
-          <Icon name="arrowRight" size={18} />
-        </button>
-      </div>
+    <div class="gst__head">
+      <p class="eyebrow">Nuestro trabajo visual</p>
+      <h2 id="gst-title" class="section-title">Mira nuestro trabajo como lo ves todos los días.</h2>
+      <p class="section-lead">Toca para avanzar, mantén presionado para pausar y desliza para cambiar de categoría.</p>
     </div>
+  </div>
 
-    <div class="gallery-carousel" data-reveal>
-      <ul class="gallery-track" data-gallery-track role="list" aria-label="Carrusel de fotos de producto">
-        {loop.map((item) => (
-          <li class="gallery-card" aria-hidden={item.clone ? 'true' : undefined} inert={item.clone ? true : undefined}>
-            <figure>
-              <div class="gallery-card__frame">
-                <Image
-                  src={item.src}
-                  alt={item.clone ? '' : item.alt}
-                  widths={[320, 480, 640]}
-                  sizes="(max-width: 640px) 70vw, (max-width: 1024px) 40vw, 300px"
-                  format="webp"
-                  quality={78}
-                  loading="lazy"
-                  draggable="false"
-                  class="gallery-card__img"
-                />
-              </div>
-              <figcaption>
-                <span class="gallery-card__cat">{item.category}</span>
-                <span class="gallery-card__detail">{item.detail}</span>
-              </figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
-    </div>
+  <div class="gst__rail" data-gst-rail>
+    {stories.map((story, s) => (
+      <article class="gst__story" data-gst-story={s} aria-label={`${story.title}: ${story.items.length} piezas`}>
+        <div class="gst__frame" data-gst-frame>
+          {story.items.map((item, i) => (
+            <div class:list={['gst__seg', i === 0 && 'is-on']} data-gst-seg data-video={item.video ? '1' : ''}>
+              <LabMedia item={item} sizes="(max-width: 767px) 86vw, 360px" class="gst__media" decorative={i > 0} eager={s === 0 && i === 0} />
+              <p class="gst__cap"><span>{item.category}</span>{item.detail}</p>
+            </div>
+          ))}
+          <div class="gst__top">
+            <div class="gst__bars" aria-hidden="true">
+              {story.items.map(() => <span class="gst__bar"><i></i></span>)}
+            </div>
+            <p class="gst__title"><span class="gst__avatar" aria-hidden="true">M</span>{story.title}</p>
+          </div>
+          <button type="button" class="gst__tap gst__tap--prev" data-gst-prev aria-label="Pieza anterior"></button>
+          <button type="button" class="gst__tap gst__tap--next" data-gst-next aria-label="Pieza siguiente"></button>
+        </div>
+      </article>
+    ))}
   </div>
 </section>
 
 <script>
-  const track = document.querySelector<HTMLUListElement>('[data-gallery-track]');
-  const prev = document.querySelector<HTMLButtonElement>('[data-gallery-prev]');
-  const next = document.querySelector<HTMLButtonElement>('[data-gallery-next]');
+  import { play, pause, motionOk } from './gallery-lab/lab-video';
 
-  if (track) {
-    const SPEED = 52; // px por segundo
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0;
+  const PHOTO_MS = 3800;
+
+  document.querySelectorAll<HTMLElement>('[data-gst]').forEach((root) => {
+    const rail = root.querySelector<HTMLElement>('[data-gst-rail]')!;
+    const storyEls = [...rail.querySelectorAll<HTMLElement>('[data-gst-story]')];
+    const state = storyEls.map((el) => ({
+      el,
+      segs: [...el.querySelectorAll<HTMLElement>('[data-gst-seg]')],
+      bars: [...el.querySelectorAll<HTMLElement>('.gst__bar i')],
+      index: 0,
+    }));
+    let active = 0;
+    let elapsed = 0;
     let last = 0;
-    let resumeTimer: number | undefined;
-    let hovering = false;
-    let visible = false;
-    let dragging = false;
-    let pointerId: number | null = null;
-    let startX = 0;
-    let startScroll = 0;
-    let moved = false;
+    let frame = 0;
+    let held = false;
+    let inView = false;
 
-    const segment = () => track.scrollWidth / 3;
-    const step = () => {
-      const card = track.querySelector<HTMLElement>('.gallery-card');
-      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-      return card ? card.offsetWidth + gap : track.clientWidth * 0.8;
+    const video = (s: number, i: number) => state[s].segs[i].querySelector('video');
+    const duration = (s: number, i: number) => {
+      const v = video(s, i);
+      return v && v.duration && isFinite(v.duration) && motionOk() ? v.duration * 1000 : PHOTO_MS;
     };
 
-    const normalize = () => {
-      const s = segment();
-      if (!s) return;
-      if (track.scrollLeft <= s * 0.5) track.scrollLeft += s;
-      else if (track.scrollLeft >= s * 1.5) track.scrollLeft -= s;
+    const paint = (s: number) => {
+      const st = state[s];
+      st.segs.forEach((seg, i) => seg.classList.toggle('is-on', i === st.index));
+      st.bars.forEach((b, i) => (b.style.transform = `scaleX(${i < st.index ? 1 : 0})`));
     };
 
-    const stop = () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-      last = 0;
+    const show = (s: number, i: number) => {
+      const st = state[s];
+      pause(video(s, st.index));
+      st.index = Math.max(0, Math.min(st.segs.length - 1, i));
+      elapsed = 0;
+      paint(s);
+      if (s === active && inView) play(video(s, st.index));
     };
 
-    // Posición acumulada en flotante: en pantallas 1x el navegador redondea
-    // scrollLeft y los incrementos de <1px por frame se perderían.
-    let pos = 0;
-    const tick = (t: number) => {
-      if (!last) {
-        last = t;
-        pos = track.scrollLeft;
+    // Las historias se alinean al inicio del riel (scroll-padding-left)
+    const padStart = () => parseFloat(getComputedStyle(rail).scrollPaddingLeft) || 0;
+
+    // Carrusel infinito: las historias se reordenan en el DOM para que siempre haya
+    // historias a la derecha de la activa (y a la izquierda al retroceder).
+    const n = state.length;
+    const domIndex = (s: number) => [...rail.children].indexOf(state[s].el);
+    const shift = (el: Element) => (el as HTMLElement).offsetWidth + (parseFloat(getComputedStyle(rail).columnGap) || 0);
+    // Mueve historias del inicio al final hasta que, con `s` alineada al inicio,
+    // haya historias cubriendo todo el ancho visible y una más.
+    const rotateForward = (s = active) => {
+      const target = state[s].el;
+      const need = () => {
+        const lastEl = rail.lastElementChild as HTMLElement;
+        return lastEl.offsetLeft + lastEl.offsetWidth - target.offsetLeft < rail.clientWidth + target.offsetWidth;
+      };
+      let guard = n;
+      while (guard-- > 0 && domIndex(s) > 0 && need()) {
+        const first = rail.firstElementChild!;
+        if (first === state[active].el) break;
+        const w = shift(first);
+        rail.append(first);
+        rail.scrollLeft -= w;
       }
-      pos += ((t - last) * SPEED) / 1000;
+    };
+    const rotateBackward = () => {
+      if (domIndex(active) > 0) return;
+      const lastEl = rail.lastElementChild!;
+      rail.prepend(lastEl);
+      rail.scrollLeft += shift(lastEl);
+    };
+
+    const goStory = (s: number) => {
+      const el = state[s].el;
+      rail.scrollTo({ left: el.offsetLeft - padStart(), behavior: 'smooth' });
+    };
+
+    const next = () => {
+      const st = state[active];
+      if (st.index < st.segs.length - 1) show(active, st.index + 1);
+      else { const t = (active + 1) % n; rotateForward(t); goStory(t); }
+    };
+    const prev = () => {
+      const st = state[active];
+      if (st.index > 0) show(active, st.index - 1);
+      else { rotateBackward(); goStory((active - 1 + n) % n); }
+    };
+
+    const tick = (t: number) => {
+      if (!last) last = t;
+      const dt = t - last;
       last = t;
-      const s = segment();
-      if (s && pos >= s * 1.5) pos -= s;
-      track.scrollLeft = pos;
+      if (!held && inView && motionOk()) {
+        elapsed += dt;
+        const st = state[active];
+        const d = duration(active, st.index);
+        st.bars[st.index].style.transform = `scaleX(${Math.min(1, elapsed / d)})`;
+        if (elapsed >= d) next();
+      }
       frame = requestAnimationFrame(tick);
     };
 
-    const canRun = () => !reduceMotion.matches && visible && !hovering && !dragging && !document.hidden;
-    const start = () => {
-      stop();
-      if (canRun()) frame = requestAnimationFrame(tick);
+    const setActive = (s: number) => {
+      if (s === active) return;
+      pause(video(active, state[active].index));
+      state[active].el.classList.remove('is-active');
+      active = s;
+      state[s].el.classList.add('is-active');
+      show(s, 0);
     };
-    const resumeLater = (ms = 1600) => {
-      window.clearTimeout(resumeTimer);
-      resumeTimer = window.setTimeout(start, ms);
-    };
+    state[0].el.classList.add('is-active');
 
-    const center = () => {
-      track.scrollLeft = segment();
+    // Historia activa = la alineada al inicio del riel
+    const syncActive = () => {
+      const x = rail.scrollLeft + padStart();
+      let best = active;
+      storyEls.forEach((el, i) => {
+        if (Math.abs(el.offsetLeft - x) < Math.abs(storyEls[best].offsetLeft - x)) best = i;
+      });
+      setActive(best);
     };
-
-    // Flechas
-    const go = (dir: 1 | -1) => {
-      stop();
-      normalize();
-      track.scrollBy({ left: dir * step(), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-      resumeLater(2400);
-    };
-    prev?.addEventListener('click', () => go(-1));
-    next?.addEventListener('click', () => go(1));
-
-    // Arrastre con mouse / touch
-    track.addEventListener('pointerdown', (e) => {
-      // En táctil se usa el scroll nativo (con inercia); solo el mouse arrastra por JS.
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      dragging = true;
-      moved = false;
-      pointerId = e.pointerId;
-      startX = e.clientX;
-      startScroll = track.scrollLeft;
-      stop();
-      window.clearTimeout(resumeTimer);
-    });
-
-    track.addEventListener('pointermove', (e) => {
-      if (!dragging || e.pointerId !== pointerId) return;
-      const dx = e.clientX - startX;
-      if (!moved && Math.abs(dx) > 4) {
-        moved = true;
-        track.classList.add('is-dragging');
-        track.setPointerCapture(e.pointerId);
-      }
-      if (!moved) return;
-      const s = segment();
-      let nextLeft = startScroll - dx;
-      if (s && nextLeft <= s * 0.5) {
-        nextLeft += s;
-        startScroll += s;
-      } else if (s && nextLeft >= s * 1.5) {
-        nextLeft -= s;
-        startScroll -= s;
-      }
-      track.scrollLeft = nextLeft;
-    });
-
-    const endDrag = () => {
-      if (!dragging) return;
-      dragging = false;
-      if (pointerId !== null && track.hasPointerCapture(pointerId)) track.releasePointerCapture(pointerId);
-      pointerId = null;
-      track.classList.remove('is-dragging');
-      normalize();
-      resumeLater();
-    };
-    track.addEventListener('pointerup', endDrag);
-    track.addEventListener('pointercancel', endDrag);
-    track.addEventListener('lostpointercapture', endDrag);
-
-    // Táctil: pausa el autoplay mientras el dedo toca y hasta que termina la inercia
-    let touching = false;
-    let idleTimer: number | undefined;
-    track.addEventListener('touchstart', () => {
-      touching = true;
-      dragging = true;
-      stop();
-      window.clearTimeout(resumeTimer);
-    }, { passive: true });
-    const settle = () => {
-      window.clearTimeout(idleTimer);
-      idleTimer = window.setTimeout(() => {
-        if (touching) return;
-        dragging = false;
-        normalize();
-        resumeLater(2400);
-      }, 180);
-    };
-    const touchEnd = () => {
-      touching = false;
-      settle();
-    };
-    track.addEventListener('touchend', touchEnd, { passive: true });
-    track.addEventListener('touchcancel', touchEnd, { passive: true });
-    track.addEventListener('scroll', () => {
-      if (frame || !dragging) return; // scroll del autoplay o de las flechas
-      settle();
+    let syncFrame = 0;
+    let settleTimer = 0;
+    rail.addEventListener('scroll', () => {
+      cancelAnimationFrame(syncFrame);
+      syncFrame = requestAnimationFrame(syncActive);
+      // Al detenerse el desplazamiento, rellenar el lado derecho
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => rotateForward(), 180);
     }, { passive: true });
 
-    // Scroll manual (trackpad / rueda horizontal)
-    track.addEventListener(
-      'wheel',
-      (e) => {
-        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-        stop();
-        normalize();
-        resumeLater();
-      },
-      { passive: true },
-    );
+    new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      const v = video(active, state[active].index);
+      if (inView) { play(v); last = 0; if (!frame) frame = requestAnimationFrame(tick); }
+      else { pause(v); cancelAnimationFrame(frame); frame = 0; }
+    }, { threshold: 0.5 }).observe(rail);
 
-    // Pausa al pasar el mouse
-    const carousel = track.parentElement!;
-    carousel.addEventListener('mouseenter', () => {
-      hovering = true;
-      stop();
+    // Toque corto = avanzar/retroceder; mantener = pausa
+    storyEls.forEach((el, s) => {
+      let downAt = 0;
+      let holdTimer = 0;
+      let sx = 0;
+      const frameEl = el.querySelector<HTMLElement>('[data-gst-frame]')!;
+      frameEl.addEventListener('pointerdown', (e) => {
+        downAt = performance.now();
+        sx = e.clientX;
+        holdTimer = window.setTimeout(() => {
+          held = true;
+          root.classList.add('is-held');
+          pause(video(active, state[active].index));
+        }, 260);
+      });
+      const release = () => {
+        window.clearTimeout(holdTimer);
+        if (held) {
+          held = false;
+          root.classList.remove('is-held');
+          play(video(active, state[active].index));
+        }
+      };
+      frameEl.addEventListener('pointerup', release);
+      frameEl.addEventListener('pointercancel', release);
+      frameEl.addEventListener('pointerleave', release);
+      frameEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      const tap = (dir: 1 | -1) => (e: MouseEvent) => {
+        const short = performance.now() - downAt < 260 && Math.abs(e.clientX - sx) < 10;
+        if (e.detail !== 0 && !short) return; // fue pausa o arrastre
+        if (s !== active) { goStory(s); return; }
+        dir === 1 ? next() : prev();
+      };
+      el.querySelector('[data-gst-next]')!.addEventListener('click', tap(1));
+      el.querySelector('[data-gst-prev]')!.addEventListener('click', tap(-1));
     });
-    carousel.addEventListener('mouseleave', () => {
-      hovering = false;
-      resumeLater(400);
+
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') next();
+      if (e.key === 'ArrowLeft') prev();
     });
-
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) start();
-      else stop();
-    }).observe(track);
-
-    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-    reduceMotion.addEventListener('change', start);
-    window.addEventListener('resize', () => {
-      normalize();
-    });
-
-    center();
-  }
+  });
 </script>
+
+<style>
+  .gst__head { max-width: 720px; margin-bottom: clamp(24px, 4vw, 48px); }
+  .gst__rail {
+    display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+    padding-inline: 7vw; scroll-padding-inline: 7vw;
+  }
+  .gst__rail::-webkit-scrollbar { display: none; }
+  .gst__story { flex: none; width: 86vw; max-width: 420px; scroll-snap-align: start; scroll-snap-stop: always; }
+  @media (min-width: 768px) {
+    /* Inicio alineado con el contenedor; el carrusel es infinito (ver script) */
+    .gst__rail {
+      --gst-start: calc(max(0px, (100vw - var(--container)) / 2) + var(--gutter));
+      gap: 24px; padding-inline: var(--gst-start) var(--gutter);
+      scroll-padding-inline: var(--gst-start) 0;
+    }
+    .gst__story { width: 360px; }
+    .gst__story:not(.is-active) { opacity: 0.45; transform: scale(0.9); }
+    .gst__story { transition: opacity 0.4s var(--ease), transform 0.5s var(--ease); }
+  }
+
+  .gst__frame {
+    position: relative; aspect-ratio: 9 / 14; max-height: 78svh; border-radius: 10px; overflow: hidden;
+    background: var(--bg-sunk); box-shadow: 0 18px 40px -24px rgba(18, 18, 22, 0.3);
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  .gst__seg { position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s linear; }
+  .gst__seg.is-on { opacity: 1; }
+  .gst__seg :global(.gst__media) { position: absolute; inset: 0; }
+  .gst__seg :global(img) { -webkit-user-drag: none; }
+  .gst__cap {
+    position: absolute; inset: auto 0 0 0; z-index: 2; margin: 0;
+    padding: 56px 16px 18px; background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+    color: rgba(255, 255, 255, 0.85); font-size: 0.875rem; display: flex; flex-direction: column; gap: 2px;
+  }
+  .gst__cap span { color: #fff; font-family: var(--font-head); font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; }
+
+  .gst__top {
+    position: absolute; inset: 0 0 auto 0; z-index: 3; padding: 10px 12px 28px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent);
+    transition: opacity 0.2s;
+  }
+  .gst.is-held .gst__top, .gst.is-held .gst__cap { opacity: 0; }
+  .gst__bars { display: flex; gap: 4px; }
+  .gst__bar { flex: 1; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.35); overflow: hidden; }
+  .gst__bar i { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
+  .gst__title { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; color: #fff; font-size: 0.875rem; font-weight: 600; }
+  .gst__avatar {
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--brand); color: #fff; font-size: 0.75rem; font-weight: 700;
+    box-shadow: 0 0 0 2px #0e0e10, 0 0 0 3px var(--brand);
+  }
+
+  .gst__tap { position: absolute; top: 0; bottom: 0; z-index: 2; border: 0; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .gst__tap--prev { left: 0; width: 34%; }
+  .gst__tap--next { right: 0; width: 66%; }
+  .gst__tap:focus-visible { outline: 2px solid var(--brand); outline-offset: -4px; }
+</style>

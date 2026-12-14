@@ -1,0 +1,12 @@
+---
+// Cabecera numerada de bloque: «02 — Fotos» + titular en dos tonos.
+import './lab.css';
+interface Props { no: string; label: string; title: string; tail?: string; lead?: string; id?: string }
+const { no, label, title, tail, lead, id } = Astro.props;
+---
+<header class="mlx-head">
+  <p class="mlx-no"><b>{no}</b> — {label}</p>
+  <h2 class="mlx-title" id={id}>{title}{tail && <span> {tail}</span>}</h2>
+  {lead && <p class="mlx-lead">{lead}</p>}
+  <slot />
+</header>

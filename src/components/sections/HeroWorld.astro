@@ -2,7 +2,7 @@
 // Hero 3D del home. La escena (hero-world-scene.ts) es un set de estudio en Three.js que la
 // cámara recorre con el scroll; al cruzar el portal, un círculo revela el muro de fotos reales.
 // Sin WebGL o con reduced-motion queda un hero estático con el muro de fotos de fondo.
-import { Image, getImage } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import { whatsappLink } from '../../data/site';
 import Icon from '../Icon.astro';
 
@@ -31,6 +31,8 @@ interface Props {
   eyebrow: string;
   titleLines: string[];
   subtitle: string;
+  /** Versión corta del subtítulo para móvil (≤900px) */
+  subtitleShort?: string;
   primaryLabel: string;
   primaryHref?: string;
   secondaryLabel?: string;
@@ -47,6 +49,7 @@ const {
   eyebrow,
   titleLines,
   subtitle,
+  subtitleShort,
   primaryLabel,
   primaryHref = whatsappLink(),
   secondaryLabel,
@@ -58,32 +61,40 @@ const {
 } = Astro.props;
 
 const isExternal = primaryHref.startsWith('http');
-const mobilePoster = await getImage({ src: livePoster, width: 360, format: 'webp', quality: 75 });
-const tex = async (src: ImageMetadata, width: number) => (await getImage({ src, width, format: 'webp', quality: 80 })).src;
+const mobilePoster = await getImage({ src: livePoster, width: 360, format: 'webp', quality: 72 });
+const tex = async (src: ImageMetadata, width: number) => (await getImage({ src, width, format: 'webp', quality: 72 })).src;
 
 const assets = {
   variants: [
-    { name: 'Rojo', hex: '#c4161c', src: await tex(sueterRojo, 640) },
-    { name: 'Verde', hex: '#1f4a34', src: await tex(sueterVerde, 640) },
-    { name: 'Azul', hex: '#1f6fd1', src: await tex(sueterAzul, 640) },
-    { name: 'Beige', hex: '#e6dccb', src: await tex(sueterBeige, 640) },
+    { name: 'Rojo', hex: '#c4161c', src: await tex(sueterRojo, 600) },
+    { name: 'Verde', hex: '#1f4a34', src: await tex(sueterVerde, 600) },
+    { name: 'Azul', hex: '#1f6fd1', src: await tex(sueterAzul, 600) },
+    { name: 'Beige', hex: '#e6dccb', src: await tex(sueterBeige, 600) },
   ],
-  walls: await Promise.all([sueterNegro, poloAzul, bolso, tenis, topDeportivo].map((s) => tex(s, 512))),
-  livePoster: await tex(livePoster, 540),
+  walls: await Promise.all([sueterNegro, poloAzul, bolso, tenis, topDeportivo].map((s) => tex(s, 480))),
+  livePoster: await tex(livePoster, 520),
   liveVideo: ['/videos/manglar-live-presentadora.webm', '/videos/manglar-live-presentadora.mp4'],
 };
 
-const wallColumns = [
-  [sueterNavideno, tenis, prensaCafe, poloAzul],
-  [bolso, sueterNegro, botella, topDeportivo],
-  [mochila, vasos, sueterRayas, mancuerna],
-];
+const wallImg = async (src: ImageMetadata) => {
+  const img = await getImage({ src, width: 380, format: 'webp', quality: 68 });
+  return { src: img.src, width: Number(img.attributes.width) || 380, height: Number(img.attributes.height) || 507 };
+};
+
+const wallColumns = await Promise.all([
+  Promise.all([sueterNavideno, tenis, prensaCafe, poloAzul].map(wallImg)),
+  Promise.all([bolso, sueterNegro, botella, topDeportivo].map(wallImg)),
+  Promise.all([mochila, vasos, sueterRayas, mancuerna].map(wallImg)),
+]);
+
+const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
 
 ---
 
-<section class="hero-world" data-hero-world aria-labelledby="hero-world-title">
+<section id="tiktok-live" class="hero-world" data-hero-world aria-labelledby="hero-world-title">
   <div class="hero-world__sticky">
     <div class="hero-world__mobile" data-mobile-stage>
+      <div class="hero-world__mobile-stage" data-mobile-set>
       <picture>
         <source media="(max-width: 900px)" srcset={mobileStage.src} />
         <img class="hero-world__mobile-set" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" width="780" height="800" alt="Set de Manglar con iluminación rosa y una pantalla de TikTok LIVE" fetchpriority="high" />
@@ -92,10 +103,37 @@ const wallColumns = [
         <video data-mobile-video muted loop playsinline preload="none" data-poster={mobilePoster.src} aria-label="Demostración de una presentadora de Manglar en TikTok LIVE, sin audio">
           <source data-src="/videos/manglar-live-mobile.mp4" type="video/mp4" />
         </video>
-        <span class="hero-world__mobile-live" aria-hidden="true">● EN VIVO</span>
+        <!-- Interfaz del LIVE en HTML y CSS: sin imágenes, sin peticiones y sin JavaScript propio -->
+        <div class="hero-live-ui" aria-hidden="true">
+          <div class="hero-live-ui__top">
+            <span class="hero-live-ui__avatar">M</span>
+            <span class="hero-live-ui__who"><b>Manglar LIVE</b><em>EN VIVO</em></span>
+          </div>
+          <div class="hero-live-ui__side">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 5 6.3 5c2 0 3.5 1 4.4 2.4h2.6C14.2 6 15.7 5 17.7 5c3.4 0 5.4 3.4 3.9 6.8C19.5 16.4 12 21 12 21z" fill="currentColor" /></svg>
+            <svg viewBox="0 0 24 24"><path d="M4 10h16v10H4zM3 7h18v3H3zM11 7h2v13h-2zM12 7c-1.5-3-5-3.5-5-1.5S10 7 12 7zm0 0c1.5-3 5-3.5 5-1.5S14 7 12 7z" fill="currentColor" /></svg>
+            <svg viewBox="0 0 24 24"><path d="M13 5l8 7-8 7v-4.2C8 14.5 5 16 3 19c.5-5 3.5-9 10-9.8z" fill="currentColor" /></svg>
+          </div>
+          <ul class="hero-live-ui__chat">
+            <li><i style="background:#ff8c95">A</i><span><b style="color:#ff8c95">Ana</b>¿Tienen talla M?</span></li>
+            <li><i style="background:#8ec5ff">L</i><span><b style="color:#8ec5ff">Luis R.</b>¿Envían a Monterrey?</span></li>
+            <li><i style="background:#ffd27a">S</i><span><b style="color:#ffd27a">Sofi G.</b>¿Qué colores hay?</span></li>
+            <li><i style="background:#9be7b0">C</i><span><b style="color:#9be7b0">Carlos M.</b>¿Es de algodón?</span></li>
+            <li><i style="background:#d7a6ff">M</i><span><b style="color:#d7a6ff">Mariana B.</b>Me encanta el beige</span></li>
+            <li><i style="background:#ff8c95">A</i><span><b style="color:#ff8c95">Ana</b>¿Tienen talla M?</span></li>
+            <li><i style="background:#8ec5ff">L</i><span><b style="color:#8ec5ff">Luis R.</b>¿Envían a Monterrey?</span></li>
+            <li><i style="background:#ffd27a">S</i><span><b style="color:#ffd27a">Sofi G.</b>¿Qué colores hay?</span></li>
+          </ul>
+          <span class="hero-live-ui__input">Escribe algo…</span>
+          <span class="hero-live-ui__heart"></span><span class="hero-live-ui__heart"></span><span class="hero-live-ui__heart"></span>
+        </div>
         <button class="hero-world__mobile-play" data-mobile-play type="button" aria-label="Reproducir demostración de TikTok LIVE" hidden>▶</button>
       </div>
-      <button class="hero-world__mobile-toggle" data-mobile-toggle type="button" aria-label="Pausar demostración de TikTok LIVE" hidden>Pausar video</button>
+      </div>
+      <button class="hero-world__mobile-toggle" data-mobile-toggle type="button" aria-label="Pausar demostración de TikTok LIVE" hidden>
+        <svg class="is-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor" /><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor" /></svg>
+        <svg class="is-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 4 2.5z" fill="currentColor" /></svg>
+      </button>
     </div>
     <canvas class="hero-world__canvas" data-hero-canvas data-assets={JSON.stringify(assets)} aria-hidden="true"></canvas>
     <div class="hero-world__shade" aria-hidden="true"></div>
@@ -105,8 +143,8 @@ const wallColumns = [
       <div class="hero-world__wall" aria-hidden="true">
         {wallColumns.map((col) => (
           <div class="hero-world__col">
-            {[...col, ...col].map((src) => (
-              <Image src={src} alt="" widths={[240, 420]} sizes="(max-width: 900px) 34vw, 22vw" quality={70} loading="lazy" />
+            {[...col, ...col].map((img) => (
+              <img src={BLANK_GIF} data-wall-src={img.src} width={img.width} height={img.height} alt="" decoding="async" />
             ))}
           </div>
         ))}
@@ -119,15 +157,27 @@ const wallColumns = [
           <span class="is-accent">de todo.</span>
         </p>
         <p class="hero-world__subtitle">Fotos, catálogo, operación de marketplaces y TikTok LIVE en un solo equipo.</p>
+        <div class="hero-world__actions">
+          <a href="#contacto" class="btn btn--primary btn--lg hero-world__cta" data-track="cta_diagnostico_click" data-track-label="hero_home_cap3">
+            Solicitar diagnóstico<Icon name="arrowRight" size={18} />
+          </a>
+          <a href="#servicios" class="hero-world__link" data-track="cta_diagnostico_click" data-track-label="hero_home_cap3_servicios">Ver servicios<Icon name="arrowRight" size={16} /></a>
+        </div>
       </div>
     </div>
 
     <div class="container hero-world__content" data-hero-fade>
       <p class="hero-world__chapter hero-world__chapter--first"><span class="hero-world__chapter-num">01</span>{eyebrow}</p>
       <h1 id="hero-world-title" class="hero-world__title">
-        {titleLines.map((line, i) => <span class:list={[i === titleLines.length - 1 && 'is-live']}>{line}</span>)}
+        {titleLines.map((line, i) => (
+          <>
+            {i > 0 && ' '}
+            <span class:list={[i === titleLines.length - 1 && 'is-live']}>{line}</span>
+          </>
+        ))}
       </h1>
-      <p class="hero-world__subtitle">{subtitle}</p>
+      <p class:list={['hero-world__subtitle', subtitleShort && 'hero-world__subtitle--long']}>{subtitle}</p>
+      {subtitleShort && <p class="hero-world__subtitle hero-world__subtitle--short">{subtitleShort}</p>}
       <div class="hero-world__actions">
         <a
           href={primaryHref}
@@ -156,6 +206,7 @@ const wallColumns = [
           <li>Mercado Libre</li>
           <li>TikTok Shop</li>
         </ul>
+        <a href="#como-funciona-visual" class="hero-world__link hero-world__stop-link" data-track="cta_diagnostico_click" data-track-label="hero_home_cap2">Ver cómo funciona<Icon name="arrowRight" size={16} /></a>
       </div>
     </div>
 
@@ -180,20 +231,21 @@ const wallColumns = [
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const stage = root?.querySelector<HTMLElement>('[data-mobile-stage]');
+  const set = root?.querySelector<HTMLElement>('[data-mobile-set]');
   const screen = root?.querySelector<HTMLElement>('[data-mobile-screen]');
   const video = root?.querySelector<HTMLVideoElement>('[data-mobile-video]');
   const playButton = root?.querySelector<HTMLButtonElement>('[data-mobile-play]');
   const toggle = root?.querySelector<HTMLButtonElement>('[data-mobile-toggle]');
 
-  if (stage && screen && video && playButton && toggle) {
+  if (stage && set && screen && video && playButton && toggle) {
     // Proyección de la pantalla en la imagen exportada del set (390 × 400).
     // El video HTML ocupa exactamente el mismo plano sin cargar WebGL.
     const placeScreen = () => {
-      const s = stage.clientWidth / 390;
+      const s = set.clientWidth / 390;
       screen.style.transform = `matrix3d(${0.73810863*s},${0.02016353*s},0,0.000187482567,${0.04822776*s},${0.77566283*s},0,0.00024732186,0,0,1,0,${115.3916667*s},${18.7157932*s},0,1)`;
       screen.classList.add('is-positioned');
     };
-    new ResizeObserver(placeScreen).observe(stage);
+    new ResizeObserver(placeScreen).observe(set);
     placeScreen();
 
     let visible = false;
@@ -216,8 +268,8 @@ const wallColumns = [
       }
       video.play().catch(() => { playButton.hidden = false; });
     };
-    video.addEventListener('playing', () => { playButton.hidden = true; toggle.hidden = false; toggle.textContent = 'Pausar video'; toggle.setAttribute('aria-label', 'Pausar demostración de TikTok LIVE'); });
-    video.addEventListener('pause', () => { toggle.textContent = 'Reproducir video'; toggle.setAttribute('aria-label', 'Reproducir demostración de TikTok LIVE'); });
+    video.addEventListener('playing', () => { screen.classList.add('is-live'); playButton.hidden = true; toggle.hidden = false; toggle.classList.remove('is-paused'); toggle.setAttribute('aria-label', 'Pausar demostración de TikTok LIVE'); });
+    video.addEventListener('pause', () => { screen.classList.remove('is-live'); toggle.classList.add('is-paused'); toggle.setAttribute('aria-label', 'Reproducir demostración de TikTok LIVE'); });
     playButton.addEventListener('click', () => { userPaused = false; play(); });
     toggle.addEventListener('click', () => { userPaused = !video.paused; if (userPaused) video.pause(); else play(); });
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }, { threshold: 0.1 }).observe(stage);
@@ -236,10 +288,29 @@ const wallColumns = [
     }
   };
 
+  // En móvil el botón flotante de WhatsApp aparece al dejar atrás el hero (no pisa el CTA).
+  if (root) {
+    new IntersectionObserver(([entry]) => {
+      document.body.classList.toggle('hero-passed', !entry.isIntersecting);
+    }).observe(root);
+  }
+
   if (root && canvas) {
+    const hydrateWall = () => {
+      root.querySelectorAll<HTMLImageElement>('img[data-wall-src]').forEach((img) => {
+        img.src = img.dataset.wallSrc!;
+        img.removeAttribute('data-wall-src');
+      });
+    };
     const start = () => {
-      if (!desktop.matches || reducedMotion.matches || !hasWebGL()) return;
-      import('./hero-world-scene').then(({ mountHeroWorld }) => mountHeroWorld(root, canvas)).catch(() => { /* Mantener el hero HTML si falla WebGL. */ });
+      if (!desktop.matches) return;
+      if (reducedMotion.matches || !hasWebGL()) {
+        hydrateWall();
+        return;
+      }
+      import('./hero-world-scene')
+        .then(({ mountHeroWorld }) => mountHeroWorld(root, canvas))
+        .catch(() => { hydrateWall(); });
     };
     // Carga diferida para no competir con el primer render del texto
     if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1000 });

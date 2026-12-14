@@ -1,0 +1,163 @@
+---
+// «Preguntas del chat» con respuestas rápidas: fichas deslizables de 44px, cuatro preguntas a la vista
+// (las demás tras un botón) y la caja "Escribe tu pregunta" pegada al borde inferior mientras la sección
+// está en pantalla (releva a la barra de acción). <details>: funciona sin JS y alimenta el FAQPage del layout.
+import Icon from '../../Icon.astro';
+import './screen.css';
+import { whatsappLink, type FaqItem } from '../../../data/site';
+import { faqChips } from './data';
+
+interface Props { items: readonly FaqItem[]; visible?: number }
+const { items, visible = 4 } = Astro.props;
+
+// Primero las preguntas propias del LIVE y la de costo; el resto queda tras "Ver las N preguntas"
+const cost = faqChips[0].question;
+const first = [...items.slice(0, 3), ...items.filter((f) => f.question === cost)].slice(0, visible);
+const ordered = [...first, ...items.filter((f) => !first.includes(f))];
+const COLORS = ['#f4a3b5', '#8fb3e8', '#f6c48a', '#9fd8b8', '#c9a7f0', '#f0a58f'];
+const NAMES = ['Ana', 'Luis R.', 'Sofi G.', 'Carlos M.', 'Paola R.', 'Dani', 'Rocío', 'Jorge T.', 'Karla S.', 'Fer'];
+const chips = faqChips.map((c) => ({ ...c, idx: ordered.findIndex((f) => f.question === c.question) })).filter((c) => c.idx >= 0);
+const waBase = whatsappLink('');
+const defaultMsg = 'Hola, tengo una pregunta sobre la gestión de TikTok LIVE.';
+---
+
+<section id="preguntas" class="ls-section fq" aria-labelledby="fq-title" data-fq>
+  <div class="container fq__grid">
+    <div class="fq__main">
+      <header class="ls-head">
+        <p class="ls-label ls-label--tint">Preguntas del chat</p>
+        <h2 id="fq-title" class="ls-h2">Lo que más nos preguntan sobre TikTok LIVE.</h2>
+      </header>
+
+      <ul class="fq__chips" role="list" aria-label="Respuestas rápidas">
+        {chips.map((c) => <li><button type="button" data-fq-chip={c.idx}>{c.label}</button></li>)}
+      </ul>
+
+      <div class="fq__list" data-fq-list>
+        {ordered.map((item, i) => (
+          <details class:list={['fq__item', i >= visible && 'fq__item--extra']} name="fq" id={`fq-${i}`}>
+            <summary>
+              <span class="ls-av" style={`--c:${COLORS[i % COLORS.length]}`} aria-hidden="true">{NAMES[i % NAMES.length][0]}</span>
+              <span class="fq__q">{item.question}</span>
+              <span class="fq__plus" aria-hidden="true"><Icon name="plus" size={18} /></span>
+            </summary>
+            <div class="fq__answer">
+              <p class="ls-label"><span class="fq__m" aria-hidden="true">M</span>Manglar · respuesta fijada</p>
+              <p>{item.answer}</p>
+              {item.points && <ul class="faq-item__points" role="list">{item.points.map((pt) => <li>{pt}</li>)}</ul>}
+              {item.note && <p class="faq-item__note">{item.note}</p>}
+            </div>
+          </details>
+        ))}
+      </div>
+      {ordered.length > visible && (
+        <button type="button" class="fq__all" data-fq-all hidden>Ver las {ordered.length} preguntas<Icon name="plus" size={18} /></button>
+      )}
+    </div>
+
+    <form class="fq__input" data-fq-form data-wa={waBase} data-default={defaultMsg} data-dock-hide>
+      <p class="fq__input-title">¿No está tu pregunta?</p>
+      <label class="sr-only" for="fq-text">Escribe tu pregunta para enviarla por WhatsApp</label>
+      <div class="fq__field">
+        <input id="fq-text" type="text" name="pregunta" placeholder="Escribe tu pregunta…" maxlength="300" autocomplete="off" enterkeyhint="send" />
+        <a class="fq__send" href={whatsappLink(defaultMsg)} target="_blank" rel="noopener noreferrer" aria-label="Enviar por WhatsApp (se abre en una pestaña nueva)" data-track="cta_live_click" data-track-label="live_faq_chat" data-fq-send>
+          <Icon name="whatsapp" size={22} />
+        </a>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fq]').forEach((root) => {
+    const list = root.querySelector<HTMLElement>('[data-fq-list]')!;
+    const all = root.querySelector<HTMLButtonElement>('[data-fq-all]');
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Sin JS se ven todas; con JS quedan cuatro y el botón muestra el resto
+    const expand = () => {
+      list.classList.remove('is-short');
+      if (all) all.hidden = true;
+    };
+    if (all) {
+      list.classList.add('is-short');
+      all.hidden = false;
+      all.addEventListener('click', expand);
+    }
+
+    // Ficha de respuesta rápida: abre su pregunta y la lleva a la vista
+    root.querySelectorAll<HTMLButtonElement>('[data-fq-chip]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const item = root.querySelector<HTMLDetailsElement>(`#fq-${chip.dataset.fqChip}`);
+        if (!item) return;
+        if (item.classList.contains('fq__item--extra')) expand();
+        item.open = true;
+        item.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+      });
+    });
+
+    // El botón es un enlace real a WhatsApp; el script solo le pone el texto escrito
+    const form = root.querySelector<HTMLFormElement>('[data-fq-form]')!;
+    const input = form.querySelector('input')!;
+    const link = form.querySelector<HTMLAnchorElement>('[data-fq-send]')!;
+    const sync = () => {
+      const text = input.value.trim();
+      link.href = form.dataset.wa + encodeURIComponent(text ? `Hola, tengo una pregunta sobre TikTok LIVE: ${text}` : form.dataset.default!);
+    };
+    input.addEventListener('input', sync);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sync();
+      link.click();
+    });
+  });
+</script>
+
+<style>
+  .fq { padding-bottom: 0; }
+  .fq :global(.ls-head) { margin-bottom: 16px; }
+
+  /* Fichas deslizables de 44px */
+  .fq__chips { display: flex; gap: 8px; margin: 0 calc(var(--gutter) * -1) 8px; padding: 0 var(--gutter); list-style: none; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .fq__chips::-webkit-scrollbar { display: none; }
+  .fq__chips li { flex: none; }
+  .fq__chips button { min-height: 44px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 0.9375rem; font-weight: 600; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .fq__chips button:active { background: var(--bg-sunk); }
+  .fq__chips button:focus-visible, .fq__all:focus-visible, .fq__item summary:focus-visible { outline: 2px solid var(--brand-tint); outline-offset: 2px; }
+
+  .fq__item { border-bottom: 1px solid var(--line); scroll-margin-block: 120px; }
+  .fq__list:global(.is-short) .fq__item--extra { display: none; }
+  .fq__item summary { display: grid; grid-template-columns: 32px minmax(0, 1fr) 44px; align-items: center; gap: 10px; min-height: 64px; padding-block: 10px; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+  .fq__item summary::-webkit-details-marker { display: none; }
+  .fq__item summary .ls-av { width: 32px; height: 32px; font-size: 0.875rem; }
+  .fq__q { color: var(--ink); font-family: var(--font-head); font-weight: 500; font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.015em; }
+  .fq__plus { display: grid; place-items: center; width: 44px; height: 44px; color: var(--text-muted); transition: transform 0.3s var(--ease); }
+  .fq__item[open] .fq__plus { transform: rotate(45deg); }
+  .fq__answer { display: grid; gap: 8px; margin: 0 0 16px; padding: 14px; border-left: 3px solid var(--brand); border-radius: var(--radius); background: var(--bg-sunk); }
+  .fq__answer .ls-label { display: flex; align-items: center; gap: 8px; }
+  .fq__m { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--brand); color: #fff; font-family: var(--font-head); font-size: 0.75rem; letter-spacing: 0; }
+  .fq__answer p:last-child { color: var(--text); font-size: 1rem; line-height: 1.55; }
+
+  .fq__all { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; margin-top: 12px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-family: var(--font-head); font-weight: 500; font-size: 1rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .fq__all[hidden] { display: none; }
+
+  /* La caja se pega al borde inferior mientras la sección está en pantalla */
+  .fq__input { position: sticky; bottom: 0; z-index: 3; margin: 20px calc(var(--gutter) * -1) 0; padding: 10px var(--gutter) calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-strong); background: rgba(14, 14, 16, 0.96); }
+  .fq__input-title { display: none; }
+  .fq__field { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 8px; }
+  .fq__field input { width: 100%; min-height: 52px; padding: 0 20px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg-soft); color: var(--ink); font: inherit; font-size: 1rem; }
+  .fq__field input::placeholder { color: var(--text-faint); }
+  .fq__field input:focus-visible { outline: 2px solid var(--brand-tint); outline-offset: 1px; }
+  .fq__send { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--brand); color: #fff; }
+  .fq__send:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  /* ≥900px: preguntas a la izquierda; la caja queda fija a la derecha */
+  @media (min-width: 900px) {
+    .fq { padding-bottom: 88px; }
+    .fq__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 72px; align-items: start; }
+    .fq__chips { flex-wrap: wrap; margin-inline: 0; padding: 0; overflow: visible; }
+    .fq__q { font-size: 1.25rem; }
+    .fq__input { top: calc(var(--header-h) + 32px); bottom: auto; margin: 0; padding: 24px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--bg-soft); }
+    .fq__input-title { display: block; margin-bottom: 14px; color: var(--ink); font-family: var(--font-head); font-weight: 500; font-size: 1.5rem; letter-spacing: -0.025em; }
+  }
+</style>

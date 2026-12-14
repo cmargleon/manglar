@@ -1,29 +1,377 @@
 ---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import Icon from '../Icon.astro';
+import defaultContactImage from '../../assets/images/manglar-live-presentadora.webp';
 import { site, whatsappLink } from '../../data/site';
+
+type Interest = 'live' | 'catalogo' | 'ambos';
 
 interface Props {
   title?: string;
   lead?: string;
+  /** Interés preseleccionado. Si se omite, se deduce de la página (TikTok LIVE o catálogo). */
+  interest?: Interest;
+  /** Imagen de la columna izquierda (solo escritorio). Provisional: la presentadora de LIVE. */
+  image?: ImageMetadata;
+  imageAlt?: string;
 }
+
+const pathname = Astro.url.pathname;
+const inferredInterest: Interest | undefined = pathname.startsWith('/tiktok-live')
+  ? 'live'
+  : /shein|mercado-libre|tiktok-shop/.test(pathname)
+    ? 'catalogo'
+    : undefined;
+
 const {
   title = 'Cuéntanos sobre tu catálogo.',
   lead = 'Escríbenos para agendar un diagnóstico sin costo y conversar sobre lo que necesitas delegar.',
+  interest = inferredInterest,
+  image = defaultContactImage,
+  imageAlt = 'Presentadora de Manglar mostrando un suéter durante una transmisión en vivo',
 } = Astro.props;
+
+// Se fija en el build: vacío = modo WhatsApp; con URL = envío por fetch (ver .env.example).
+const formEndpoint = (import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').trim();
+
+const interests: { value: Interest; label: string }[] = [
+  { value: 'live', label: 'TikTok LIVE' },
+  { value: 'catalogo', label: 'Catálogo en marketplaces' },
+  { value: 'ambos', label: 'Ambos' },
+];
 ---
 
 <section id="contacto" class="section section--dark contact" aria-labelledby="contacto-title">
-  <div class="container">
-    <p class="eyebrow">Diagnóstico gratuito</p>
-    <h2 id="contacto-title" class="section-title">{title}</h2>
-    <p class="section-lead">{lead}</p>
-    <div class="contact__direct">
-      <a class="btn btn--primary" href={whatsappLink()} target="_blank" rel="noopener noreferrer" data-track-label="contacto">
-        <Icon name="whatsapp" size={18} /> Escríbenos por WhatsApp
-      </a>
-      <a class="contact__email" href={`mailto:${site.email}`} data-track-label="contacto">
-        <Icon name="mail" size={18} /> {site.email}
-      </a>
+  <div class="container contact__grid">
+    <div class="contact__intro">
+      <p class="eyebrow">Diagnóstico gratuito</p>
+      <h2 id="contacto-title" class="section-title">{title}</h2>
+      <p class="section-lead">{lead}</p>
+    </div>
+
+    <figure class="contact__media">
+      <Picture src={image} alt={imageAlt} widths={[480, 720]} sizes="(min-width: 960px) 40vw, 1px" formats={['avif', 'webp']} fallbackFormat="webp" quality={72} loading="lazy" />
+    </figure>
+
+    <div class="contact__panel">
+      <form class="lead-form" data-lead-form data-endpoint={formEndpoint || undefined} novalidate aria-labelledby="lead-form-title">
+        <p id="lead-form-title" class="lead-form__title">Solicita tu diagnóstico</p>
+        <p class="lead-form__hint">Los campos marcados con <span aria-hidden="true">*</span><span class="sr-only">asterisco</span> son obligatorios.</p>
+
+        <div class="lead-form__row">
+          <div class="lead-form__field">
+            <label for="lf-nombre">Nombre <span class="lead-form__req" aria-hidden="true">*</span></label>
+            <input id="lf-nombre" name="nombre" type="text" autocomplete="name" required maxlength="80" aria-describedby="lf-nombre-error" />
+            <p id="lf-nombre-error" class="lead-form__error" hidden></p>
+          </div>
+
+          <div class="lead-form__field">
+            <label for="lf-empresa">Empresa o marca <span class="lead-form__opt">(opcional)</span></label>
+            <input id="lf-empresa" name="empresa" type="text" autocomplete="organization" maxlength="100" />
+          </div>
+        </div>
+
+        <div class="lead-form__field">
+          <label for="lf-contacto">Correo o WhatsApp <span class="lead-form__req" aria-hidden="true">*</span></label>
+          <input
+            id="lf-contacto"
+            name="contacto"
+            type="text"
+            inputmode="email"
+            autocomplete="email"
+            autocapitalize="off"
+            spellcheck="false"
+            required
+            maxlength="120"
+            aria-describedby="lf-contacto-help lf-contacto-error"
+          />
+          <p id="lf-contacto-help" class="lead-form__help">Ej.: nombre@empresa.mx o 55 1234 5678.</p>
+          <p id="lf-contacto-error" class="lead-form__error" hidden></p>
+        </div>
+
+        <fieldset class="lead-form__field lead-form__choices" aria-describedby="lf-interes-error">
+          <legend>¿Qué te interesa? <span class="lead-form__req" aria-hidden="true">*</span></legend>
+          <div class="lead-form__options">
+            {interests.map((option) => (
+              <label class="lead-form__option">
+                <input type="radio" name="interes" value={option.value} required checked={option.value === interest} />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
+          <p id="lf-interes-error" class="lead-form__error" hidden></p>
+        </fieldset>
+
+        <div class="lead-form__field">
+          <label for="lf-producto">¿Qué vendes? <span class="lead-form__opt">(opcional)</span></label>
+          <textarea id="lf-producto" name="producto" rows="2" maxlength="400" aria-describedby="lf-producto-help"></textarea>
+          <p id="lf-producto-help" class="lead-form__help">Categoría, número aproximado de productos y dónde vendes hoy.</p>
+        </div>
+
+        <div class="lead-form__trap" aria-hidden="true">
+          <label for="lf-sitio">No llenes este campo</label>
+          <input id="lf-sitio" name="sitio_web" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <button class="btn btn--primary btn--lg lead-form__submit" type="submit" data-submit>
+          <span data-submit-label>Solicitar diagnóstico</span>
+        </button>
+        <p class="lead-form__privacy">
+          Usamos tus datos solo para responder a tu solicitud. Consulta el <a href="/aviso-de-privacidad/">aviso de privacidad</a>.
+        </p>
+      </form>
+
+      <div class="lead-form__status" data-status role="status" aria-live="polite" tabindex="-1" hidden>
+        <p class="lead-form__status-title" data-status-title></p>
+        <p class="lead-form__status-text" data-status-text></p>
+        <div class="lead-form__status-actions" data-status-actions hidden>
+          <a class="btn btn--primary" data-status-whatsapp href={whatsappLink()} target="_blank" rel="noopener noreferrer" data-track-label="formulario">
+            <Icon name="whatsapp" size={18} /> <span data-status-whatsapp-label>Abrir WhatsApp</span>
+          </a>
+          <a class="contact__email" data-status-mail href={`mailto:${site.email}`} data-track-label="formulario">
+            <Icon name="mail" size={18} /> Enviar por correo
+          </a>
+        </div>
+        <button class="lead-form__back" type="button" data-status-back hidden></button>
+      </div>
+    </div>
+
+    <div class="contact__alt">
+      <p class="contact__alt-label">¿Prefieres escribirnos directo?</p>
+      <div class="contact__direct">
+        <a class="contact__email" href={whatsappLink()} target="_blank" rel="noopener noreferrer" data-track-label="contacto">
+          <Icon name="whatsapp" size={18} /> WhatsApp {site.phoneDisplay}
+        </a>
+        <a class="contact__email" href={`mailto:${site.email}`} data-track-label="contacto">
+          <Icon name="mail" size={18} /> {site.email}
+        </a>
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  import { site, whatsappLink } from '../../data/site';
+  import { track } from '../../scripts/analytics';
+
+  const INTEREST_LABELS: Record<string, string> = {
+    live: 'TikTok LIVE',
+    catalogo: 'Catálogo en marketplaces',
+    ambos: 'TikTok LIVE y catálogo en marketplaces',
+  };
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  interface Lead {
+    nombre: string;
+    empresa: string;
+    contacto: string;
+    interes: string;
+    producto: string;
+  }
+
+  function isValidContact(value: string) {
+    if (value.includes('@')) return EMAIL_RE.test(value);
+    const digits = value.replace(/\D/g, '');
+    return /^[\d\s()+.-]+$/.test(value) && digits.length >= 10 && digits.length <= 15;
+  }
+
+  function composeMessage(lead: Lead) {
+    const details = [
+      `Nombre: ${lead.nombre}`,
+      lead.empresa ? `Empresa: ${lead.empresa}` : '',
+      `Contacto: ${lead.contacto}`,
+      `Me interesa: ${INTEREST_LABELS[lead.interes] ?? lead.interes}`,
+      lead.producto ? `Qué vendo: ${lead.producto}` : '',
+    ].filter(Boolean);
+    return `Hola, quiero solicitar un diagnóstico con Agencia Manglar.\n\n${details.join('\n')}`;
+  }
+
+  function mailtoHref(message: string) {
+    const subject = 'Solicitud de diagnóstico — Agencia Manglar';
+    return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+  }
+
+  function setupForm(form: HTMLFormElement) {
+    const panel = form.parentElement as HTMLElement;
+    const status = panel.querySelector<HTMLElement>('[data-status]')!;
+    const statusTitle = status.querySelector<HTMLElement>('[data-status-title]')!;
+    const statusText = status.querySelector<HTMLElement>('[data-status-text]')!;
+    const statusActions = status.querySelector<HTMLElement>('[data-status-actions]')!;
+    const statusWhatsapp = status.querySelector<HTMLAnchorElement>('[data-status-whatsapp]')!;
+    const statusWhatsappLabel = status.querySelector<HTMLElement>('[data-status-whatsapp-label]')!;
+    const statusMail = status.querySelector<HTMLAnchorElement>('[data-status-mail]')!;
+    const backButton = status.querySelector<HTMLButtonElement>('[data-status-back]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const defaultSubmitLabel = submitLabel.textContent ?? '';
+
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | null;
+    const value = (name: string) => (field(name)?.value ?? '').trim();
+    const interestValue = () => form.querySelector<HTMLInputElement>('input[name="interes"]:checked')?.value ?? '';
+
+    function setError(id: string, control: HTMLElement | null, message: string) {
+      const error = form.querySelector<HTMLElement>(`#${id}`);
+      if (!error) return;
+      error.textContent = message;
+      error.hidden = !message;
+      const targets = control instanceof HTMLFieldSetElement
+        ? Array.from(control.querySelectorAll('input'))
+        : control ? [control] : [];
+      targets.forEach((el) => {
+        if (message) el.setAttribute('aria-invalid', 'true');
+        else el.removeAttribute('aria-invalid');
+      });
+    }
+
+    function validate() {
+      const problems: HTMLElement[] = [];
+      const nombre = field('nombre');
+      const contacto = field('contacto');
+      const choices = form.querySelector<HTMLFieldSetElement>('.lead-form__choices');
+
+      const nombreMsg = value('nombre').length < 2 ? 'Escribe tu nombre.' : '';
+      setError('lf-nombre-error', nombre, nombreMsg);
+      if (nombreMsg && nombre) problems.push(nombre);
+
+      const c = value('contacto');
+      const contactoMsg = !c
+        ? 'Escribe un correo o un número de WhatsApp para responderte.'
+        : !isValidContact(c)
+          ? 'Revisa el dato: escribe un correo (nombre@empresa.mx) o un número de 10 dígitos.'
+          : '';
+      setError('lf-contacto-error', contacto, contactoMsg);
+      if (contactoMsg && contacto) problems.push(contacto);
+
+      const interesMsg = interestValue() ? '' : 'Elige qué te interesa.';
+      setError('lf-interes-error', choices, interesMsg);
+      if (interesMsg) {
+        const first = form.querySelector<HTMLInputElement>('input[name="interes"]');
+        if (first) problems.push(first);
+      }
+
+      return problems;
+    }
+
+    function showStatus(opts: {
+      title: string;
+      text: string;
+      message?: string;
+      whatsappLabel?: string;
+      backLabel?: string;
+    }) {
+      statusTitle.textContent = opts.title;
+      statusText.textContent = opts.text;
+      if (opts.message) {
+        statusWhatsapp.href = whatsappLink(opts.message);
+        statusMail.href = mailtoHref(opts.message);
+        statusWhatsappLabel.textContent = opts.whatsappLabel ?? 'Abrir WhatsApp';
+        statusActions.hidden = false;
+      } else {
+        statusActions.hidden = true;
+      }
+      backButton.textContent = opts.backLabel ?? '';
+      backButton.hidden = !opts.backLabel;
+      form.hidden = true;
+      status.hidden = false;
+      status.focus();
+    }
+
+    function setSending(sending: boolean) {
+      submit.disabled = sending;
+      submit.setAttribute('aria-busy', String(sending));
+      submitLabel.textContent = sending ? 'Enviando…' : defaultSubmitLabel;
+    }
+
+    backButton.addEventListener('click', () => {
+      status.hidden = true;
+      form.hidden = false;
+      setSending(false);
+      field('nombre')?.focus();
+    });
+
+    // Limpia el error de un campo en cuanto se corrige.
+    form.addEventListener('input', (event) => {
+      const target = event.target as HTMLInputElement;
+      if (target.getAttribute('aria-invalid') !== 'true' && target.name !== 'interes') return;
+      if (target.name === 'nombre' && value('nombre').length >= 2) setError('lf-nombre-error', target, '');
+      if (target.name === 'contacto' && isValidContact(value('contacto'))) setError('lf-contacto-error', target, '');
+      if (target.name === 'interes') setError('lf-interes-error', form.querySelector('.lead-form__choices'), '');
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const endpoint = form.dataset.endpoint?.trim() ?? '';
+
+      const problems = validate();
+      if (problems.length) {
+        problems[0].focus();
+        return;
+      }
+
+      const lead: Lead = {
+        nombre: value('nombre'),
+        empresa: value('empresa'),
+        contacto: value('contacto'),
+        interes: interestValue(),
+        producto: value('producto'),
+      };
+      const message = composeMessage(lead);
+
+      // Campo trampa: los bots lo llenan; fingimos éxito sin enviar nada.
+      if (value('sitio_web')) {
+        showStatus({ title: 'Gracias, recibimos tu solicitud.', text: 'Te escribiremos pronto.' });
+        return;
+      }
+
+      track('form_diagnostico_submit', { label: lead.interes, mode: endpoint ? 'endpoint' : 'whatsapp' });
+
+      if (!endpoint) {
+        const url = whatsappLink(message);
+        window.open(url, '_blank', 'noopener,noreferrer');
+        showStatus({
+          title: 'Tu mensaje está listo en WhatsApp.',
+          text: 'Abrimos WhatsApp en otra pestaña con tus datos; solo falta enviarlo. Si no se abrió o prefieres el correo, usa una de estas opciones.',
+          message,
+          whatsappLabel: 'Abrir WhatsApp de nuevo',
+          backLabel: 'Editar mis datos',
+        });
+        return;
+      }
+
+      setSending(true);
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ ...lead, pagina: window.location.pathname }),
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        track('form_diagnostico_success', { label: lead.interes });
+        form.reset();
+        showStatus({
+          title: 'Gracias, recibimos tu solicitud.',
+          text: 'Te contactaremos por el medio que nos dejaste para agendar tu diagnóstico.',
+        });
+      } catch {
+        track('form_diagnostico_error', { label: lead.interes });
+        setSending(false);
+        showStatus({
+          title: 'No pudimos enviar tu solicitud.',
+          text: 'Tus datos no se perdieron: envíanos el mismo mensaje por WhatsApp o por correo, o intenta de nuevo.',
+          message,
+          whatsappLabel: 'Enviar por WhatsApp',
+          backLabel: 'Intentar de nuevo',
+        });
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    });
+  }
+
+  document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach(setupForm);
+</script>

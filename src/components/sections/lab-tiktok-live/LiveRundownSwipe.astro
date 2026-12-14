@@ -1,0 +1,157 @@
+---
+// «La escaleta» en una pantalla: video vertical arriba, línea de tiempo de seis segmentos tocables
+// y tarjetas que se deslizan de lado. Cada tarjeta que se centra cambia la superposición del video.
+// ≥640px: dos columnas (video fijo a la izquierda, tarjetas en vertical a la derecha).
+import { getImage } from 'astro:assets';
+import LsVideo from './LsVideo.astro';
+import './screen.css';
+import { liveService, liveStructure } from '../../../data/site';
+import { dockLabels } from './data';
+import imgNegro from '../../../assets/images/manglar-galeria-sueter-negro-mujer.webp';
+import imgNavideno from '../../../assets/images/manglar-galeria-sueter-navideno-mujer.webp';
+import imgBolso from '../../../assets/images/manglar-galeria-bolso-beige-mujer.webp';
+
+const thumbs = await Promise.all(
+  [imgNegro, imgNavideno, imgBolso].map(async (src) => (await getImage({ src, width: 112, height: 112, fit: 'cover', format: 'webp', quality: 72 })).src),
+);
+const [before, , after] = liveService.phases;
+const total = liveStructure.length;
+const cards = [
+  { seg: 'Antes', label: `${before.label} del LIVE`, title: before.title, desc: before.desc, points: before.points },
+  ...liveStructure.map((s, i) => ({ seg: `0${i + 1}`, label: `Bloque ${i + 1} de ${total}`, title: s.title, desc: s.desc, points: undefined })),
+  { seg: 'Después', label: `${after.label} del LIVE`, title: after.title, desc: after.desc, points: after.points },
+];
+---
+
+<section class="ls-section rs" aria-labelledby="rs-title" data-rs data-ls-carousel data-ls-stacked data-step="0" data-dock-label={dockLabels.start}>
+  <div class="container">
+    <header class="ls-head">
+      <p class="ls-label ls-label--tint">La escaleta</p>
+      <h2 id="rs-title" class="ls-h2">Cada sesión sigue una estructura comercial.</h2>
+    </header>
+
+    <div class="rs__layout">
+      <div class="rs__screen">
+        <LsVideo alt="Presentadora de Manglar durante una transmisión en vivo" />
+        <span class="rs__shade" aria-hidden="true"></span>
+        <p class="rs__top" aria-hidden="true">
+          <span class="ls-live rs__live"><span class="ls-dot"></span>En vivo</span>
+          <span class="ls-live rs__off">Fuera del aire</span>
+          <span class="ls-live">Simulación</span>
+        </p>
+        <div class="rs__ov" aria-hidden="true">
+          <ul class="rs__layer rs__layer--0 rs__checks">{before.points.map((p) => <li>{p}</li>)}</ul>
+          <p class="rs__layer rs__layer--1 rs__third"><span class="ls-label">Hoy en el LIVE</span><b>Suéteres de temporada</b></p>
+          <p class="rs__layer rs__layer--2 rs__tags"><span>Talla</span><span>Color</span><span>Tela</span></p>
+          <p class="rs__layer rs__layer--3 ls-pin">
+            <img src={thumbs[0]} alt="" width="44" height="44" loading="lazy" />
+            <span><b>Suéter de punto negro</b><small>Producto anclado · <i data-rs-timer>04:59</i></small></span>
+          </p>
+          <p class="rs__layer rs__layer--4 rs__recap">
+            <span class="ls-label">Repaso de la sesión</span>
+            <span>{thumbs.map((t) => <img src={t} alt="" width="56" height="56" loading="lazy" />)}</span>
+          </p>
+          <ul class="rs__layer rs__layer--5 rs__checks">{after.points.map((p) => <li>{p}</li>)}</ul>
+        </div>
+      </div>
+
+      <div class="rs__side">
+        <ol class="ls-segs rs__segs" aria-label="Momentos de la sesión">
+          {cards.map((c, i) => (
+            <li><button type="button" data-ls-seg aria-current={i === 0 ? 'true' : 'false'} aria-label={`${c.label}: ${c.title}`}>{c.seg}</button></li>
+          ))}
+        </ol>
+        <ol class="ls-rail rs__cards" data-ls-track>
+          {cards.map((c) => (
+            <li class="rs__card">
+              <p class="ls-label ls-label--tint">{c.label}</p>
+              <h3>{c.title}</h3>
+              <p class="rs__desc">{c.desc}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="rs__note">{liveService.note}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { motionOk, formatTimer, initVideos, initCarousels } from './lab';
+
+  initVideos();
+  initCarousels();
+
+  document.querySelectorAll<HTMLElement>('[data-rs]').forEach((root) => {
+    const timerEl = root.querySelector<HTMLElement>('[data-rs-timer]')!;
+    let timer = 0;
+    // El temporizador de la oferta arranca al llegar a esa tarjeta
+    root.addEventListener('ls:step', (e) => {
+      window.clearInterval(timer);
+      if ((e as CustomEvent<number>).detail !== 3 || !motionOk()) return;
+      let left = 299;
+      timerEl.textContent = formatTimer(left);
+      timer = window.setInterval(() => (timerEl.textContent = formatTimer(--left > 0 ? left : (left = 299))), 1000);
+    });
+  });
+</script>
+
+<style>
+  .rs { background: var(--bg-soft); border-block: 1px solid var(--line); }
+  .rs :global(.ls-head) { margin-bottom: 16px; }
+
+  /* 375px: video a todo el ancho (46svh), línea de tiempo y tarjetas debajo */
+  .rs__screen { position: relative; height: 46svh; min-height: 300px; margin-inline: calc(var(--gutter) * -1); overflow: hidden; background: #000; }
+  .rs__shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 55%); transition: background-color 0.4s var(--ease); }
+  .rs[data-step='0'] .rs__shade, .rs[data-step='5'] .rs__shade { background-color: rgba(14, 14, 16, 0.62); }
+  .rs__top { position: absolute; top: 12px; inset-inline: var(--gutter); z-index: 2; display: flex; justify-content: space-between; }
+  .rs__off { display: none; }
+  .rs[data-step='0'] .rs__live, .rs[data-step='5'] .rs__live { display: none; }
+  .rs[data-step='0'] .rs__off, .rs[data-step='5'] .rs__off { display: inline-flex; }
+
+  .rs__ov { position: absolute; inset: auto var(--gutter) 16px; z-index: 2; display: grid; }
+  .rs__layer { grid-area: 1 / 1; align-self: end; margin: 0; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity 0.35s var(--ease), transform 0.35s var(--ease), visibility 0s 0.35s; }
+  .rs[data-step='0'] .rs__layer--0, .rs[data-step='1'] .rs__layer--1, .rs[data-step='2'] .rs__layer--2,
+  .rs[data-step='3'] .rs__layer--3, .rs[data-step='4'] .rs__layer--4, .rs[data-step='5'] .rs__layer--5 { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .rs__checks { display: grid; gap: 6px; padding: 0; list-style: none; }
+  .rs__checks li { width: fit-content; padding: 8px 12px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: var(--radius); background: rgba(14, 14, 16, 0.7); color: #fff; font-size: 0.875rem; line-height: 1.25; }
+  .rs__third { display: grid; gap: 4px; width: fit-content; padding: 10px 14px; border-left: 3px solid var(--brand); background: rgba(14, 14, 16, 0.8); color: #fff; }
+  .rs__third .ls-label { color: rgba(255, 255, 255, 0.8); }
+  .rs__third b { font-family: var(--font-head); font-weight: 500; font-size: 1.25rem; letter-spacing: -0.02em; line-height: 1.15; }
+  .rs__tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rs__tags span { padding: 8px 16px; border: 1px solid rgba(255, 255, 255, 0.75); border-radius: 999px; background: rgba(14, 14, 16, 0.62); color: #fff; font-size: 0.9375rem; font-weight: 600; }
+  .rs__layer i { font-style: normal; }
+  .rs__recap { display: grid; gap: 8px; }
+  .rs__recap .ls-label { color: #fff; }
+  .rs__recap span:last-child { display: flex; gap: 8px; }
+  .rs__recap img { border: 1px solid rgba(255, 255, 255, 0.75); border-radius: var(--radius); }
+
+  .rs__segs { margin-top: 8px; }
+  .rs__cards { margin-top: 8px; }
+  .rs__card { display: grid; align-content: start; gap: 8px; min-height: 172px; padding: 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--bg); }
+  .rs__card h3 { font-size: 1.625rem; line-height: 1.1; letter-spacing: -0.03em; }
+  .rs__desc { color: var(--text-muted); font-size: 1rem; line-height: 1.5; }
+  .rs__note { margin-top: 16px; color: var(--text-faint); font-size: 0.875rem; }
+
+  /* ≥640px: dos columnas; el video queda fijo y las tarjetas pasan en vertical */
+  @media (min-width: 640px) {
+    .rs :global(.ls-head) { margin-bottom: 32px; }
+    .rs__layout { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 40px; align-items: start; }
+    .rs__screen { position: sticky; top: calc(var(--header-h) + 24px); height: auto; min-height: 0; aspect-ratio: 9 / 16; margin: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); }
+    .rs__top, .rs__ov { inset-inline: 14px; }
+    .rs__segs { position: sticky; top: var(--header-h); z-index: 2; margin: 0; padding-block: 8px; background: var(--bg-soft); }
+    .rs__cards { display: grid; gap: 12px; margin: 8px 0 0; padding: 0; overflow: visible; }
+    .rs__card { width: auto; min-height: 0; padding: 24px; opacity: 0.45; transition: opacity 0.35s var(--ease), border-color 0.35s var(--ease); }
+    .rs__card:global(.is-current) { opacity: 1; border-color: rgba(255, 255, 255, 0.4); }
+    .rs__card h3 { font-size: 2rem; }
+  }
+  @media (min-width: 1024px) {
+    .rs__layout { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 80px; }
+    .rs__card { padding: 32px; }
+    .rs__card h3 { font-size: 2.75rem; letter-spacing: -0.04em; }
+    .rs__desc { font-size: 1.125rem; max-width: 520px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rs__layer, .rs__card { transition: none; }
+  }
+</style>
