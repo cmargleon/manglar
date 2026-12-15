@@ -19,8 +19,10 @@ export const whatsappLink = (
 ) => `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message)}`;
 
 /** Mensaje de los enlaces globales (menú, botón flotante y footer) según la página. Sin entrada: mensaje general. */
+const liveQuoteMessage = 'Hola, quiero cotizar una transmisión de TikTok LIVE con Agencia Manglar.';
+
 const whatsappMessageByPath: Record<string, string> = {
-  '/tiktok-live/': 'Hola, me interesa el live shopping en TikTok LIVE con Agencia Manglar.',
+  '/tiktok-live/': liveQuoteMessage,
   '/tiktok-shop/': 'Hola, me interesa la gestión de mi catálogo en TikTok Shop con Agencia Manglar.',
   '/gestion-shein/': 'Hola, me interesa la gestión de mi catálogo en SHEIN con Agencia Manglar.',
   '/vender-en-shein/': 'Hola, quiero comenzar a vender en SHEIN con Agencia Manglar.',
@@ -288,8 +290,8 @@ export const liveService = {
   eyebrow: 'Live shopping en TikTok LIVE',
   title: 'Live shopping con guion y estructura comercial.',
   lead: 'Planeamos, producimos y conducimos tus sesiones de TikTok LIVE. Nuestro equipo pone al presentador, prepara los productos y opera la transmisión de principio a fin.',
-  cta: 'Quiero operar mi TikTok LIVE',
-  whatsappMessage: 'Hola, me interesa el live shopping en TikTok LIVE con Agencia Manglar.',
+  cta: 'Cotizar mi transmisión',
+  whatsappMessage: liveQuoteMessage,
   note: 'Disponible desde el inicio del servicio. El alcance y la frecuencia de las transmisiones se definen durante el diagnóstico.',
   highlights: [
     'Presentador de nuestro equipo incluido',
@@ -411,6 +413,11 @@ const liveStartFaq: FaqItem = {
   note: 'Estudio, presentador, guion, operación y reporte corren por nuestra cuenta.',
 };
 
+const liveStandaloneFaq: FaqItem = {
+  question: '¿Necesito contratar la gestión de catálogo para tener TikTok LIVE?',
+  answer: 'No. Puedes contratar solo las transmisiones de TikTok LIVE y seguir gestionando tu catálogo por tu cuenta.',
+};
+
 const liveCostFaq: FaqItem = {
   question: '¿Cuánto cuesta la gestión de TikTok LIVE?',
   answer: 'Se cobra por hora y el valor de la hora depende del horario. El mínimo son 2 horas y lo ideal son 4. Te damos la propuesta en el diagnóstico, que no tiene costo.',
@@ -424,6 +431,7 @@ const accountAccessFaq: FaqItem = {
 
 export const faqs: FaqItem[] = [
   liveStartFaq,
+  liveStandaloneFaq,
   liveCostFaq,
   {
     question: '¿Qué incluye la gestión de catálogo?',
@@ -465,10 +473,7 @@ export const liveFaqs: FaqItem[] = [
     question: '¿Quién conduce las transmisiones de TikTok LIVE?',
     answer: 'Un presentador de nuestro equipo. Tu empresa no necesita poner a nadie frente a la cámara.',
   },
-  {
-    question: '¿Necesito contratar la gestión de catálogo para tener TikTok LIVE?',
-    answer: 'TikTok LIVE está disponible desde el inicio del servicio. En el diagnóstico revisamos tu catálogo y tu cuenta, y definimos juntos el alcance.',
-  },
+  liveStandaloneFaq,
   liveCostFaq,
   {
     question: '¿Cuánto debe durar una transmisión de TikTok LIVE?',

@@ -260,6 +260,8 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 }
 .mobile-menu .mobile-menu__sub { margin-bottom: 8px; }
 .mobile-menu__sub li a { font-size: 1.0625rem; }
+.site-header .plan-link { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.site-header .plan-link small { color: var(--text-muted); font: 400 0.8125rem/1.4 var(--font-body); letter-spacing: normal; }
 .mobile-menu li a[aria-current='page'] { color: var(--brand-tint); }
 @media (min-width: 960px) { .mobile-menu { display: none !important; } }
 
@@ -1079,7 +1081,7 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
 /* ---------- Hero 3D (Three.js) ---------- */
 .hero-world__mobile { display: none; }
 .hero-world { position: relative; background: #1d0611; }
-.hero-world.is-ready { height: 300vh; }
+.hero-world.is-ready { height: 230vh; }
 .hero-world__sticky {
   position: sticky; top: var(--header-h);
   height: calc(100svh - var(--header-h)); min-height: 400px;
@@ -1154,14 +1156,15 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
   text-transform: uppercase; color: #fff;
 }
 .hero-world__title .is-accent { color: var(--brand-tint); }
-/* Palabra LIVE: letra oscura con contorno rojo y volumen 3D en rojo y cian */
+/* Énfasis en EN VIVO: letra oscura con contorno rojo y volumen 3D en rojo y cian */
 .hero-world__title .is-live {
   align-self: flex-start; margin: 0.08em 0 0.1em;
   font-family: var(--font-tiktok), 'TikTok Sans', var(--font-jakarta), system-ui, sans-serif; font-weight: 800;
-  font-size: 0.98em; line-height: 0.95; letter-spacing: 0.01em; text-transform: none; color: #2a2a2f;
+  font-size: 0.98em; line-height: 0.95; letter-spacing: 0.01em; text-transform: uppercase; color: #2a2a2f;
   -webkit-text-stroke: 0.045em #fe2c55; paint-order: stroke fill;
   text-shadow: 0.01em 0.01em 0 #fe2c55, 0.02em 0.02em 0 #fe2c55, 0.03em 0.03em 0 #fe2c55, 0.04em 0.04em 0 #fe2c55, 0.05em 0.05em 0 #25f4ee, 0.06em 0.06em 0 #25f4ee, 0.07em 0.07em 0 #25f4ee, 0.08em 0.08em 0 #25f4ee, 0.09em 0.09em 0 #25f4ee, 0.10em 0.10em 0 #25f4ee, 0.11em 0.11em 0 #25f4ee, 0.12em 0.12em 0 #25f4ee, 0.13em 0.13em 0 #25f4ee, 0.17em 0.2em 0.12em rgba(0, 0, 0, 0.35);
 }
+.hero-world__title--main { font-size: clamp(2rem, min(6.2vw, 10.2vh), 6.25rem); line-height: 0.98; }
 .hero-world__title--end { font-size: clamp(2.8rem, min(7.6vw, 15vh), 7.5rem); }
 .hero-world__subtitle { max-width: 27rem; margin: clamp(14px, 3vh, 26px) 0 0; font-size: clamp(0.95rem, 2.5vh, 1.125rem); line-height: 1.55; color: #fff; }
 .hero-world__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: clamp(16px, 3.4vh, 30px); }
@@ -1197,6 +1200,12 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
   color: #fff; text-decoration: none; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
   transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
 }
+.hero-world__demo-note {
+  position: absolute; z-index: 2; top: 22px; left: var(--gutter); padding: 5px 9px;
+  border-radius: 4px; background: #1d0611b3; color: #fff; font-size: 0.6875rem;
+  pointer-events: none;
+}
+.hero-world:not(.is-ready) .hero-world__demo-note { display: none; }
 .hero-world__skip svg { transform: rotate(90deg); }
 .hero-world__skip:hover { background: rgba(232, 0, 72, 0.7); border-color: transparent; }
 .hero-world:not(.is-ready) .hero-world__skip { display: none; }
@@ -1233,7 +1242,6 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
 
 /* La misma escena, prerenderizada en móvil; solo la pantalla reproduce video.
    Una sola composición: el set es el fondo de la primera pantalla y el texto va encima, abajo. */
-.hero-world__subtitle--short { display: none; }
 .wa-fab { transition: transform 0.2s var(--ease), background-color 0.2s var(--ease), opacity 0.25s var(--ease); }
 /* En la portada móvil, deja libres los controles de las demos y el configurador. */
 @media (max-width: 639px) {
@@ -1252,11 +1260,11 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
 @media (max-width: 900px) {
   .hero-world, .hero-world.is-ready { height: auto; }
   .hero-world__sticky {
-    --stage-w: max(108vw, min(64svh, 150vw));
+    --stage-w: clamp(min(96vw, 420px), 52svh, min(108vw, 560px));
     position: relative; top: auto; height: auto; min-height: calc(100svh - var(--header-h));
     display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; background: #1d0611;
   }
-  .hero-world__canvas, .hero-world__shade, .hero-world__reveal,
+  .hero-world__demo-note, .hero-world__canvas, .hero-world__shade, .hero-world__reveal,
   .hero-world__stop, .hero-world__bottom, .hero-world__skip, .hero-world__progress { display: none !important; }
   .hero-world__mobile { display: block; position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
   /* El set se escala por alto y se centra en la pantalla del LIVE (46.7% del ancho de la imagen). */
@@ -1310,7 +1318,7 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
   .hero-world__mobile-play[hidden], .hero-world__mobile-toggle[hidden] { display: none; }
   /* El texto arranca, como muy arriba, donde termina la pantalla del LIVE: nunca tapa a la presentadora. */
   .hero-world__content {
-    position: relative; margin-top: calc(var(--stage-w) * 0.66); padding-top: 0; padding-bottom: 28px;
+    position: relative; margin-top: calc(var(--stage-w) * 0.67); padding-top: 0; padding-bottom: 28px;
     opacity: 1 !important; transform: none !important; visibility: visible !important; will-change: auto;
   }
   .hero-world__content::before {
@@ -1318,25 +1326,22 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
     background: linear-gradient(180deg, rgba(29, 6, 17, 0) 0, rgba(29, 6, 17, 0.82) 150px, #1d0611 58%); pointer-events: none;
   }
   .hero-world__chapter--first { margin-bottom: 14px; font-size: 0.6875rem; letter-spacing: 0.1em; line-height: 1.35; }
-  .hero-world__title { font-size: clamp(3.75rem, 18.5vw, 7.5rem); }
+  .hero-world__title--main { font-size: min(11vw, 4.5rem); }
   /* LIVE sólido: relleno blanco con el desfase rojo/cian, sin contorno hueco. */
   .hero-world__title .is-live {
     color: #fff; -webkit-text-stroke: 0; margin-top: 0.1em;
     text-shadow: -0.035em -0.02em 0 #25f4ee, 0.04em 0.03em 0 #fe2c55;
   }
   .hero-world__subtitle { max-width: 36rem; }
-  .hero-world__subtitle--long { display: none; }
-  .hero-world__subtitle--short { display: block; }
   .hero-world__cta { --btn-bg: var(--brand); --btn-fg: #fff; }
   .hero-world__cta:hover { --btn-bg: var(--brand-hover); }
   .hero-world__actions { flex-direction: column; align-items: stretch; gap: 6px; }
   .hero-world__actions .btn { width: 100%; justify-content: center; }
   .hero-world__actions .hero-world__link { align-self: center; padding: 12px 4px; border-bottom: 0; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.5); text-underline-offset: 6px; }
 }
-/* Teléfonos bajos: el texto sube un poco sobre el pie de la pantalla para que el CTA quede a la vista. */
+/* Teléfonos bajos: el espacio inferior se reduce para acercar el CTA. */
 @media (max-width: 900px) and (max-height: 720px) {
-  .hero-world__content { margin-top: calc(var(--stage-w) * 0.53); padding-bottom: 16px; }
-  .hero-world__title { font-size: clamp(3.25rem, 15.5vw, 5rem); }
+  .hero-world__content { padding-bottom: 16px; }
   .hero-world__subtitle { margin-top: 12px; font-size: 0.9375rem; }
   .hero-world__actions { margin-top: 16px; }
 }

@@ -2,7 +2,7 @@
 title: "Requisitos para vender en Mercado Libre México como empresa"
 seoTitle: "Requisitos para vender en Mercado Libre 2026 | Manglar"
 description: "Qué necesita una empresa para vender en Mercado Libre México: RFC, constancia fiscal, cuenta, retenciones de ISR e IVA, cargos por venta, envíos y facturación."
-author: "Claudio Guichard"
+author: "Claudio Ramírez"
 pubDate: 2026-12-14
 cover: ../../assets/images/blog/manglar-blog-req-ml-portada.webp
 coverAlt: "Escritorio con documentos, una laptop cerrada, un sello, suéteres doblados y un termo frente a anaqueles con cajas de envío en un almacén oscuro"

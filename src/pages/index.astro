@@ -69,13 +69,12 @@ const liveSchema = {
   </Fragment>
   <HeroWorld
     eyebrow="Agencia de live shopping en TikTok · México"
-    titleLines={['Tu TikTok', 'LIVE']}
-    subtitle={liveService.lead}
-    subtitleShort="Planeamos, producimos y conducimos tus sesiones de TikTok LIVE. Nuestro equipo pone al presentador."
+    titleLines={['Vendemos', 'tus productos', 'en vivo.']}
+    subtitle="Tú nos envías el producto. Nosotros ponemos el estudio, el presentador y el equipo para vender en TikTok LIVE."
     primaryLabel={liveService.cta}
     primaryHref={whatsappLink(liveService.whatsappMessage)}
-    secondaryLabel="Cómo funciona el servicio"
-    secondaryHref="/tiktok-live/"
+    secondaryLabel="Ver cómo funciona"
+    secondaryHref="#live-shopping"
     skipHref="#live-shopping"
     trackLabel="hero_home_live"
     pillarsLabel="Qué incluye la gestión de TikTok LIVE"
@@ -88,10 +87,10 @@ const liveSchema = {
   />
   <MarqueeStrip />
   <Live id="live-shopping" showMoreLink showPhases={false} />
-  <ChannelPhone />
-  <Problems />
-  <Gallery />
   <LivePlan />
+  <Problems eyebrow="Gestión de marketplaces" />
+  <ChannelPhone />
+  <Gallery />
   <PlanThumbBar start="shein" home />
   <Faq items={faqs} />
   <Contact />

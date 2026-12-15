@@ -31,8 +31,6 @@ interface Props {
   eyebrow: string;
   titleLines: string[];
   subtitle: string;
-  /** Versión corta del subtítulo para móvil (≤900px) */
-  subtitleShort?: string;
   primaryLabel: string;
   primaryHref?: string;
   secondaryLabel?: string;
@@ -49,7 +47,6 @@ const {
   eyebrow,
   titleLines,
   subtitle,
-  subtitleShort,
   primaryLabel,
   primaryHref = whatsappLink(),
   secondaryLabel,
@@ -107,7 +104,7 @@ const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
         <div class="hero-live-ui" aria-hidden="true">
           <div class="hero-live-ui__top">
             <span class="hero-live-ui__avatar">M</span>
-            <span class="hero-live-ui__who"><b>Manglar LIVE</b><em>EN VIVO</em></span>
+            <span class="hero-live-ui__who"><b>Manglar LIVE</b><em>SIMULACIÓN</em></span>
           </div>
           <div class="hero-live-ui__side">
             <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 5 6.3 5c2 0 3.5 1 4.4 2.4h2.6C14.2 6 15.7 5 17.7 5c3.4 0 5.4 3.4 3.9 6.8C19.5 16.4 12 21 12 21z" fill="currentColor" /></svg>
@@ -124,7 +121,7 @@ const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
             <li><i style="background:#8ec5ff">L</i><span><b style="color:#8ec5ff">Luis R.</b>¿Envían a Monterrey?</span></li>
             <li><i style="background:#ffd27a">S</i><span><b style="color:#ffd27a">Sofi G.</b>¿Qué colores hay?</span></li>
           </ul>
-          <span class="hero-live-ui__input">Escribe algo…</span>
+          <span class="hero-live-ui__input">Chat simulado</span>
           <span class="hero-live-ui__heart"></span><span class="hero-live-ui__heart"></span><span class="hero-live-ui__heart"></span>
         </div>
         <button class="hero-world__mobile-play" data-mobile-play type="button" aria-label="Reproducir demostración de TikTok LIVE" hidden>▶</button>
@@ -150,18 +147,18 @@ const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
         ))}
       </div>
       <div class="container hero-world__end">
-        <p class="hero-world__chapter"><span class="hero-world__chapter-num">03</span>Ecommerce end-to-end</p>
+        <p class="hero-world__chapter"><span class="hero-world__chapter-num">03</span>TikTok LIVE y marketplaces</p>
         <p class="hero-world__title hero-world__title--end">
-          <span>Nosotros nos</span>
-          <span>encargamos</span>
-          <span class="is-accent">de todo.</span>
+          <span>Dos servicios,</span>
+          <span>un mismo</span>
+          <span class="is-accent">equipo.</span>
         </p>
-        <p class="hero-world__subtitle">Fotos, catálogo, operación de marketplaces y TikTok LIVE en un solo equipo.</p>
+        <p class="hero-world__subtitle">Contrata solo las transmisiones, la gestión de tu catálogo o ambos servicios.</p>
         <div class="hero-world__actions">
           <a href="#contacto" class="btn btn--primary btn--lg hero-world__cta" data-track="cta_diagnostico_click" data-track-label="hero_home_cap3">
             Solicitar diagnóstico<Icon name="arrowRight" size={18} />
           </a>
-          <a href="#servicios" class="hero-world__link" data-track="cta_diagnostico_click" data-track-label="hero_home_cap3_servicios">Ver servicios<Icon name="arrowRight" size={16} /></a>
+          <a href="#live-shopping" class="hero-world__link" data-track="cta_diagnostico_click" data-track-label="hero_home_cap3_servicios">Ver servicios<Icon name="arrowRight" size={16} /></a>
         </div>
       </div>
     </div>
@@ -171,7 +168,7 @@ const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
       <h1 id="hero-world-title" class="hero-world__heading">
         <span class="hero-world__chapter hero-world__chapter--first"><span class="hero-world__chapter-num" data-num="01" aria-hidden="true"></span>{eyebrow}</span>
         {' '}
-        <span class="hero-world__title">
+        <span class="hero-world__title hero-world__title--main">
           {titleLines.map((line, i) => (
             <>
               {i > 0 && ' '}
@@ -180,8 +177,7 @@ const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
           ))}
         </span>
       </h1>
-      <p class:list={['hero-world__subtitle', subtitleShort && 'hero-world__subtitle--long']}>{subtitle}</p>
-      {subtitleShort && <p class="hero-world__subtitle hero-world__subtitle--short">{subtitleShort}</p>}
+      <p class="hero-world__subtitle">{subtitle}</p>
       <div class="hero-world__actions">
         <a
           href={primaryHref}
@@ -200,17 +196,17 @@ const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
       <div class="hero-world__stop-card">
         <p class="hero-world__chapter"><span class="hero-world__chapter-num">02</span>Catálogos y marketplaces</p>
         <p class="hero-world__title hero-world__title--stop">
-          <span>Fotos con IA</span>
-          <span class="is-accent">y gestión de</span>
+          <span>Gestionamos</span>
+          <span class="is-accent">tu catálogo en</span>
           <span class="is-accent">marketplaces.</span>
         </p>
-        <p class="hero-world__subtitle">Tú nos mandas las fotos de tus productos. Nosotros creamos tus fotos comerciales con IA y gestionamos tus tiendas.</p>
+        <p class="hero-world__subtitle">Preparamos tus fichas, publicamos tus productos y gestionamos tus campañas. Usamos IA para crear fotos a partir de las tuyas.</p>
         <ul class="hero-world__channels" aria-label="Marketplaces que operamos">
           <li>SHEIN</li>
           <li>Mercado Libre</li>
           <li>TikTok Shop</li>
         </ul>
-        <a href="#como-funciona-visual" class="hero-world__link hero-world__stop-link" data-track="cta_diagnostico_click" data-track-label="hero_home_cap2">Ver cómo funciona<Icon name="arrowRight" size={16} /></a>
+        <a href="#servicios" class="hero-world__link hero-world__stop-link" data-track="cta_diagnostico_click" data-track-label="hero_home_cap2">Ver cómo funciona<Icon name="arrowRight" size={16} /></a>
       </div>
     </div>
 
@@ -223,6 +219,7 @@ const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
       </ul>
     </div>
 
+    <span class="hero-world__demo-note">Demostración · Chat simulado</span>
     <a href={skipHref} class="hero-world__skip">Saltar recorrido<Icon name="arrowRight" size={14} /></a>
     <span class="hero-world__progress" data-hero-progress aria-hidden="true"></span>
   </div>

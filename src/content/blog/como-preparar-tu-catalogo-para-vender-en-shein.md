@@ -2,7 +2,7 @@
 title: Cómo preparar tu catálogo antes de vender en SHEIN
 seoTitle: "Cómo preparar tu catálogo para vender en SHEIN | Manglar"
 description: "Cómo ordenar tu catálogo para vender en SHEIN México: qué productos elegir, fotos por color, tallas y SKU, ejemplo de ficha completa y checklist final."
-author: "Claudio Guichard"
+author: "Claudio Ramírez"
 pubDate: 2026-12-02
 updatedDate: 2026-12-15
 cover: ../../assets/images/blog/manglar-blog-catalogo-shein-portada.webp

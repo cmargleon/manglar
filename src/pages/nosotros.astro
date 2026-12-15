@@ -27,6 +27,7 @@ const schema = [
   ...authorNames.map((name) => ({
     '@context': 'https://schema.org',
     ...authorRef(name),
+    jobTitle: authors[name].jobTitle,
     description: authors[name].bio,
     knowsAbout: authors[name].knowsAbout,
     worksFor: { '@id': `${site.url}/#organization` },
@@ -36,7 +37,7 @@ const schema = [
 
 <Layout
   title="Quiénes somos: el equipo fundador | Manglar"
-  description="Conoce a Shel Amezcua y Claudio Guichard, fundadores de Agencia Manglar: live shopping en TikTok LIVE y gestión de catálogos en marketplaces en México."
+  description="Conoce a Shel Amezcua, ingeniera textil, y a Claudio Ramírez, programador especializado en IA. Juntos fundaron Agencia Manglar en México."
   path="/nosotros/"
   breadcrumb="Nosotros"
   nav="inner"
@@ -49,21 +50,75 @@ const schema = [
         as="h1"
         eyebrow="Nosotros"
         title="Quiénes están detrás de Manglar."
-        lead="Agencia Manglar es una empresa mexicana. Producimos y conducimos transmisiones de TikTok LIVE, y operamos catálogos en SHEIN, Mercado Libre y TikTok Shop para marcas, fabricantes, distribuidores e importadores."
+        lead="Somos Shel y Claudio. En Manglar juntamos nuestra experiencia en producto y tecnología para ayudar a marcas a vender en TikTok LIVE y operar sus catálogos en marketplaces. Fuera del trabajo, a los dos nos gusta viajar."
       />
       <div class="founders">
         {founders.map((f) => (
           <article class="founder" id={f.id}>
-            <p class="founder__role">Equipo fundador · {f.topics}</p>
             <h2 class="founder__name">{f.name}</h2>
+            <p class="founder__role">{f.jobTitle}</p>
             <p class="founder__bio">{f.bio}</p>
-            <h3 class="founder__guides">Guías publicadas</h3>
-            <ul>
-              {f.posts.map((p) => <li><a href={postPath(p)}>{p.data.title}</a></li>)}
-            </ul>
           </article>
         ))}
       </div>
+      {posts.length > 0 && (
+        <section class="guides" aria-labelledby="guias-publicadas">
+          <h2 id="guias-publicadas">Guías publicadas</h2>
+          <div class="founders">
+            {founders.filter((f) => f.posts.length > 0).map((f) => (
+              <div>
+                <h3>{f.name}</h3>
+                <ul>
+                  {f.posts.map((p) => <li><a href={postPath(p)}>{p.data.title}</a></li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   </section>
 </Layout>
+
+<style>
+  .founder__name {
+    margin: 0 0 8px;
+  }
+
+  .founder__role {
+    margin-bottom: 16px;
+    color: var(--text-muted);
+  }
+
+  .guides {
+    margin-top: clamp(56px, 8vw, 96px);
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+
+  .guides h2 {
+    margin-bottom: 24px;
+  }
+
+  .guides h3 {
+    font-size: 1rem;
+  }
+
+  .guides ul {
+    display: grid;
+    gap: 10px;
+    padding: 0;
+    margin: 12px 0 0;
+    list-style: none;
+  }
+
+  .guides a {
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .guides a:hover {
+    color: var(--ink);
+  }
+</style>

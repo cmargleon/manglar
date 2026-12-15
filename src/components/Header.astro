@@ -18,22 +18,32 @@ const links =
         { href: '#planes', label: 'Planes' },
       ]
     : [
-        { href: `${prefix}#trabajo`, label: 'Nuestro trabajo' },
-        { href: `${prefix}#planes`, label: 'Planes' },
-        { href: `${prefix}#preguntas`, label: 'FAQ' },
+        { href: '/nosotros/', label: 'Nosotros' },
         { href: '/blog/', label: 'Blog' },
         { href: `${prefix}#contacto`, label: 'Contacto' },
       ];
 
 // Las landings de campaña mantienen un menú enfocado, sin el desplegable de servicios.
 // En el resto, «Servicios» abre el menú, con TikTok LIVE (servicio primario) en primer lugar.
-const showServices = mode !== 'landing';
-const serviceLinks = [
+type NavLink = { href: string; label: string; note?: string };
+const serviceLinks: NavLink[] = [
   { href: '/tiktok-live/', label: 'TikTok LIVE' },
+  { href: `${prefix}#servicios`, label: 'Gestión de catálogo' },
   { href: marketplaceHref('tiktok-shop'), label: 'TikTok Shop' },
   { href: marketplaceHref('shein'), label: 'SHEIN' },
   { href: marketplaceHref('mercado-libre'), label: 'Mercado Libre' },
 ];
+const planLinks: NavLink[] = [
+  { href: `${prefix}#planes`, label: 'TikTok LIVE' },
+  { href: `${prefix}#planes-marketplaces`, label: 'Marketplaces' },
+];
+const groups = mode === 'landing' ? [] : [
+  { id: 'menu-servicios', label: 'Servicios', items: serviceLinks },
+  { id: 'menu-planes', label: 'Planes', items: planLinks },
+];
+const work = { href: `${prefix}#trabajo`, label: 'Nuestro trabajo' };
+const desktopLinks = groups.length ? [groups[0], work, groups[1], ...links] : links;
+const mobileLinks = groups.length ? [work, ...links] : links;
 const currentPath = Astro.url.pathname;
 
 const ctaHref = whatsappLinkFor(Astro.url.pathname);
@@ -47,29 +57,31 @@ const ctaHref = whatsappLinkFor(Astro.url.pathname);
 
     <nav class="site-header__nav" aria-label="Principal">
       <ul>
-        {showServices && (
+        {desktopLinks.map((entry) => 'items' in entry ? (
           <li class="nav-dropdown" data-dropdown>
             <button
               class="nav-dropdown__toggle"
               type="button"
               aria-expanded="false"
-              aria-controls="menu-servicios"
+              aria-controls={entry.id}
               data-dropdown-toggle
             >
-              Servicios
+              {entry.label}
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
             </button>
-            <ul id="menu-servicios" class="nav-dropdown__menu" hidden data-dropdown-menu>
-              {serviceLinks.map((link) => (
+            <ul id={entry.id} class="nav-dropdown__menu" hidden data-dropdown-menu>
+              {entry.items.map((link) => (
                 <li>
-                  <a href={link.href} aria-current={currentPath === link.href ? 'page' : undefined}>{link.label}</a>
+                  <a href={link.href} aria-current={currentPath === link.href ? 'page' : undefined} class:list={{ 'plan-link': link.note }}>
+                    {link.label}
+                    {link.note && <small>{link.note}</small>}
+                  </a>
                 </li>
               ))}
             </ul>
           </li>
-        )}
-        {links.map((link) => (
-          <li><a href={link.href}>{link.label}</a></li>
+        ) : (
+          <li><a href={entry.href}>{entry.label}</a></li>
         ))}
       </ul>
     </nav>
@@ -94,20 +106,23 @@ const ctaHref = whatsappLinkFor(Astro.url.pathname);
 
   <div id="menu-movil" class="mobile-menu" hidden data-menu>
     <nav aria-label="Menú móvil" class="container">
-      {showServices && (
+      {groups.map((group) => (
         <>
-          <p class="mobile-menu__group">Servicios</p>
+          <p class="mobile-menu__group">{group.label}</p>
           <ul class="mobile-menu__sub">
-            {serviceLinks.map((link) => (
+            {group.items.map((link) => (
               <li>
-                <a href={link.href} data-menu-link aria-current={currentPath === link.href ? 'page' : undefined}>{link.label}</a>
+                <a href={link.href} data-menu-link aria-current={currentPath === link.href ? 'page' : undefined} class:list={{ 'plan-link': link.note }}>
+                  {link.label}
+                  {link.note && <small>{link.note}</small>}
+                </a>
               </li>
             ))}
           </ul>
         </>
-      )}
+      ))}
       <ul>
-        {links.map((link) => (
+        {mobileLinks.map((link) => (
           <li><a href={link.href} data-menu-link>{link.label}</a></li>
         ))}
       </ul>
@@ -144,43 +159,57 @@ const ctaHref = whatsappLinkFor(Astro.url.pathname);
       toggle.focus();
     }
   });
-  window.matchMedia('(min-width: 960px)').addEventListener('change', (e) => e.matches && setOpen(false));
 
-  // Desplegable de servicios (escritorio): clic, teclado y hover con puntero fino.
-  const dropdown = document.querySelector<HTMLElement>('[data-dropdown]');
-  const ddToggle = dropdown?.querySelector<HTMLButtonElement>('[data-dropdown-toggle]');
-  const ddMenu = dropdown?.querySelector<HTMLElement>('[data-dropdown-menu]');
-  const setDropdown = (open: boolean) => {
-    if (!ddToggle || !ddMenu) return;
-    ddToggle.setAttribute('aria-expanded', String(open));
-    ddMenu.hidden = !open;
-  };
-  let hoverOpenedAt = 0;
-  ddToggle?.addEventListener('click', () => {
-    // Si el hover acaba de abrirlo, el clic que le sigue no debe cerrarlo.
-    if (Date.now() - hoverOpenedAt < 400) return;
-    setDropdown(ddToggle.getAttribute('aria-expanded') !== 'true');
+  // Solo un desplegable de escritorio puede estar abierto a la vez.
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  let closeActive: (() => void) | undefined;
+  document.querySelectorAll<HTMLElement>('[data-dropdown]').forEach((dropdown) => {
+    const button = dropdown.querySelector<HTMLButtonElement>('[data-dropdown-toggle]')!;
+    const panel = dropdown.querySelector<HTMLElement>('[data-dropdown-menu]')!;
+    const close = () => {
+      panel.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+      if (closeActive === close) closeActive = undefined;
+    };
+    const open = () => {
+      if (!panel.hidden) return;
+      closeActive?.();
+      closeActive = close;
+      panel.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+    };
+    let hoverOnly = false;
+    dropdown.addEventListener('mouseenter', () => {
+      if (!finePointer.matches || !panel.hidden) return;
+      hoverOnly = true;
+      open();
+    });
+    dropdown.addEventListener('mouseleave', () => {
+      if (finePointer.matches && !panel.contains(document.activeElement)) close();
+    });
+    button.addEventListener('click', (event) => {
+      if (panel.hidden || (event.detail && hoverOnly)) open();
+      else close();
+      hoverOnly = false;
+    });
+    panel.addEventListener('click', close);
+    dropdown.addEventListener('focusout', (event) => {
+      if (!dropdown.contains(event.relatedTarget as Node | null)) close();
+    });
+    dropdown.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        close();
+        button.focus();
+      }
+    });
   });
   document.addEventListener('click', (event) => {
-    if (dropdown && !dropdown.contains(event.target as Node)) setDropdown(false);
+    if (!(event.target as Element).closest('[data-dropdown]')) closeActive?.();
   });
-  dropdown?.addEventListener('focusout', (event) => {
-    if (!dropdown.contains(event.relatedTarget as Node | null)) setDropdown(false);
+  window.matchMedia('(min-width: 960px)').addEventListener('change', (event) => {
+    if (event.matches) setOpen(false);
+    else closeActive?.();
   });
-  dropdown?.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && ddToggle?.getAttribute('aria-expanded') === 'true') {
-      event.stopPropagation();
-      setDropdown(false);
-      ddToggle.focus();
-    }
-  });
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    dropdown?.addEventListener('mouseenter', () => {
-      if (ddToggle?.getAttribute('aria-expanded') !== 'true') hoverOpenedAt = Date.now();
-      setDropdown(true);
-    });
-    dropdown?.addEventListener('mouseleave', () => setDropdown(false));
-  }
 
   const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
   onScroll();

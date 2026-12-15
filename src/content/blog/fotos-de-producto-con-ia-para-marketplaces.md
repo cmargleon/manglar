@@ -2,7 +2,7 @@
 title: "Fotos de producto con IA para marketplaces: qué sí y qué no"
 seoTitle: "Fotos de producto con IA: qué sí y qué no | Manglar"
 description: "Puedes usar IA para crear fotos de producto en SHEIN, Mercado Libre y TikTok Shop si parte de una foto real y no cambia el producto. Qué sí, qué no y por qué."
-author: "Claudio Guichard"
+author: "Claudio Ramírez"
 pubDate: 2026-12-14
 cover: ../../assets/images/blog/manglar-blog-fotos-ia-portada.webp
 coverAlt: "Bolso de piel color coñac sobre un pedestal negro en un estudio fotográfico oscuro con luz suave y una cámara en primer plano"

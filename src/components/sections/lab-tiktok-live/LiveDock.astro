@@ -20,7 +20,7 @@ import { dockLabels } from './data';
     tabindex="-1"
   >
     <span class="dk__text">
-      <b><span class="dk__long">{liveService.cta}</span><span class="dk__short">Escríbenos</span></b>
+      <b>{liveService.cta}</b>
       <small data-dock-text>{dockLabels.base}</small>
     </span>
     <span class="dk__icons" aria-hidden="true"><Icon name="whatsapp" size={22} /><Icon name="arrowRight" size={18} /></span>
@@ -96,12 +96,10 @@ import { dockLabels } from './data';
   .dk__text { display: grid; min-width: 0; line-height: 1.2; }
   .dk__text b { font-family: var(--font-head); font-weight: 600; font-size: 1rem; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dk__text small { font-size: 0.75rem; font-weight: 500; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dk__short { display: none; }
   .dk__icons { flex: none; display: inline-flex; align-items: center; gap: 8px; }
 
   .dk.is-compact .dk__pill { min-height: 44px; }
-  .dk.is-compact .dk__text small, .dk.is-compact .dk__long { display: none; }
-  .dk.is-compact .dk__short { display: inline; }
+  .dk.is-compact .dk__text small { display: none; }
 
   /* Desde 900px la acción vive en el header: la barra no se muestra */
   @media (min-width: 900px) { .dk { display: none; } }

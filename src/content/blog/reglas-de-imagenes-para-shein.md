@@ -2,7 +2,7 @@
 title: "Reglas de imágenes para SHEIN: medidas, formato y qué evitar"
 seoTitle: "Reglas de imágenes para SHEIN: medidas y formato | Manglar"
 description: "Medidas, formato y peso de las fotos para vender en SHEIN: 1340×1785 px (3:4), hasta 3 MB, foto principal por color y qué evitar. Con checklist."
-author: "Claudio Guichard"
+author: "Claudio Ramírez"
 pubDate: 2026-12-14
 cover: ../../assets/images/blog/manglar-blog-imagenes-shein-portada.webp
 coverAlt: "Estudio de fotografía oscuro con un cárdigan colgado frente a un fondo gris claro, dos softboxes y una cámara en tripié"

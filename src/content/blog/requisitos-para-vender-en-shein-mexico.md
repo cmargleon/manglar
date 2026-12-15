@@ -2,7 +2,7 @@
 title: "Requisitos para vender en SHEIN México: guía para marcas"
 seoTitle: "Requisitos para vender en SHEIN México 2026 | Manglar"
 description: "Qué pide SHEIN México a marcas, fabricantes y distribuidores: documentos, modelos de operación, registro, comisión del 16%, envíos y retenciones de 2026."
-author: "Claudio Guichard"
+author: "Claudio Ramírez"
 pubDate: 2026-12-14
 cover: ../../assets/images/blog/manglar-blog-req-shein-portada.webp
 coverAlt: "Mesa de trabajo de una marca de ropa con suéteres doblados, una caja de envío, una carpeta con hojas en blanco y una laptop, con luz carmesí al fondo"

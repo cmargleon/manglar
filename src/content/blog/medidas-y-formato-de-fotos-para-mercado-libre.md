@@ -2,7 +2,7 @@
 title: "Fotos para Mercado Libre: medidas, formato y requisitos 2026"
 seoTitle: "Medidas de fotos para Mercado Libre 2026 | Manglar"
 description: "Qué tamaño deben tener las fotos para Mercado Libre: 1200 × 1200 px, cuadradas, JPG o PNG, fondo blanco donde aplica y sin textos ni logos. Tabla y checklist."
-author: "Claudio Guichard"
+author: "Claudio Ramírez"
 pubDate: 2026-12-14
 cover: ../../assets/images/blog/manglar-blog-fotos-ml-portada.webp
 coverAlt: "Taza de cerámica sobre un fondo blanco de papel, iluminada por dos cajas de luz en un estudio fotográfico oscuro"

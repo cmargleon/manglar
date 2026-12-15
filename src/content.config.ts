@@ -20,7 +20,7 @@ const blog = defineCollection({
       coverAlt: z.string().optional(),
       tags: z.array(z.string()).default([]),
       /** Autor del artículo: una persona del equipo (va como Person en el JSON-LD). */
-      author: z.enum(['Shel Amezcua', 'Claudio Guichard']),
+      author: z.enum(['Shel Amezcua', 'Claudio Ramírez']),
       /** Borradores: no se publican ni aparecen en el sitemap/RSS. */
       draft: z.boolean().default(false),
     }),

@@ -1,18 +1,17 @@
 // Personas que firman los artículos del blog. Su perfil vive en /nosotros/#id.
-// Pendiente de que el equipo los comparta: foto, trayectoria y perfiles públicos (sameAs).
 import { site } from './site';
 
 export const authors = {
   'Shel Amezcua': {
     id: 'shel-amezcua',
-    topics: 'TikTok LIVE y TikTok Shop',
-    bio: 'Escribe las guías de TikTok LIVE y TikTok Shop: cómo se prepara una transmisión, qué productos funcionan en vivo y cuánto cuesta vender en la plataforma.',
+    jobTitle: 'Ingeniera textil',
+    bio: 'Trabajó en El Palacio de Hierro y SHEIN. Su formación textil le ayuda a explicar frente a cámara lo que cuesta apreciar en una foto, como la caída de una tela o el ajuste de una prenda.',
     knowsAbout: ['TikTok LIVE', 'Live shopping', 'TikTok Shop México'],
   },
-  'Claudio Guichard': {
+  'Claudio Ramírez': {
     id: 'claudio-guichard',
-    topics: 'SHEIN, Mercado Libre y fotografía de producto',
-    bio: 'Escribe las guías de SHEIN, Mercado Libre y fotografía de producto: requisitos para vender, reglas de imagen y cómo ordenar un catálogo antes de publicarlo.',
+    jobTitle: 'Programador especializado en IA',
+    bio: 'Aplica la inteligencia artificial a la fotografía de producto y a la preparación de catálogos. En sus guías explica cómo adaptar las imágenes y las fichas a los requisitos de cada marketplace.',
     knowsAbout: ['SHEIN México', 'Mercado Libre México', 'Fotografía de producto', 'Catálogos ecommerce'],
   },
 } as const;

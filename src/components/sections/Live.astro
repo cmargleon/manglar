@@ -22,7 +22,7 @@ const {
   showMoreLink = false,
   showPhases = true,
   hero = false,
-  title = liveService.title,
+  title = hero ? liveService.title : 'Así sería una transmisión con tus productos',
   eyebrow = liveService.eyebrow,
 } = Astro.props;
 
@@ -47,6 +47,12 @@ const demo = {
   ],
 };
 
+const demoActions = [
+  'Mostrar cómo se usa el producto frente a cámara.',
+  'Responder las preguntas que llegan al chat.',
+  'Fijar el producto en pantalla para que puedan comprarlo.',
+];
+
 const AVATARS = ['#f4a3b5', '#8fb3e8', '#f6c48a', '#9fd8b8'];
 ---
 
@@ -54,9 +60,9 @@ const AVATARS = ['#f4a3b5', '#8fb3e8', '#f6c48a', '#9fd8b8'];
   <div class="live__glow" aria-hidden="true"></div>
   <div class="container">
     <div class="live__top">
-      <SectionHeader as={hero ? 'h1' : 'h2'} id="tiktok-live-title" eyebrow={eyebrow} title={title} lead={liveService.lead}>
+      <SectionHeader as={hero ? 'h1' : 'h2'} id="tiktok-live-title" eyebrow={eyebrow} title={title} lead={hero ? liveService.lead : 'En este ejemplo, mostramos cómo se aplica un sérum y qué ve el público mientras lo presentamos.'}>
         <ul class="check-list live__highlights" role="list">
-          {liveService.highlights.map((h) => <li><Icon name="check" size={16} />{h}</li>)}
+          {(hero ? liveService.highlights : demoActions).map((h) => <li><Icon name="check" size={16} />{h}</li>)}
         </ul>
         <div class="live__cta-row">
           <a
@@ -76,7 +82,7 @@ const AVATARS = ['#f4a3b5', '#8fb3e8', '#f6c48a', '#9fd8b8'];
       </SectionHeader>
 
       <figure class="live-mock-fig" data-live-stage data-feed={JSON.stringify(demo.feed)}>
-        <div class="live-mock" data-reveal data-live-mock role="region" aria-label="Simulador interactivo de TikTok LIVE de Manglar">
+        <div class="live-mock" data-reveal data-live-mock role="region" aria-label="Simulador interactivo de TikTok LIVE de Manglar" aria-describedby={`${id}-demo-caption`}>
           <video class="live-mock__video" muted loop playsinline preload="none" data-src={demo.video} data-poster={poster.src} aria-hidden="true"></video>
 
           <!-- Controles flotantes interactivos sobre el teléfono -->
@@ -100,7 +106,7 @@ const AVATARS = ['#f4a3b5', '#8fb3e8', '#f6c48a', '#9fd8b8'];
               </div>
             </div>
             <div class="tt__pills">
-              <span class="tt__pill tt__pill--live">● EN VIVO</span>
+              <span class="tt__pill tt__pill--live">● SIMULACIÓN</span>
               <span class="tt__pill">{demo.pill}</span>
               <span class="tt__pill tt__pill--end">⚡ <span data-flash-timer>04:59</span></span>
             </div>
@@ -133,6 +139,7 @@ const AVATARS = ['#f4a3b5', '#8fb3e8', '#f6c48a', '#9fd8b8'];
             </div>
           </div>
         </div>
+        <figcaption id={`${id}-demo-caption`}>Audiencia, reacciones y chat simulados. Oferta ilustrativa.</figcaption>
       </figure>
     </div>
 
