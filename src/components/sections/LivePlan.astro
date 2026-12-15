@@ -1,0 +1,235 @@
+---
+// Plan de TikTok LIVE en rosa, a la altura de «Planes de Marketplaces». El fondo toma el rosa del set del video del labial, así que video y sección son el mismo
+// espacio (el video se funde con el fondo, sin marco).
+// Autocontenido: estilos con scope y prefijo lplan-, script propio para el video diferido.
+import { Image, getImage } from 'astro:assets';
+import LiveHours from './LiveHours.astro';
+import { livePlan } from '../../data/site';
+import posterSrc from '../../assets/images/manglar-labial-tiktok-live.webp';
+
+// El póster del <video> solo se asigna al acercarse (lo pone el script); el <Image> es el respaldo
+// visible sin JS y con reduced-motion, con carga diferida del navegador.
+const poster = await getImage({ src: posterSrc, width: 720, format: 'webp', quality: 74 });
+
+---
+
+<section class="lplan" id="planes" aria-labelledby="lplan-title" data-lplan>
+  <div class="lplan__media">
+    <Image
+      class="lplan__still"
+      src={posterSrc}
+      alt=""
+      widths={[400, 640, 900]}
+      sizes="(min-width: 768px) 36vw, 100vw"
+      loading="lazy"
+      decoding="async"
+      format="webp"
+      quality={74}
+    />
+    <video
+      class="lplan__video"
+      muted
+      loop
+      playsinline
+      preload="none"
+      aria-hidden="true"
+      tabindex="-1"
+      data-lplan-video
+      data-poster={poster.src}
+      data-mp4="/videos/manglar-labial-tiktok-live.mp4"
+    ></video>
+    <span class="lplan__live" aria-hidden="true"><span class="lplan__live-dot"></span>En vivo</span>
+    <button type="button" class="lplan__toggle" data-lplan-toggle aria-pressed="false" hidden>
+      <span class="lplan__toggle-icon" aria-hidden="true"></span>
+      <span class="sr-only" data-lplan-toggle-label>Pausar video</span>
+    </button>
+  </div>
+
+  <div class="container lplan__inner">
+    <div class="lplan__copy" data-reveal>
+      <header class="lplan__head">
+        <h2 class="lplan__title" id="lplan-title">{livePlan.name}</h2>
+        <p class="lplan__lead">Tú mandas el producto. Nosotros hacemos el LIVE. <a href="/tiktok-live/">Cómo funciona</a></p>
+      </header>
+      <LiveHours name="home" />
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Rosa tomado de la pared del set del video (#daa4ae arriba, #f0a2aa a media altura). */
+  .lplan {
+    --lplan-pink: #dca5ae;
+    --lplan-pink-2: #eaa3ac;
+    --lplan-ink: #1c0a10;
+    --lplan-muted: #4a2430;
+    --lh-text: var(--lplan-ink);
+    --lh-ink: var(--lplan-ink);
+    --lh-line: rgba(28, 10, 16, 0.5);
+    --lh-accent: #b8003a;
+    --lh-accent-hover: #8c0030;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--lplan-pink) 0%, var(--lplan-pink-2) 100%);
+    color: var(--lplan-ink);
+    color-scheme: light;
+  }
+
+  .lplan :global(:focus-visible) { outline: 2px solid var(--lplan-ink); outline-offset: 4px; }
+
+  /* Video a sangre: en móvil, banda superior a todo lo ancho que se funde hacia abajo con el fondo */
+  .lplan__media {
+    position: relative;
+    height: 230px;
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  }
+  .lplan__still,
+  .lplan__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 36%;
+  }
+  .lplan__video { opacity: 0; transition: opacity 0.6s var(--ease); }
+  .lplan__video.is-ready { opacity: 1; }
+
+  .lplan__live {
+    position: absolute;
+    top: 16px;
+    left: var(--gutter);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--brand);
+    color: #fff;
+    font-family: var(--font-head);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .lplan__live-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: lplan-pulse 1.6s ease-in-out infinite; }
+  @keyframes lplan-pulse { 50% { opacity: 0.25; } }
+
+  .lplan__toggle {
+    position: absolute;
+    top: 10px;
+    right: calc(var(--gutter) - 10px);
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(28, 10, 16, 0.55);
+    color: #fff;
+    cursor: pointer;
+  }
+  .lplan__toggle[hidden] { display: none; }
+  .lplan__toggle:hover { background: rgba(28, 10, 16, 0.8); }
+  .lplan__toggle-icon { width: 12px; height: 14px; border-inline: 4px solid currentColor; }
+  .lplan__toggle[aria-pressed='true'] .lplan__toggle-icon {
+    width: 0;
+    height: 0;
+    border-inline: 0;
+    border-block: 7px solid transparent;
+    border-left: 12px solid currentColor;
+    margin-left: 3px;
+  }
+
+  /* Texto */
+  .lplan__inner { position: relative; margin-top: -40px; padding-bottom: 24px; }
+  .lplan__copy { display: grid; gap: 14px; }
+  .lplan__title { color: var(--lplan-ink); font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); line-height: 1.1; }
+  .lplan__lead { margin-top: 6px; font-size: 1rem; line-height: 1.5; color: var(--lplan-muted); }
+  .lplan__lead a {
+    font-weight: 600; white-space: nowrap; color: var(--lplan-ink);
+    text-decoration: underline; text-underline-offset: 4px;
+  }
+
+  /* Tableta y escritorio: plan a la izquierda; video a sangre a la derecha, fundido con el rosa. */
+  @media (min-width: 768px) {
+    .lplan__media {
+      position: absolute; inset: 0 0 0 auto; height: auto; width: 36vw;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+    }
+    .lplan__still, .lplan__video { object-position: 50% 30%; }
+    .lplan__live { left: auto; right: 72px; top: 24px; }
+    .lplan__toggle { top: 16px; right: 16px; }
+    .lplan__inner { margin-top: 0; padding-block: 36px; }
+    .lplan__copy { max-width: min(62%, 680px); gap: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lplan__live-dot { animation: none; }
+    .lplan__video { transition: none; }
+  }
+</style>
+
+<script>
+  // Video diferido: póster y fuente solo al acercarse; reproduce en pantalla y pausa fuera.
+  // Con reduced-motion no se carga: queda la foto fija.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-lplan]').forEach((root) => {
+    const video = root.querySelector<HTMLVideoElement>('[data-lplan-video]');
+    const toggle = root.querySelector<HTMLButtonElement>('[data-lplan-toggle]');
+    const label = root.querySelector<HTMLElement>('[data-lplan-toggle-label]');
+    if (!video || reduce || !('IntersectionObserver' in window)) return;
+
+    let loaded = false;
+    let userPaused = false;
+    let inView = false;
+
+    const load = () => {
+      if (loaded) return;
+      loaded = true;
+      if (video.dataset.poster) video.poster = video.dataset.poster;
+      const source = document.createElement('source');
+      source.src = video.dataset.mp4 || '';
+      source.type = 'video/mp4';
+      video.appendChild(source);
+      video.load();
+      video.addEventListener('playing', () => video.classList.add('is-ready'), { once: true });
+      if (toggle) toggle.hidden = false;
+    };
+
+    const play = () => {
+      if (userPaused || !inView) return;
+      video.play().catch(() => {});
+    };
+
+    toggle?.addEventListener('click', () => {
+      userPaused = !userPaused;
+      toggle.setAttribute('aria-pressed', String(userPaused));
+      if (label) label.textContent = userPaused ? 'Reproducir video' : 'Pausar video';
+      if (userPaused) video.pause();
+      else play();
+    });
+
+    new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) load();
+      },
+      { rootMargin: '400px 0px' },
+    ).observe(root);
+
+    new IntersectionObserver((entries) => {
+      inView = entries.some((e) => e.isIntersecting);
+      if (inView) play();
+      else video.pause();
+    }).observe(root);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) video.pause();
+      else play();
+    });
+  });
+</script>

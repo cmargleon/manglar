@@ -19,19 +19,19 @@ interface Props {
   fabGap?: boolean;
   /** Atributos extra para la sección (p. ej. para que la barra de acción de la página se oculte aquí). */
   attrs?: Record<string, string>;
-  /** Variante compacta para la portada. */
+  /** Variante compacta para la portada. Ahí el ancla #planes es del plan de TikTok LIVE, que va primero. */
   home?: boolean;
 }
 const { no = '01', start = 'mercado-libre', fabGap = true, attrs = {}, home = false } = Astro.props;
 const channels = channelsFor(start);
 const first = planFor(1);
 ---
-<section class:list={['mlb', home ? 'section section--paper mlb--home' : 'mlx', { 'mlb--nofab': !fabGap }]} id="planes" aria-labelledby="mlb-title" {...attrs}>
+<section class:list={['mlb', home ? 'section section--paper mlb--home' : 'mlx', { 'mlb--nofab': !fabGap }]} id={home ? 'planes-marketplaces' : 'planes'} aria-labelledby="mlb-title" {...attrs}>
   {!home && <div class="mlx__grid" aria-hidden="true"></div>}
   <div class="container" data-mlb>
     {home ? (
       <header class="mlb__intro">
-        <h2 class="section-title" id="mlb-title">Planes de catálogo</h2>
+        <h2 class="section-title" id="mlb-title">Planes de Marketplaces</h2>
         <p>TikTok LIVE se cotiza aparte.</p>
       </header>
     ) : (

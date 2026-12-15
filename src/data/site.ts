@@ -308,6 +308,22 @@ export const liveService = {
   ],
 } as const;
 
+/** Plan de TikTok LIVE: se cobra por hora. El precio no se publica; depende del horario. */
+export const livePlan = {
+  name: 'Plan de TikTok LIVE',
+  billing: 'Se cobra por hora',
+  rate: 'El valor de la hora depende del horario.',
+  includes: 'Incluye presentador, guion, operación y análisis.',
+  hours: [
+    { value: 2, note: 'Mínimo' },
+    { value: 4, note: 'Ideal' },
+  ],
+  defaultHours: 4,
+} as const;
+
+export const liveHoursMessage = (hours: number) =>
+  `Hola, me interesa TikTok LIVE con Agencia Manglar. Quiero cotizar ${hours} horas.`;
+
 export const processSteps = [
   {
     title: 'Diagnóstico inicial',
@@ -387,7 +403,7 @@ const liveStartFaq: FaqItem = {
 
 const liveCostFaq: FaqItem = {
   question: '¿Cuánto cuesta la gestión de TikTok LIVE?',
-  answer: 'Depende de la frecuencia, la duración y los productos. Te damos la propuesta en el diagnóstico, que no tiene costo.',
+  answer: 'Se cobra por hora y el valor de la hora depende del horario. El mínimo son 2 horas y lo ideal son 4. Te damos la propuesta en el diagnóstico, que no tiene costo.',
 };
 
 const accountAccessFaq: FaqItem = {

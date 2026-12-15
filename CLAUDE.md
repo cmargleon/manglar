@@ -17,7 +17,7 @@ Reglas de contenido:
 - El blog es público (`BLOG_PUBLIC = true` en `src/lib/blog.ts`): se enlaza desde el menú (excepto en las landings de campaña), el footer, el sitemap y `llms.txt`. Cada artículo nuevo publicado (`draft: false`) se agrega a la sección «Guías» de `llms.txt`. Los artículos solo enlazan a otros artículos publicados. Cada artículo lleva `author` (obligatorio): Shel Amezcua (TikTok LIVE y TikTok Shop) o Claudio Guichard (SHEIN, Mercado Libre y fotografía).
 - Títulos de página (`<title>`) de máximo 60 caracteres, con sufijo «| Manglar». Las páginas de servicio pasan `breadcrumb` al Layout. El `lastmod` del sitemap sale del historial de git (`astro.config.mjs`).
 - No hay páginas de laboratorio en `src/pages/`; los componentes `lab-*` que quedan son los que usan las páginas reales.
-- La gestión de **TikTok LIVE**, servicio primario (sección `Live.astro`, página `/tiktok-live/`, contenido en `liveService` de `site.ts`) está disponible desde el inicio del servicio. No se publica precio de LIVE; el alcance se define en el diagnóstico. Manglar pone al presentador.
+- La gestión de **TikTok LIVE**, servicio primario (sección `Live.astro`, página `/tiktok-live/`, contenido en `liveService` de `site.ts`) está disponible desde el inicio del servicio. Se cobra por hora: mínimo 2 horas, ideal 4, y el valor de la hora depende del horario (`livePlan` en `site.ts`). No se publica precio de LIVE; el alcance se define en el diagnóstico. Manglar pone al presentador.
 
 ## Tech Stack
 
@@ -43,7 +43,7 @@ src/
 ├── layouts/Layout.astro       # <head>, SEO, JSON-LD, analítica opcional, header/footer
 ├── components/
 │   ├── Header.astro, Footer.astro, Logo.astro, Icon.astro, SectionHeader.astro
-│   └── sections/              # HeroWorld, Hero, Marketplaces, Problems, Services, ChannelPhone, ObjectChannelStudio, Live, Paths, Process, Gallery, Pricing, Faq, Contact, Benefits, CtaBand
+│   └── sections/              # HeroWorld, Hero, Marketplaces, Problems, Services, ChannelPhone, ObjectChannelStudio, Live, LivePlan (plan por hora, ancla #planes del home), Paths, Process, Gallery, Pricing, Faq, Contact, Benefits, CtaBand
 │                              # ChannelPhone (#como-funciona-visual): ropa → ficha en SHEIN/TikTok Shop/Mercado Libre, fotos manglar-sueter-basico-*
 ├── pages/
 │   ├── index.astro
