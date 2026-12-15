@@ -14,16 +14,16 @@ import botellaDeportiva from '../../../assets/images/manglar-galeria-botella-dep
 import tenisNegros from '../../../assets/images/manglar-galeria-tenis-negros-mujer.webp';
 import mochilaSkate from '../../../assets/images/manglar-galeria-mochila-skate-hombre.webp';
 import livePresentadora from '../../../assets/images/manglar-live-presentadora.webp';
-import sueterPrendaNegro from '../../../assets/images/manglar-sueter-basico-prenda-negro.webp';
-import sueterSheinNegro from '../../../assets/images/manglar-sueter-basico-shein-negro.webp';
-import sueterTiktokNegro from '../../../assets/images/manglar-sueter-basico-tiktok-negro-34.webp';
-import sueterPrendaCrema from '../../../assets/images/manglar-sueter-basico-prenda-crema.webp';
-import sueterMlCrema from '../../../assets/images/manglar-sueter-basico-ml-crema-34.webp';
-import termoReferencia from '../../../assets/images/manglar-termo-referencia.webp';
-import termoShein from '../../../assets/images/manglar-termo-shein-1.webp';
-import termoTiktok from '../../../assets/images/manglar-termo-tiktok-1.webp';
+import tapeteYoga from '../../../assets/images/manglar-galeria-tapete-yoga-mujer.webp';
+import skincareSerum from '../../../assets/images/manglar-skincare-serum-bano.webp';
+import prendaOliva from '../../../assets/images/manglar-sueter-basico-prenda-oliva.webp';
+import olivaLifestyle from '../../../assets/images/manglar-sueter-basico-oliva-lifestyle.webp';
+import olivaBlanco from '../../../assets/images/manglar-sueter-basico-oliva-fondo-blanco.webp';
+import prendaAzul from '../../../assets/images/manglar-sueter-basico-prenda-azul.webp';
+import azulLifestyle from '../../../assets/images/manglar-sueter-basico-azul-lifestyle.webp';
+import azulBlanco from '../../../assets/images/manglar-sueter-basico-azul-fondo-blanco.webp';
 
-export type Filter = 'moda' | 'hogar' | 'deporte' | 'live';
+export type Filter = 'moda' | 'hogar' | 'deporte' | 'belleza' | 'live';
 
 export interface WorkItem {
   id: string;
@@ -48,22 +48,24 @@ export const workItems: WorkItem[] = [
   { id: 'look-rosa', src: lookRosa, alt: 'Niña con blusa blanca sin mangas y falda a rayas rosas y blancas en un set de estudio rosa', category: 'Moda infantil', detail: 'Look completo en set', filter: 'moda' },
   { id: 'carrito', src: carritoOrganizador, alt: 'Carrito organizador negro de tres niveles con artículos de baño y lavandería en una habitación', category: 'Organización', detail: 'Ambientación de espacio', filter: 'hogar' },
   { id: 'sueter-negro', src: sueterNegro, alt: 'Mujer con suéter negro, jeans claros y bolsa color vino en una calle urbana', category: 'Moda femenina', detail: 'Exterior urbano', filter: 'moda' },
+  { id: 'yoga', src: tapeteYoga, alt: 'Mujer desenrollando un tapete de yoga rosa sobre piso de madera en un estudio con luz natural', category: 'Fitness', detail: 'Producto en uso', filter: 'deporte' },
+  { id: 'skincare', src: skincareSerum, alt: 'Mujer en bata frente a la cámara aplicándose sérum facial con gotero y mostrando el frasco', category: 'Cuidado de la piel', detail: 'Reseña frente a cámara', filter: 'belleza', video: '/videos/manglar-skincare-serum-bano.mp4' },
   { id: 'mochila', src: mochilaSkate, alt: 'Joven de espaldas con mochila negra y amarilla con bolsillo a cuadros, sosteniendo una patineta', category: 'Accesorios', detail: 'Estilo de vida urbano', filter: 'moda' },
 ];
 
 
-/** Antes / después: la foto que manda el cliente y la pieza que publicamos. */
-export interface Pair { id: string; original: WorkItem; final: WorkItem; channel: string }
-
+/** De la prenda a la ficha: la foto que manda el cliente y las piezas que publicamos
+ * (Nano Banana 2.1 en Runware, con la prenda como referencia; originales en _archivo/imagenes/galeria-runware-2026-12-14). */
 const ref = (id: string, src: ImageMetadata, alt: string): WorkItem => ({ id, src, alt, category: 'Foto de referencia', detail: 'La que nos mandas', filter: 'moda' });
-const fin = (id: string, src: ImageMetadata, alt: string, category: string, detail: string): WorkItem => ({ id, src, alt, category, detail, filter: 'moda' });
+const fin = (id: string, src: ImageMetadata, alt: string, detail: string): WorkItem => ({ id, src, alt, category: 'Suéter básico', detail, filter: 'moda' });
 
-export const pairs: Pair[] = [
-  { id: 'sueter-negro-shein', channel: 'Portada para SHEIN', original: ref('o-sueter-negro', sueterPrendaNegro, 'Suéter básico negro fotografiado extendido, como lo envía la marca'), final: fin('f-sueter-negro', sueterSheinNegro, 'Modelo con el suéter básico negro en foto de estudio para portada', 'Suéter básico', 'Portada de catálogo') },
-  { id: 'sueter-crema-ml', channel: 'Ficha para Mercado Libre', original: ref('o-sueter-crema', sueterPrendaCrema, 'Suéter básico crema fotografiado extendido, como lo envía la marca'), final: fin('f-sueter-crema', sueterMlCrema, 'Modelo con el suéter básico crema en foto de tres cuartos', 'Suéter básico', 'Foto de tres cuartos') },
-  { id: 'termo-shein', channel: 'Portada para SHEIN', original: ref('o-termo-1', termoReferencia, 'Botella térmica sola, foto de referencia del producto'), final: fin('f-termo-shein', termoShein, 'Botella térmica en escena de estilo de vida para portada', 'Botella térmica', 'Producto en contexto') },
-  { id: 'termo-tiktok', channel: 'Pieza para TikTok Shop', original: ref('o-termo-2', termoReferencia, 'Botella térmica sola, foto de referencia del producto'), final: fin('f-termo-tiktok', termoTiktok, 'Botella térmica en composición cuadrada para tienda en TikTok', 'Botella térmica', 'Formato cuadrado') },
-  { id: 'sueter-negro-tiktok', channel: 'Pieza para TikTok Shop', original: ref('o-sueter-negro-2', sueterPrendaNegro, 'Suéter básico negro fotografiado extendido, como lo envía la marca'), final: fin('f-sueter-negro-tt', sueterTiktokNegro, 'Modelo con el suéter básico negro en foto de tres cuartos', 'Suéter básico', 'Foto de tres cuartos') },
+export const processItems: WorkItem[] = [
+  ref('o-sueter-oliva', prendaOliva, 'Suéter básico oliva fotografiado extendido, como lo envía la marca'),
+  fin('f-oliva-lifestyle', olivaLifestyle, 'Modelo caminando por una calle arbolada con el suéter básico oliva, jeans claros y bolsa café', 'Estilo de vida en exterior'),
+  fin('f-oliva-blanco', olivaBlanco, 'Modelo de frente con el suéter básico oliva y pantalón crudo sobre fondo blanco', 'Fondo blanco para portada'),
+  ref('o-sueter-azul', prendaAzul, 'Suéter básico azul fotografiado extendido, como lo envía la marca'),
+  fin('f-azul-lifestyle', azulLifestyle, 'Modelo de pie frente a la terraza de un café con el suéter básico azul y falda blanca plisada', 'Estilo de vida en exterior'),
+  fin('f-azul-blanco', azulBlanco, 'Modelo de tres cuartos con el suéter básico azul y jeans claros sobre fondo blanco, toma cercana', 'Fondo blanco, toma cercana'),
 ];
 
 const byId = (id: string) => workItems.find((i) => i.id === id)!;
@@ -71,8 +73,9 @@ const byId = (id: string) => workItems.find((i) => i.id === id)!;
 /** Historias: cada una es una categoría con varias piezas (foto y video). */
 export const stories = [
   { id: 'live', title: 'TikTok LIVE', items: [byId('live')] },
-  { id: 'proceso', title: 'De la prenda a la ficha', items: [pairs[0].original, pairs[0].final, pairs[4].final, pairs[1].final] },
-  { id: 'moda', title: 'Moda', items: ['sueter-navideno', 'polo', 'look-rosa', 'sueter-negro', 'tenis'].map(byId) },
+  { id: 'proceso', title: 'De la prenda a la ficha', items: processItems },
+  { id: 'moda', title: 'Moda', items: ['sueter-navideno', 'polo', 'look-rosa', 'sueter-negro', 'tenis', 'mochila'].map(byId) },
+  { id: 'belleza', title: 'Belleza', items: [byId('skincare')] },
   { id: 'hogar', title: 'Hogar', items: ['prensa', 'vasos', 'carrito'].map(byId) },
-  { id: 'deporte', title: 'Deporte', items: ['mancuerna', 'botella', 'mochila'].map(byId) },
+  { id: 'deporte', title: 'Deporte', items: ['mancuerna', 'botella', 'yoga'].map(byId) },
 ];
