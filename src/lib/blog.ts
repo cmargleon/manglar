@@ -19,3 +19,7 @@ export const formatDate = (date: Date) => dateFormatter.format(date);
 
 /** Minutos de lectura aproximados (≈200 palabras por minuto). */
 export const readingTime = (body = '') => Math.max(1, Math.round(body.trim().split(/\s+/).length / 200));
+
+/** El blog aún no se enlaza desde el sitio ni va en el sitemap: mientras sea false, sus páginas llevan noindex.
+ * Al lanzarlo: poner true, quitar el filtro de /blog/ en astro.config.mjs y enlazarlo. */
+export const BLOG_PUBLIC = false;

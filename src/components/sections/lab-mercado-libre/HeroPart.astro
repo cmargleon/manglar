@@ -10,11 +10,12 @@ import { titleShort } from './data';
 interface Props { part: 'title' | 'more'; as?: 'h1' | 'h2'; small?: boolean }
 const { part, as: Tag = 'h2', small = false } = Astro.props;
 const page = marketplacePages['mercado-libre'];
+// El titular corto (móvil) se pinta por CSS desde data-*: así el encabezado solo contiene un titular en el HTML.
 const cut = page.title.indexOf(',');
 ---
 {part === 'title' && (
-  <Tag class:list={['mlx-ht', { 'mlx-ht--small': small }]}>
-    <span class="mlx-ht__short">{`${titleShort[0]} `}<span>{titleShort[1]}</span></span>
+  <Tag class:list={['mlx-ht', { 'mlx-ht--small': small }]} aria-label={page.title}>
+    <span class="mlx-ht__short" aria-hidden="true" data-a={`${titleShort[0]} `} data-b={titleShort[1]}></span>
     <span class="mlx-ht__full">{`${page.title.slice(0, cut + 1)} `}<span>{page.title.slice(cut + 1).trim()}</span></span>
   </Tag>
 )}
@@ -30,6 +31,8 @@ const cut = page.title.indexOf(',');
   .mlx-ht { font-size: 2rem; line-height: 1.08; letter-spacing: -0.035em; font-weight: 500; text-wrap: balance; }
   .mlx-ht--small { font-size: 1.625rem; line-height: 1.12; }
   .mlx-ht span span { color: var(--text-muted); }
+  .mlx-ht__short::before { content: attr(data-a); }
+  .mlx-ht__short::after { content: attr(data-b); color: var(--text-muted); }
   .mlx-ht__full { display: none; }
   .mlx-hmore { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
   .mlx-hmore p { color: var(--text-muted); font-size: 1rem; line-height: 1.6; text-wrap: pretty; }

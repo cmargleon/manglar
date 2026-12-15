@@ -167,14 +167,18 @@ const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
     </div>
 
     <div class="container hero-world__content" data-hero-fade>
-      <p class="hero-world__chapter hero-world__chapter--first"><span class="hero-world__chapter-num">01</span>{eyebrow}</p>
-      <h1 id="hero-world-title" class="hero-world__title">
-        {titleLines.map((line, i) => (
-          <>
-            {i > 0 && ' '}
-            <span class:list={[i === titleLines.length - 1 && 'is-live']}>{line}</span>
-          </>
-        ))}
+      {/* El H1 incluye la etiqueta («Agencia de TikTok LIVE en México») además del titular; el «01» va por CSS para no entrar al texto. */}
+      <h1 id="hero-world-title" class="hero-world__heading">
+        <span class="hero-world__chapter hero-world__chapter--first"><span class="hero-world__chapter-num" data-num="01" aria-hidden="true"></span>{eyebrow}</span>
+        {' '}
+        <span class="hero-world__title">
+          {titleLines.map((line, i) => (
+            <>
+              {i > 0 && ' '}
+              <span class:list={[i === titleLines.length - 1 && 'is-live']}>{line}</span>
+            </>
+          ))}
+        </span>
       </h1>
       <p class:list={['hero-world__subtitle', subtitleShort && 'hero-world__subtitle--long']}>{subtitle}</p>
       {subtitleShort && <p class="hero-world__subtitle hero-world__subtitle--short">{subtitleShort}</p>}

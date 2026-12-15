@@ -390,13 +390,6 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 
 /* ---------- Problemas ---------- */
 .problem-list { display: grid; gap: 0; border-top: 1px solid var(--line-strong); }
-.problem-item { display: grid; grid-template-columns: 48px 1fr; gap: 12px; padding: 28px 0; border-bottom: 1px solid var(--line); }
-.problem-item__n { font-family: var(--font-head); font-weight: 600; font-size: 0.75rem; letter-spacing: 0.14em; color: var(--text-faint); padding-top: 5px; }
-.problem-item h3 { font-size: 1.125rem; font-weight: 500; margin-bottom: 6px; }
-.problem-item p { color: var(--text-muted); font-size: 0.9375rem; }
-@media (min-width: 640px) {
-  .problem-list { grid-template-columns: 1fr 1fr; column-gap: 40px; }
-}
 
 /* ---------- Quién hace qué (reparto del trabajo) ---------- */
 .roles__foot {
@@ -513,7 +506,6 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   border-top: 1px solid var(--line);
   font-size: 0.8125rem; color: var(--text-muted); max-width: 860px;
 }
-.disclosure svg { flex: none; margin-top: 2px; color: var(--text-faint); }
 
 /* ---------- Precios ---------- */
 .pricing-grid { display: grid; gap: 1px; background: var(--line-strong); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); overflow: hidden; }
@@ -544,11 +536,6 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   .plan-base { grid-template-columns: 220px 1fr; align-items: start; gap: 40px; }
   .plan-base__list { grid-template-columns: repeat(4, 1fr); }
 }
-
-.pricing-notes { display: grid; gap: 16px; margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); }
-.pricing-notes li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.875rem; color: var(--text-muted); }
-.pricing-notes svg { flex: none; margin-top: 3px; color: var(--text-faint); }
-@media (min-width: 900px) { .pricing-notes { grid-template-columns: repeat(3, 1fr); gap: 40px; } }
 
 /* ---------- FAQ ---------- */
 .faq-list { border-top: 1px solid var(--ink); }
@@ -843,8 +830,6 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
 .live-mock-fig { width: 100%; max-width: 320px; margin: 0 auto; }
 .live-mock-fig figcaption { margin-top: 12px; text-align: center; font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); }
 @media (min-width: 1024px) { .process-list--4 { grid-template-columns: repeat(4, 1fr); } }
-.tag-list { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; }
-.tag-list .tag { padding: 8px 16px; font-size: 0.75rem; }
 
 /* ---------- Blog ---------- */
 .blog { padding-top: clamp(48px, 7vw, 96px); }
@@ -899,7 +884,6 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
 .article__related ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
 .article__related a { color: var(--ink); text-decoration: none; font-family: var(--font-head); font-size: 1.125rem; }
 .article__related a:hover { color: var(--brand-tint); }
-
 
 /* ==========================================================================
    Dirección creativa: Estudio Editorial de Moda + Comercio Vivo
@@ -978,43 +962,6 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
 }
 .studio__head .section-lead { margin-top: 0; }
 
-.raw-card {
-  background: #f8f6f1;
-  border: 1px dashed rgba(18, 18, 22, 0.28);
-  border-radius: 14px;
-  padding: 14px;
-  transition: transform 0.35s var(--ease);
-}
-@media (min-width: 960px) {
-  .raw-card { transform: rotate(-1.5deg); }
-  .raw-card:hover { transform: rotate(0deg); }
-}
-.raw-card__frame {
-  position: relative; aspect-ratio: 4 / 5; overflow: hidden;
-  border-radius: 8px; background: #e8e2d7;
-}
-.raw-card__frame img {
-  width: 100%; height: 100%; object-fit: cover; object-position: center 22%;
-  filter: saturate(0.86) contrast(0.96);
-}
-.raw-card__corner {
-  position: absolute; width: 16px; height: 16px;
-  border-color: rgba(255, 255, 255, 0.85); border-style: solid; pointer-events: none;
-}
-.raw-card__corner--tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
-.raw-card__corner--tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
-.raw-card__corner--bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
-.raw-card__corner--br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
-.raw-card__stamp {
-  position: absolute; left: 10px; bottom: 10px;
-  padding: 4px 10px; border-radius: 999px;
-  background: rgba(18, 18, 22, 0.78); color: #fff;
-  font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
-}
-.raw-card__meta { padding-top: 12px; }
-.raw-card__meta strong { display: block; font-family: var(--font-head); font-size: 0.9375rem; color: var(--ink); }
-.raw-card__meta p { margin-top: 3px; font-size: 0.8125rem; color: var(--text-muted); line-height: 1.45; }
-
 .studio__value-bar {
   display: grid; gap: 20px; align-items: center;
   margin-top: 24px; padding: 24px clamp(20px, 3vw, 32px);
@@ -1031,7 +978,6 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
 }
 .studio__value-copy p { font-size: 0.975rem; color: #d9d9de; max-width: 660px; }
 
-
 /* ---------- Mejoras interactivas TikTok LIVE ---------- */
 .live { position: relative; overflow: hidden; isolation: isolate; }
 .live__glow {
@@ -1044,28 +990,6 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
 .live__cta-row .live__more { margin-top: 0; margin-left: 0; }
 
 .live-mock-fig { max-width: 400px; }
-.live-mock-controls {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  margin-bottom: 14px;
-}
-.live-mock-pills { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-.live-mock-pills::-webkit-scrollbar { display: none; }
-.live-pill {
-  padding: 5px 10px; border-radius: 999px; white-space: nowrap; flex: none;
-  border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.04);
-  color: var(--text-muted); font-family: var(--font-head); font-size: 0.7rem; font-weight: 600;
-  cursor: pointer; transition: all 0.2s var(--ease);
-}
-.live-pill:hover { color: #fff; border-color: rgba(255, 255, 255, 0.4); }
-.live-pill.is-active { background: var(--brand); border-color: var(--brand); color: #fff; }
-
-.live-mock-nav { display: flex; gap: 6px; flex: none; }
-.live-icon-btn {
-  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
-  border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.05);
-  color: #fff; cursor: pointer; transition: all 0.2s var(--ease);
-}
-.live-icon-btn:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 .live-mock {
   border-radius: 22px;
@@ -1111,7 +1035,6 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
 }
 .tt__card--pop { animation: tt-in 0.32s var(--ease); }
 
-
 /* ---------- ObjectChannelStudio: Objetos y reglas por marketplace ---------- */
 .text-accent-tint { color: var(--brand-tint); }
 
@@ -1137,17 +1060,13 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
 }
 .obj-studio__foot p { font-size: 0.95rem; color: var(--text-muted); max-width: 640px; }
 
-
 /* ---------- Variantes en superficie marfil (ObjectChannelStudio, ChannelPhone) ---------- */
-
 
 .paper-icon-btn {
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
   border: 1px solid var(--line-strong); background: #fff;
   color: var(--ink); cursor: pointer; transition: all 0.2s var(--ease);
 }
-.paper-icon-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
-
 
 /* ---------- Hero 3D (Three.js) ---------- */
 .hero-world__mobile { display: none; }
@@ -1207,6 +1126,8 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
 .hero-world__chapter { display: flex; align-items: center; gap: 14px; color: #fff; }
 .hero-world__stop .hero-world__chapter { margin-bottom: clamp(18px, 3vh, 28px); }
 .hero-world__chapter--first { margin-bottom: clamp(12px, 2.4vh, 22px); }
+.hero-world__heading { margin: 0; font: inherit; }
+.hero-world__chapter-num[data-num]::before { content: attr(data-num); }
 .hero-world__chapter-num { font-family: var(--font-anton), 'Anton', Impact, sans-serif; font-size: 1.5rem; font-weight: 400; letter-spacing: 0; line-height: 1; color: var(--brand-tint); padding-right: 14px; border-right: 1px solid rgba(255, 255, 255, 0.35); }
 .hero-world__stop-link { margin-top: clamp(20px, 3.4vh, 30px); pointer-events: auto; }
 .hero-world__channels { display: flex; flex-wrap: wrap; gap: 10px; margin: clamp(22px, 3.6vh, 34px) 0 0; padding: 0; list-style: none; }
@@ -1388,7 +1309,7 @@ body.menu-open .wa-fab { opacity: 0; pointer-events: none; }
     content: ''; position: absolute; z-index: -1; top: -150px; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
     background: linear-gradient(180deg, rgba(29, 6, 17, 0) 0, rgba(29, 6, 17, 0.82) 150px, #1d0611 58%); pointer-events: none;
   }
-  .hero-world__chapter--first { margin-bottom: 14px; }
+  .hero-world__chapter--first { margin-bottom: 14px; font-size: 0.6875rem; letter-spacing: 0.1em; white-space: nowrap; }
   .hero-world__title { font-size: clamp(3.75rem, 18.5vw, 7.5rem); }
   /* LIVE sólido: relleno blanco con el desfase rojo/cian, sin contorno hueco. */
   .hero-world__title .is-live {

@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
 import { site } from '../../data/site';
-import { getPublishedPosts, postPath, formatDate, readingTime } from '../../lib/blog';
+import { getPublishedPosts, postPath, formatDate, readingTime, BLOG_PUBLIC } from '../../lib/blog';
 
 const posts = await getPublishedPosts();
 const blogUrl = `${site.url}/blog/`;
@@ -26,9 +26,10 @@ const blogSchema = {
 ---
 
 <Layout
-  title="Blog: vender en SHEIN, Mercado Libre y TikTok Shop | Agencia Manglar"
+  title="Blog: vender en SHEIN, Mercado Libre y TikTok Shop | Manglar"
   description="Guías prácticas para fabricantes, distribuidores y marcas que venden en SHEIN, Mercado Libre y TikTok Shop: catálogos, fotografía de producto y TikTok LIVE."
   path="/blog/"
+  noindex={!BLOG_PUBLIC}
   nav="inner"
   schema={[blogSchema]}
 >

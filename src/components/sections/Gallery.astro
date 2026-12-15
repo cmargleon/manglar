@@ -22,7 +22,7 @@ import { stories } from './gallery-lab/items';
         <div class="gst__frame" data-gst-frame>
           {story.items.map((item, i) => (
             <div class:list={['gst__seg', i === 0 && 'is-on']} data-gst-seg data-video={item.video ? '1' : ''}>
-              <LabMedia item={item} sizes="(max-width: 767px) 86vw, 360px" class="gst__media" decorative={i > 0} eager={s === 0 && i === 0} />
+              <LabMedia item={item} sizes="(max-width: 767px) 86vw, 360px" class="gst__media" eager={s === 0 && i === 0} />
               <p class="gst__cap"><span>{item.category}</span>{item.detail}</p>
             </div>
           ))}

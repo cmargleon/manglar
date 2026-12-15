@@ -14,7 +14,8 @@ Reglas de contenido:
 - La IA solo se menciona como apoyo para imágenes, con aviso de revisión y transparencia hacia el cliente.
 - Nada de testimonios, métricas, logos de clientes, garantías de ventas ni afiliación con marketplaces.
 - El cliente puede comenzar con cualquier marketplace (SHEIN, Mercado Libre o TikTok Shop) y con 1, 2 o 3 al mismo tiempo. No decir «SHEIN primero» ni «desde el mes 2».
-- El blog existe pero aún no se enlaza desde ningún lado (ni menú, ni footer, ni sitemap, ni llms.txt).
+- El blog existe pero aún no se enlaza desde ningún lado (ni menú, ni footer, ni sitemap, ni llms.txt). Mientras `BLOG_PUBLIC` (`src/lib/blog.ts`) sea `false`, sus páginas llevan `noindex`.
+- Títulos de página (`<title>`) de máximo 60 caracteres, con sufijo «| Manglar». Las páginas de servicio pasan `breadcrumb` al Layout. El `lastmod` del sitemap sale del historial de git (`astro.config.mjs`).
 - No hay páginas de laboratorio en `src/pages/`; los componentes `lab-*` que quedan son los que usan las páginas reales.
 - La gestión de **TikTok LIVE**, servicio primario (sección `Live.astro`, página `/tiktok-live/`, contenido en `liveService` de `site.ts`) está disponible desde el inicio del servicio. No se publica precio de LIVE; el alcance se define en el diagnóstico. Manglar pone al presentador.
 

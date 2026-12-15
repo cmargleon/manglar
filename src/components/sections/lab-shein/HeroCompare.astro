@@ -11,8 +11,8 @@ const START = 56;
 const [first, ...others] = dress;
 const lazy = await Promise.all(
   others.map(async (v) => ({
-    before: (await getImage({ src: v.prenda, width: 750, format: 'webp', quality: 72 })).src,
-    after: (await getImage({ src: v.shein, width: 750, format: 'webp', quality: 72 })).src,
+    before: await getImage({ src: v.prenda, width: 750, format: 'webp', quality: 72 }),
+    after: await getImage({ src: v.shein, width: 750, format: 'webp', quality: 72 }),
   })),
 );
 const pic = { widths: [375, 750, 1100], sizes: '(min-width: 900px) 42vw, 100vw', formats: ['avif', 'webp'] as const, fallbackFormat: 'webp' as const, quality: 72 };
@@ -29,8 +29,8 @@ const pic = { widths: [375, 750, 1100], sizes: '(min-width: 900px) 42vw, 100vw',
       </div>
       {others.map((v, i) => (
         <div class="lsm-cmp__pair" data-pair={i + 1}>
-          <img data-src={lazy[i].before} alt="" decoding="async" />
-          <div class="lsm-cmp__after"><img data-src={lazy[i].after} alt="" decoding="async" /></div>
+          <img data-src={lazy[i].before.src} width={lazy[i].before.attributes.width} height={lazy[i].before.attributes.height} alt="" decoding="async" />
+          <div class="lsm-cmp__after"><img data-src={lazy[i].after.src} width={lazy[i].after.attributes.width} height={lazy[i].after.attributes.height} alt="" decoding="async" /></div>
         </div>
       ))}
       <span class="lsm-cmp__tag lsm-cmp__tag--after">Lo que publicamos</span>

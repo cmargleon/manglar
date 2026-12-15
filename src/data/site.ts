@@ -148,7 +148,7 @@ export const marketplacePages: Record<
   }
 > = {
   shein: {
-    seoTitle: 'Gestión de catálogo para vendedores SHEIN México | Agencia Manglar',
+    seoTitle: 'Gestión de catálogo para vendedores SHEIN México | Manglar',
     seoDescription:
       'Fotografía comercial, fichas de producto, publicación y mantenimiento de tu catálogo en SHEIN México. Servicio gestionado para fabricantes, distribuidores y marcas.',
     eyebrow: 'Marketplace · SHEIN',
@@ -171,7 +171,7 @@ export const marketplacePages: Record<
       'Cuéntanos qué vendes y en qué punto estás con SHEIN. Te contactamos para revisar contigo qué haría falta para operar tu catálogo.',
   },
   'mercado-libre': {
-    seoTitle: 'Vender en Mercado Libre México: fotos y fichas | Agencia Manglar',
+    seoTitle: 'Vender en Mercado Libre México: fotos y fichas | Manglar',
     seoDescription:
       'Vende en Mercado Libre México sin cargar a tu equipo: organizamos atributos, variantes, imágenes y publicaciones de tu catálogo. Diagnóstico sin costo.',
     eyebrow: 'Marketplace · Mercado Libre',
@@ -194,7 +194,7 @@ export const marketplacePages: Record<
       'Cuéntanos qué vendes y cómo está organizado tu catálogo. Te contactamos para revisar contigo cómo sumar Mercado Libre a tu operación.',
   },
   'tiktok-shop': {
-    seoTitle: 'Vender en TikTok Shop México: catálogo y tienda | Agencia Manglar',
+    seoTitle: 'Vender en TikTok Shop México: catálogo y tienda | Manglar',
     seoDescription:
       'Vende en TikTok Shop México sin cargar a tu equipo: preparamos fichas claras, imágenes consistentes y la publicación de tu catálogo. Diagnóstico sin costo.',
     eyebrow: 'Marketplace · TikTok Shop',

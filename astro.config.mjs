@@ -2,6 +2,27 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+import { execFileSync } from 'node:child_process';
+
+// lastmod del sitemap: fecha del último commit que tocó los archivos de cada página
+// (no la fecha del build, que cambiaría en cada publicación aunque la página no cambie).
+const shared = ['src/layouts', 'src/components/Header.astro', 'src/components/Footer.astro', 'src/data/site.ts'];
+const pageSources = {
+  '/': ['src/pages/index.astro', 'src/components/sections'],
+  '/tiktok-live/': ['src/pages/tiktok-live.astro', 'src/components/sections/lab-tiktok-live'],
+  '/gestion-shein/': ['src/pages/gestion-shein.astro', 'src/components/sections/lab-shein'],
+  '/vender-en-shein/': ['src/pages/vender-en-shein.astro', 'src/components/sections/gallery-lab', 'src/components/sections/Gallery.astro'],
+  '/mercado-libre/': ['src/pages/mercado-libre.astro', 'src/components/sections/lab-mercado-libre'],
+  '/tiktok-shop/': ['src/pages/tiktok-shop.astro', 'src/components/sections/lab-tiktok-shop'],
+};
+const lastCommitDate = (paths) => {
+  try {
+    const out = execFileSync('git', ['log', '-1', '--format=%cI', '--', ...paths], { encoding: 'utf8' }).trim();
+    return out || undefined;
+  } catch {
+    return undefined;
+  }
+};
 
 // https://astro.build/config
 export default defineConfig({
@@ -11,9 +32,13 @@ export default defineConfig({
     sitemap({
       // El aviso de privacidad se excluye mientras tenga datos legales pendientes (es noindex).
       // El blog se excluye mientras no se enlace desde el sitio.
-      // Sin lastmod/changefreq/priority: Google ignora changefreq/priority y un lastmod con la
-      // fecha de cada build le resta confianza al sitemap.
+      // Sin changefreq/priority (Google los ignora). lastmod sale del historial de git, ver arriba.
       filter: (page) => !page.includes('/aviso-de-privacidad') && !page.includes('/blog/'),
+      serialize(item) {
+        const sources = pageSources[new URL(item.url).pathname];
+        const lastmod = sources && lastCommitDate([...sources, ...shared]);
+        return lastmod ? { ...item, lastmod } : item;
+      },
       namespaces: { news: false, xhtml: false, image: false, video: false },
     }),
   ],

@@ -3,7 +3,7 @@ import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { site, whatsappLink } from '../../data/site';
-import { getPublishedPosts, postPath, formatDate, readingTime, type Post } from '../../lib/blog';
+import { getPublishedPosts, postPath, formatDate, readingTime, BLOG_PUBLIC, type Post } from '../../lib/blog';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -61,6 +61,7 @@ const breadcrumbSchema = {
   title={data.seoTitle ?? `${data.title} | Agencia Manglar`}
   description={data.description}
   path={path}
+  noindex={!BLOG_PUBLIC}
   nav="inner"
   ogType="article"
   ogImage={ogImage}
