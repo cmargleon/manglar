@@ -7,12 +7,13 @@ import LiveHeroStories from '../components/sections/lab-tiktok-live/LiveHeroStor
 import LiveRundownSwipe from '../components/sections/lab-tiktok-live/LiveRundownSwipe.astro';
 import LiveFaqChat from '../components/sections/lab-tiktok-live/LiveFaqChat.astro';
 import LiveCasting from '../components/sections/lab-tiktok-live/LiveCasting.astro';
+import RelatedGuides from '../components/sections/RelatedGuides.astro';
 
 ---
 
 <Layout
-  title="Live shopping en TikTok LIVE con presentador | Manglar"
-  description="Live shopping en TikTok para marcas en México: vendemos tus productos en vivo con estudio y presentador de nuestro equipo. Tú solo envías el producto."
+  title="Live shopping en TikTok LIVE para marcas | Manglar"
+  description="Live shopping en TikTok para marcas en México: vendemos tus productos en vivo desde nuestro estudio. Tú solo envías el producto."
   path="/tiktok-live/"
   breadcrumb="TikTok LIVE"
   ogImage="https://agenciamanglar.mx/og/tiktok-live.jpg"
@@ -26,6 +27,10 @@ import LiveCasting from '../components/sections/lab-tiktok-live/LiveCasting.astr
   <LiveHeroStories as="h1" />
   <LiveRundownSwipe />
   <LiveFaqChat items={liveFaqs} />
+  <RelatedGuides
+    title="Guías de live shopping en TikTok"
+    slugs={['que-es-el-live-shopping-en-tiktok', 'mejores-productos-para-vender-en-tiktok-live-shopping', 'como-hacer-un-live-en-tiktok-para-vender-ropa']}
+  />
 
   <LiveCasting />
 </Layout>

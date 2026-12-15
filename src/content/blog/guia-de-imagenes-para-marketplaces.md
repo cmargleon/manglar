@@ -1,7 +1,8 @@
 ---
 title: "Imágenes para marketplaces: SHEIN, Mercado Libre, TikTok Shop y Amazon"
-seoTitle: "Medidas de imágenes para marketplaces en México | Agencia Manglar"
+seoTitle: "Medidas de imágenes para marketplaces en México | Manglar"
 description: "Comparamos los requisitos de imagen de SHEIN, Mercado Libre, TikTok Shop y Amazon: fondo, foto de portada, proporción 1:1 o 3:4, tamaño y qué evitar."
+author: "Claudio Guichard"
 pubDate: 2026-12-02
 tags: [SHEIN, Mercado Libre, TikTok Shop, Amazon, fotografía de producto]
 draft: true

@@ -5,8 +5,8 @@ export const heroCopy = {
   eyebrow: 'Live shopping para marcas · TikTok Shop',
   title: 'Vendemos tus productos en vivo en TikTok Shop, con presentador incluido.',
   trackLabel: 'live_landing',
-  // TEXTO NUEVO A APROBAR: versión corta del titular y del lead para la primera pantalla del teléfono.
-  shortTitle: 'Vendemos tus productos en vivo, con presentador incluido.',
+  // Versión corta del titular (es el H1 de /tiktok-live/) y del lead para la primera pantalla del teléfono.
+  shortTitle: 'Live shopping en TikTok: vendemos tus productos en vivo.',
   shortLead: 'En TikTok Shop, con estudio y presentador de nuestro equipo. Tú solo envías el producto.',
 } as const;
 

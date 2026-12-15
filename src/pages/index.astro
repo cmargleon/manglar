@@ -43,7 +43,8 @@ const liveSchema = {
   '@type': 'Service',
   '@id': `${site.url}/#tiktok-live`,
   name: 'Gestión de TikTok LIVE',
-  serviceType: 'Producción y conducción de transmisiones de TikTok LIVE para ecommerce',
+  alternateName: ['Live shopping en TikTok', 'Live commerce'],
+  serviceType: 'Live shopping en TikTok LIVE para ecommerce',
   provider: { '@id': `${site.url}/#organization` },
   areaServed: { '@type': 'Country', name: 'México' },
   availableLanguage: 'es-MX',
@@ -53,8 +54,8 @@ const liveSchema = {
 ---
 
 <Layout
-  title="Agencia de TikTok LIVE y marketplaces en México | Manglar"
-  description="Agencia de TikTok LIVE en México: producimos tus transmisiones con presentador incluido y operamos tu catálogo en SHEIN, Mercado Libre y TikTok Shop."
+  title="Agencia de live shopping y marketplaces en México | Manglar"
+  description="Agencia de live shopping en México: vendemos tus productos en TikTok LIVE y operamos tu catálogo en SHEIN, Mercado Libre y TikTok Shop."
   path="/"
   ogImage="https://agenciamanglar.mx/og/inicio.jpg"
   ogImageAlt="Agencia Manglar: TikTok LIVE con presentador incluido y catálogo en marketplaces operado por nuestro equipo"
@@ -66,7 +67,7 @@ const liveSchema = {
     <Font cssVariable="--font-tiktok" />
   </Fragment>
   <HeroWorld
-    eyebrow="Agencia de TikTok LIVE en México"
+    eyebrow="Agencia de live shopping en TikTok · México"
     titleLines={['Tu TikTok', 'LIVE']}
     subtitle={liveService.lead}
     subtitleShort="Planeamos, producimos y conducimos tus sesiones de TikTok LIVE. Nuestro equipo pone al presentador."

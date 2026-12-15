@@ -43,7 +43,7 @@ Los eventos no incluyen datos personales.
 
 La landing ya genera los archivos principales para indexación:
 
-- `dist/index.html`, `dist/tiktok-live/index.html`, `dist/gestion-shein/index.html`, `dist/vender-en-shein/index.html`, `dist/mercado-libre/index.html`, `dist/tiktok-shop/index.html`, `dist/blog/` (sin enlaces ni sitemap por ahora), `dist/og/` (imágenes de vista previa; ver `docs/og-images/`)
+- `dist/index.html`, `dist/tiktok-live/index.html`, `dist/gestion-shein/index.html`, `dist/vender-en-shein/index.html`, `dist/mercado-libre/index.html`, `dist/tiktok-shop/index.html`, `dist/blog/` (enlazado desde menú y footer, incluido en el sitemap), `dist/og/` (imágenes de vista previa; ver `docs/og-images/`)
 - `dist/robots.txt`
 - `dist/sitemap-index.xml`
 - `dist/sitemap-0.xml`

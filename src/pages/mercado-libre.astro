@@ -8,6 +8,7 @@ import HeroStory from '../components/sections/lab-mercado-libre/HeroStory.astro'
 import IgniteText from '../components/sections/lab-shein/IgniteText.astro';
 import PhotoRules from '../components/sections/lab-shein/PhotoRules.astro';
 import PlanThumbBar from '../components/sections/lab-mercado-libre/PlanThumbBar.astro';
+import RelatedGuides from '../components/sections/RelatedGuides.astro';
 import { marketplacePages } from '../data/site';
 
 const id = 'mercado-libre';
@@ -29,6 +30,11 @@ const page = marketplacePages[id];
   <!-- Problema y demostración: mismas secciones que /gestion-shein/, con texto y reglas de Mercado Libre -->
   <IgniteText marketplace={id} />
   <PhotoRules marketplace={id} />
+
+  <RelatedGuides
+    title="Guías para vender en Mercado Libre"
+    slugs={['requisitos-para-vender-en-mercado-libre-mexico', 'medidas-y-formato-de-fotos-para-mercado-libre', 'fotos-de-producto-con-ia-para-marketplaces']}
+  />
 
   <PlanThumbBar no="01" start="mercado-libre" />
 </Layout>

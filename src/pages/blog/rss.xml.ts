@@ -7,9 +7,10 @@ export async function GET(context: APIContext) {
   const posts = await getPublishedPosts();
   return rss({
     title: `Blog de ${site.name}`,
-    description: 'Guías para operar catálogos en SHEIN, Mercado Libre y TikTok Shop.',
+    description: 'Guías para vender en TikTok LIVE y operar catálogos en SHEIN, Mercado Libre y TikTok Shop.',
     site: context.site ?? site.url,
     trailingSlash: true,
+    xmlns: { dc: 'http://purl.org/dc/elements/1.1/' },
     customData: '<language>es-MX</language>',
     items: posts.map((post) => ({
       title: post.data.title,
@@ -17,6 +18,7 @@ export async function GET(context: APIContext) {
       pubDate: post.data.pubDate,
       link: postPath(post),
       categories: post.data.tags,
+      customData: `<dc:creator>${post.data.author}</dc:creator>`,
     })),
   });
 }

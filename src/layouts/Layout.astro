@@ -71,7 +71,7 @@ const organizationSchema = {
   email: site.email,
   telephone: site.phoneDisplay,
   description:
-    'Empresa mexicana especializada en la gestión de transmisiones de TikTok LIVE con presentador incluido y en la externalización de la operación de catálogos para ecommerce en SHEIN, Mercado Libre y TikTok Shop.',
+    'Empresa mexicana especializada en live shopping en TikTok LIVE y en la externalización de la operación de catálogos para ecommerce en SHEIN, Mercado Libre y TikTok Shop.',
   sameAs: [site.social.tiktok, site.social.instagram],
   areaServed: { '@type': 'Country', name: 'México' },
   contactPoint: {
@@ -147,6 +147,7 @@ const structuredData = [organizationSchema, websiteSchema, webPage ? webPageSche
     <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <link rel="alternate" type="application/rss+xml" title="Blog de Agencia Manglar" href="/blog/rss.xml" />
     {googleSiteVerification && <meta name="google-site-verification" content={googleSiteVerification} />}
 
     <meta property="og:type" content={ogType} />

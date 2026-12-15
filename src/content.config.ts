@@ -9,8 +9,8 @@ const blog = defineCollection({
     z.object({
       /** Título del artículo (H1). Ideal: 50–65 caracteres con la palabra clave principal. */
       title: z.string().max(80),
-      /** Título SEO opcional para <title> si debe diferir del H1. */
-      seoTitle: z.string().max(70).optional(),
+      /** Título SEO para <title> (máx. 60 caracteres con «| Manglar»). Si falta, se usa «title | Manglar». */
+      seoTitle: z.string().max(60).optional(),
       /** Meta description: 120–160 caracteres. */
       description: z.string().min(70).max(170),
       pubDate: z.coerce.date(),
@@ -19,7 +19,8 @@ const blog = defineCollection({
       cover: image().optional(),
       coverAlt: z.string().optional(),
       tags: z.array(z.string()).default([]),
-      author: z.string().default('Equipo Agencia Manglar'),
+      /** Autor del artículo: una persona del equipo (va como Person en el JSON-LD). */
+      author: z.enum(['Shel Amezcua', 'Claudio Guichard']),
       /** Borradores: no se publican ni aparecen en el sitemap/RSS. */
       draft: z.boolean().default(false),
     }),

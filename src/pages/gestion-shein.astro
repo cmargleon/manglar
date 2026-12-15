@@ -7,6 +7,7 @@ import IgniteText from '../components/sections/lab-shein/IgniteText.astro';
 import PhotoRules from '../components/sections/lab-shein/PhotoRules.astro';
 import PlanThumbBar from '../components/sections/lab-mercado-libre/PlanThumbBar.astro';
 import Faq from '../components/sections/Faq.astro';
+import RelatedGuides from '../components/sections/RelatedGuides.astro';
 import { sheinFaqs } from '../data/site';
 ---
 
@@ -29,6 +30,11 @@ import { sheinFaqs } from '../data/site';
 
   <!-- Demostración -->
   <PhotoRules />
+
+  <RelatedGuides
+    title="Guías para vender en SHEIN"
+    slugs={['requisitos-para-vender-en-shein-mexico', 'reglas-de-imagenes-para-shein', 'como-preparar-tu-catalogo-para-vender-en-shein']}
+  />
 
   <!-- Planes: misma sección que /mercado-libre/, con SHEIN marcado de inicio -->
   <PlanThumbBar no="01" start="shein" />

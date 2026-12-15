@@ -3,6 +3,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 
 // lastmod del sitemap: fecha del último commit que tocó los archivos de cada página
 // (no la fecha del build, que cambiaría en cada publicación aunque la página no cambie).
@@ -23,6 +24,22 @@ const lastCommitDate = (paths) => {
     return undefined;
   }
 };
+// Artículos del blog: último commit de su .md; si aún no está en git, updatedDate o pubDate del frontmatter.
+const blogPostLastmod = (slug) => {
+  const file = `src/content/blog/${slug}.md`;
+  if (!existsSync(file)) return undefined;
+  const fromGit = lastCommitDate([file]);
+  if (fromGit) return fromGit;
+  const fm = readFileSync(file, 'utf8');
+  const date = fm.match(/^updatedDate:\s*["']?([\d-]+)/m)?.[1] ?? fm.match(/^pubDate:\s*["']?([\d-]+)/m)?.[1];
+  return date ? new Date(date).toISOString() : undefined;
+};
+const pageLastmod = (pathname) => {
+  if (pageSources[pathname]) return lastCommitDate([...pageSources[pathname], ...shared]);
+  if (pathname === '/blog/') return lastCommitDate(['src/content/blog', 'src/pages/blog', ...shared]);
+  const slug = pathname.match(/^\/blog\/([^/]+)\/$/)?.[1];
+  return slug ? blogPostLastmod(slug) : undefined;
+};
 
 // https://astro.build/config
 export default defineConfig({
@@ -31,12 +48,10 @@ export default defineConfig({
   integrations: [
     sitemap({
       // El aviso de privacidad se excluye mientras tenga datos legales pendientes (es noindex).
-      // El blog se excluye mientras no se enlace desde el sitio.
       // Sin changefreq/priority (Google los ignora). lastmod sale del historial de git, ver arriba.
-      filter: (page) => !page.includes('/aviso-de-privacidad') && !page.includes('/blog/'),
+      filter: (page) => !page.includes('/aviso-de-privacidad'),
       serialize(item) {
-        const sources = pageSources[new URL(item.url).pathname];
-        const lastmod = sources && lastCommitDate([...sources, ...shared]);
+        const lastmod = pageLastmod(new URL(item.url).pathname);
         return lastmod ? { ...item, lastmod } : item;
       },
       namespaces: { news: false, xhtml: false, image: false, video: false },
@@ -80,6 +95,12 @@ export default defineConfig({
       fallbacks: ['system-ui', 'sans-serif'],
     },
   ],
+  // Imágenes adaptables: genera srcset/sizes también para las imágenes de los artículos en Markdown
+  // (sin esto, un celular descarga la de 1200 px). Sin estilos propios: el diseño vive en global.css.
+  image: {
+    layout: 'constrained',
+    responsiveStyles: false,
+  },
   vite: {
     plugins: [tailwindcss()],
   },

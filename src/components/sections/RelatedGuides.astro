@@ -1,0 +1,55 @@
+---
+// Bloque «Guías relacionadas» para las páginas de servicio: enlaza artículos del blog por su slug,
+// en el orden dado. Solo muestra artículos publicados y no se pinta si el blog no es público.
+import { Image } from 'astro:assets';
+import SectionHeader from '../SectionHeader.astro';
+import { getPublishedPosts, postPath, readingTime, BLOG_PUBLIC } from '../../lib/blog';
+
+interface Props {
+  slugs: string[];
+  title?: string;
+  lead?: string;
+}
+
+const { slugs, title = 'Guías relacionadas', lead } = Astro.props;
+const all = await getPublishedPosts();
+const posts = BLOG_PUBLIC
+  ? slugs.map((slug) => all.find((post) => post.id === slug)).filter((post) => post !== undefined)
+  : [];
+---
+
+{posts.length > 0 && (
+  <section class="section related-guides" aria-labelledby="related-guides-title">
+    <div class="container">
+      <SectionHeader id="related-guides-title" eyebrow="Blog" title={title} lead={lead} />
+      <ul class="post-list">
+        {posts.map((post) => (
+          <li class="post-card" data-reveal>
+            <a href={postPath(post)} class="post-card__link" data-track="related_guide_click" data-track-label={post.id}>
+              {post.data.cover && (
+                <Image
+                  src={post.data.cover}
+                  alt={post.data.coverAlt ?? ''}
+                  widths={[400, 800]}
+                  sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw"
+                  class="post-card__img"
+                  loading="lazy"
+                />
+              )}
+              <p class="post-meta"><span>{readingTime(post.body)} min de lectura</span></p>
+              <h3 class="post-card__title">{post.data.title}</h3>
+              <p class="post-card__desc">{post.data.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="related-guides__more"><a href="/blog/">Ver todas las guías</a></p>
+    </div>
+  </section>
+)}
+
+<style>
+  .related-guides__more { margin-top: 40px; }
+  .related-guides__more a { color: var(--brand-tint); text-decoration: none; font-weight: 600; }
+  .related-guides__more a:hover { text-decoration: underline; }
+</style>

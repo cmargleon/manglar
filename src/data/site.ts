@@ -275,11 +275,11 @@ export const services = [
 
 /** Sección TikTok LIVE del home (servicio principal, sin precio publicado). */
 export const liveService = {
-  eyebrow: 'TikTok LIVE',
-  title: 'Transmisiones en vivo con estructura comercial.',
+  eyebrow: 'Live shopping en TikTok LIVE',
+  title: 'Live shopping con guion y estructura comercial.',
   lead: 'Planeamos, producimos y conducimos tus sesiones de TikTok LIVE. Nuestro equipo pone al presentador, prepara los productos y opera la transmisión de principio a fin.',
   cta: 'Quiero operar mi TikTok LIVE',
-  whatsappMessage: 'Hola, me interesa la gestión de TikTok LIVE con Agencia Manglar.',
+  whatsappMessage: 'Hola, me interesa el live shopping en TikTok LIVE con Agencia Manglar.',
   note: 'Disponible desde el inicio del servicio. El alcance y la frecuencia de las transmisiones se definen durante el diagnóstico.',
   highlights: [
     'Presentador de nuestro equipo incluido',

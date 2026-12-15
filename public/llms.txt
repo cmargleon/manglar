@@ -1,6 +1,6 @@
 # Agencia Manglar
 
-> Empresa mexicana que produce y conduce transmisiones de TikTok LIVE con presentador incluido para fabricantes, distribuidores, importadores y marcas. Su segundo servicio es la operación de catálogos ecommerce: fotografía comercial, organización de fichas, publicación y mantenimiento en SHEIN, Mercado Libre y TikTok Shop. Es un servicio gestionado por un equipo, no un software.
+> Empresa mexicana de live shopping: produce y conduce transmisiones de venta en TikTok LIVE para fabricantes, distribuidores, importadores y marcas. Su segundo servicio es la operación de catálogos ecommerce: fotografía comercial, organización de fichas, publicación y mantenimiento en SHEIN, Mercado Libre y TikTok Shop. Es un servicio gestionado por un equipo, no un software.
 
 - Servicio principal: gestión de transmisiones de TikTok LIVE (estrategia, presentador, operación y análisis), disponible desde el inicio del servicio. El cliente envía el producto físico; el alcance y el precio se definen en el diagnóstico.
 - Operación de catálogos: el cliente envía fotos de sus productos. Puede comenzar con cualquiera de los tres marketplaces, y con uno, dos o tres al mismo tiempo, según el plan contratado.
@@ -17,6 +17,22 @@
 - [Vender en SHEIN](https://agenciamanglar.mx/vender-en-shein/): para empresas que quieren comenzar en SHEIN México.
 - [Mercado Libre](https://agenciamanglar.mx/mercado-libre/): vender en Mercado Libre México: fotos y fichas.
 - [TikTok Shop](https://agenciamanglar.mx/tiktok-shop/): vender en TikTok Shop México: catálogo y tienda.
+- [Blog](https://agenciamanglar.mx/blog/): guías sobre live shopping, TikTok Shop y marketplaces en México.
+
+## Guías
+
+- [Qué es el live shopping en TikTok](https://agenciamanglar.mx/blog/que-es-el-live-shopping-en-tiktok/): cómo funciona la venta en vivo en TikTok LIVE y TikTok Shop en México.
+- [¿Cómo se puede vender en TikTok LIVE?](https://agenciamanglar.mx/blog/como-se-puede-vender-en-tiktok-live/): requisitos, documentos, envíos y opciones para marcas en México.
+- [Cómo hacer un live en TikTok para vender ropa](https://agenciamanglar.mx/blog/como-hacer-un-live-en-tiktok-para-vender-ropa/): preparación, set, guion por bloques y qué medir.
+- [Comisión de TikTok Shop México](https://agenciamanglar.mx/blog/comision-tiktok-shop-mexico/): comisión, tarifa por artículo, programa de envío y retenciones, con ejemplo de cálculo.
+- [Qué vender en TikTok LIVE](https://agenciamanglar.mx/blog/mejores-productos-para-vender-en-tiktok-live-shopping/): categorías y productos que funcionan en live shopping y cuáles evitar.
+- [Requisitos para vender en TikTok Shop México](https://agenciamanglar.mx/blog/requisitos-para-vender-en-tiktok-shop-mexico/): documentos, registro, aprobación, envíos y productos restringidos.
+- [Requisitos para vender en SHEIN México](https://agenciamanglar.mx/blog/requisitos-para-vender-en-shein-mexico/): documentos, modelos de operación, comisión y retenciones para marcas.
+- [Reglas de imágenes para SHEIN](https://agenciamanglar.mx/blog/reglas-de-imagenes-para-shein/): medidas, formato, portada, variantes y qué evitar.
+- [Requisitos para vender en Mercado Libre México como empresa](https://agenciamanglar.mx/blog/requisitos-para-vender-en-mercado-libre-mexico/): documentos, retenciones, tipos de publicación, envíos y permisos.
+- [Fotos para Mercado Libre: medidas y formato](https://agenciamanglar.mx/blog/medidas-y-formato-de-fotos-para-mercado-libre/): tamaño, formato, fondo y checklist de imágenes.
+- [Fotos de producto con IA para marketplaces](https://agenciamanglar.mx/blog/fotos-de-producto-con-ia-para-marketplaces/): qué sí y qué no al usar IA en fotos de producto, siempre desde una foto real y con revisión.
+- [Cómo preparar tu catálogo antes de vender en SHEIN](https://agenciamanglar.mx/blog/como-preparar-tu-catalogo-para-vender-en-shein/): lo que revisar antes de publicar en SHEIN México.
 
 ## Contacto
 

@@ -3,13 +3,13 @@ import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { site, whatsappLink } from '../../data/site';
-import { getPublishedPosts, postPath, formatDate, readingTime, BLOG_PUBLIC, type Post } from '../../lib/blog';
+import { getPublishedPosts, postPath, formatDate, readingTime, relatedPosts, BLOG_PUBLIC, type Post } from '../../lib/blog';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
-  return posts.map((post, i) => ({
+  return posts.map((post) => ({
     params: { slug: post.id },
-    props: { post, related: posts.filter((p) => p.id !== post.id).slice(0, 2) },
+    props: { post, related: relatedPosts(post, posts) },
   }));
 }
 
@@ -41,7 +41,7 @@ const articleSchema = {
   inLanguage: 'es-MX',
   keywords: data.tags.join(', ') || undefined,
   image: ogImage ?? `${site.url}/og-image.jpg`,
-  author: { '@type': 'Organization', name: data.author, url: `${site.url}/` },
+  author: { '@type': 'Person', name: data.author, worksFor: { '@id': `${site.url}/#organization` } },
   publisher: { '@id': `${site.url}/#organization` },
   isPartOf: { '@id': `${site.url}/blog/#blog` },
 };
@@ -58,7 +58,7 @@ const breadcrumbSchema = {
 ---
 
 <Layout
-  title={data.seoTitle ?? `${data.title} | Agencia Manglar`}
+  title={data.seoTitle ?? `${data.title} | Manglar`}
   description={data.description}
   path={path}
   noindex={!BLOG_PUBLIC}
@@ -85,7 +85,7 @@ const breadcrumbSchema = {
         <h1 class="article__title">{data.title}</h1>
         <p class="article__lead">{data.description}</p>
         <p class="post-meta">
-          <span>{data.author}</span>
+          <span>Por {data.author}</span>
           <span aria-hidden="true">·</span>
           <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
           {data.updatedDate && (
