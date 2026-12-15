@@ -1,10 +1,10 @@
 ---
 import Icon from './Icon.astro';
-import { whatsappLink } from '../data/site';
+import { whatsappLinkFor } from '../data/site';
 ---
 
 <a
-  href={whatsappLink()}
+  href={whatsappLinkFor(Astro.url.pathname)}
   target="_blank"
   rel="noopener noreferrer"
   class="wa-fab"

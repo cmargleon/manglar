@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
-import { marketplaces, marketplaceHref, whatsappLink } from '../data/site';
+import { marketplaceHref, whatsappLinkFor } from '../data/site';
 
 interface Props {
   mode?: 'home' | 'landing' | 'minimal' | 'inner';
@@ -25,14 +25,18 @@ const links =
         { href: `${prefix}#contacto`, label: 'Contacto' },
       ];
 
-// Las landings de campaña mantienen un menú enfocado, sin desplegable ni enlace a TikTok LIVE.
-// En el resto, TikTok LIVE (servicio primario) va primero, antes del desplegable de marketplaces.
-const showMarketplaces = mode !== 'landing';
-const liveLink = { href: '/tiktok-live/', label: 'TikTok LIVE' };
-const marketplaceLinks = marketplaces.map((m) => ({ href: marketplaceHref(m.id), label: m.name }));
+// Las landings de campaña mantienen un menú enfocado, sin el desplegable de servicios.
+// En el resto, «Servicios» abre el menú, con TikTok LIVE (servicio primario) en primer lugar.
+const showServices = mode !== 'landing';
+const serviceLinks = [
+  { href: '/tiktok-live/', label: 'TikTok LIVE' },
+  { href: marketplaceHref('tiktok-shop'), label: 'TikTok Shop' },
+  { href: marketplaceHref('shein'), label: 'SHEIN' },
+  { href: marketplaceHref('mercado-libre'), label: 'Mercado Libre' },
+];
 const currentPath = Astro.url.pathname;
 
-const ctaHref = whatsappLink();
+const ctaHref = whatsappLinkFor(Astro.url.pathname);
 ---
 
 <header class="site-header" data-header>
@@ -43,23 +47,20 @@ const ctaHref = whatsappLink();
 
     <nav class="site-header__nav" aria-label="Principal">
       <ul>
-        {showMarketplaces && (
-          <li><a href={liveLink.href} aria-current={currentPath === liveLink.href ? 'page' : undefined}>{liveLink.label}</a></li>
-        )}
-        {showMarketplaces && (
+        {showServices && (
           <li class="nav-dropdown" data-dropdown>
             <button
               class="nav-dropdown__toggle"
               type="button"
               aria-expanded="false"
-              aria-controls="menu-marketplaces"
+              aria-controls="menu-servicios"
               data-dropdown-toggle
             >
-              Marketplaces
+              Servicios
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
             </button>
-            <ul id="menu-marketplaces" class="nav-dropdown__menu" hidden data-dropdown-menu>
-              {marketplaceLinks.map((link) => (
+            <ul id="menu-servicios" class="nav-dropdown__menu" hidden data-dropdown-menu>
+              {serviceLinks.map((link) => (
                 <li>
                   <a href={link.href} aria-current={currentPath === link.href ? 'page' : undefined}>{link.label}</a>
                 </li>
@@ -93,14 +94,11 @@ const ctaHref = whatsappLink();
 
   <div id="menu-movil" class="mobile-menu" hidden data-menu>
     <nav aria-label="Menú móvil" class="container">
-      {showMarketplaces && (
+      {showServices && (
         <>
-          <ul>
-            <li><a href={liveLink.href} data-menu-link aria-current={currentPath === liveLink.href ? 'page' : undefined}>{liveLink.label}</a></li>
-          </ul>
-          <p class="mobile-menu__group">Marketplaces</p>
+          <p class="mobile-menu__group">Servicios</p>
           <ul class="mobile-menu__sub">
-            {marketplaceLinks.map((link) => (
+            {serviceLinks.map((link) => (
               <li>
                 <a href={link.href} data-menu-link aria-current={currentPath === link.href ? 'page' : undefined}>{link.label}</a>
               </li>
@@ -148,7 +146,7 @@ const ctaHref = whatsappLink();
   });
   window.matchMedia('(min-width: 960px)').addEventListener('change', (e) => e.matches && setOpen(false));
 
-  // Desplegable de marketplaces (escritorio): clic, teclado y hover con puntero fino.
+  // Desplegable de servicios (escritorio): clic, teclado y hover con puntero fino.
   const dropdown = document.querySelector<HTMLElement>('[data-dropdown]');
   const ddToggle = dropdown?.querySelector<HTMLButtonElement>('[data-dropdown-toggle]');
   const ddMenu = dropdown?.querySelector<HTMLElement>('[data-dropdown-menu]');

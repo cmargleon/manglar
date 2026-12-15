@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFab from '../components/WhatsAppFab.astro';
 import { Font } from 'astro:assets';
+import { authorNames, authorRef } from '../data/authors';
 import { site, faqText, type FaqItem } from '../data/site';
 
 interface Props {
@@ -28,6 +29,8 @@ interface Props {
   webPage?: boolean;
   /** Nombre corto de la página: genera BreadcrumbList «Inicio › nombre» (páginas de servicio). */
   breadcrumb?: string;
+  /** Servicio que describe la página: genera el schema Service con Agencia Manglar como proveedor. */
+  service?: { name: string; serviceType: string };
 }
 
 const {
@@ -45,6 +48,7 @@ const {
   ogType = 'website',
   webPage = true,
   breadcrumb,
+  service,
 } = Astro.props;
 
 const canonicalHref = new URL(path, `${site.url}/`).href;
@@ -73,6 +77,7 @@ const organizationSchema = {
   description:
     'Empresa mexicana especializada en live shopping en TikTok LIVE y en la externalización de la operación de catálogos para ecommerce en SHEIN, Mercado Libre y TikTok Shop.',
   sameAs: [site.social.tiktok, site.social.instagram],
+  founder: authorNames.map(authorRef),
   areaServed: { '@type': 'Country', name: 'México' },
   contactPoint: {
     '@type': 'ContactPoint',
@@ -131,7 +136,23 @@ const breadcrumbSchema = breadcrumb
     }
   : undefined;
 
-const structuredData = [organizationSchema, websiteSchema, webPage ? webPageSchema : undefined, breadcrumbSchema, ...schema, faqSchema].filter(Boolean);
+const pageServiceSchema = service
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      '@id': `${canonicalHref}#servicio`,
+      name: service.name,
+      serviceType: service.serviceType,
+      description,
+      url: canonicalHref,
+      image: ogImage,
+      provider: { '@id': `${site.url}/#organization` },
+      areaServed: { '@type': 'Country', name: 'México' },
+      availableLanguage: 'es-MX',
+    }
+  : undefined;
+
+const structuredData = [organizationSchema, websiteSchema, webPage ? webPageSchema : undefined, breadcrumbSchema, pageServiceSchema, ...schema, faqSchema].filter(Boolean);
 ---
 
 <!doctype html>

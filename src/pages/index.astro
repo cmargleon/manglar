@@ -3,6 +3,7 @@ import { Font } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import HeroWorld from '../components/sections/HeroWorld.astro';
 import MarqueeStrip from '../components/sections/MarqueeStrip.astro';
+import Live from '../components/sections/Live.astro';
 import ChannelPhone from '../components/sections/ChannelPhone.astro';
 import Problems from '../components/sections/Problems.astro';
 import Gallery from '../components/sections/Gallery.astro';
@@ -22,7 +23,7 @@ const serviceSchema = {
   areaServed: { '@type': 'Country', name: 'México' },
   availableLanguage: 'es-MX',
   description:
-    'Fotografía comercial y optimización de catálogos, operación y diseño de tienda, gestión de campañas y promociones, y expansión a nuevos marketplaces: SHEIN, Mercado Libre y TikTok Shop. La gestión de TikTok LIVE se ofrece como un servicio aparte.',
+    'Fotografía comercial y optimización de catálogos, operación y diseño de tienda, gestión de campañas y promociones, y expansión a nuevos marketplaces: SHEIN, Mercado Libre y TikTok Shop.',
   offers: plans.filter((plan) => plan.price).map((plan) => ({
     '@type': 'Offer',
     name: `Plan ${plan.name}`,
@@ -75,6 +76,7 @@ const liveSchema = {
     primaryHref={whatsappLink(liveService.whatsappMessage)}
     secondaryLabel="Cómo funciona el servicio"
     secondaryHref="/tiktok-live/"
+    skipHref="#live-shopping"
     trackLabel="hero_home_live"
     pillarsLabel="Qué incluye la gestión de TikTok LIVE"
     pillars={[
@@ -85,14 +87,12 @@ const liveSchema = {
     ]}
   />
   <MarqueeStrip />
+  <Live id="live-shopping" showMoreLink showPhases={false} />
   <ChannelPhone />
   <Problems />
   <Gallery />
   <LivePlan />
   <PlanThumbBar start="shein" home />
   <Faq items={faqs} />
-  <Contact
-    title="¿Qué quieres vender?"
-    lead="Revisamos tu catálogo y te orientamos sobre TikTok LIVE, marketplaces o ambos."
-  />
+  <Contact />
 </Layout>

@@ -14,6 +14,7 @@ const pageSources = {
   '/gestion-shein/': ['src/pages/gestion-shein.astro', 'src/components/sections/lab-shein'],
   '/vender-en-shein/': ['src/pages/vender-en-shein.astro', 'src/components/sections/gallery-lab', 'src/components/sections/Gallery.astro'],
   '/mercado-libre/': ['src/pages/mercado-libre.astro', 'src/components/sections/lab-mercado-libre'],
+  '/nosotros/': ['src/pages/nosotros.astro', 'src/data/authors.ts'],
   '/tiktok-shop/': ['src/pages/tiktok-shop.astro', 'src/components/sections/lab-tiktok-shop'],
 };
 const lastCommitDate = (paths) => {

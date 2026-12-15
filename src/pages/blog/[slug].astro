@@ -3,6 +3,7 @@ import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { site, whatsappLink } from '../../data/site';
+import { authors, authorPath, authorRef } from '../../data/authors';
 import { getPublishedPosts, postPath, formatDate, readingTime, relatedPosts, BLOG_PUBLIC, type Post } from '../../lib/blog';
 
 export async function getStaticPaths() {
@@ -41,7 +42,7 @@ const articleSchema = {
   inLanguage: 'es-MX',
   keywords: data.tags.join(', ') || undefined,
   image: ogImage ?? `${site.url}/og-image.jpg`,
-  author: { '@type': 'Person', name: data.author, worksFor: { '@id': `${site.url}/#organization` } },
+  author: { ...authorRef(data.author), worksFor: { '@id': `${site.url}/#organization` } },
   publisher: { '@id': `${site.url}/#organization` },
   isPartOf: { '@id': `${site.url}/blog/#blog` },
 };
@@ -85,7 +86,7 @@ const breadcrumbSchema = {
         <h1 class="article__title">{data.title}</h1>
         <p class="article__lead">{data.description}</p>
         <p class="post-meta">
-          <span>Por {data.author}</span>
+          <span>Por <a class="article__author-link" href={authorPath(data.author)} rel="author">{data.author}</a></span>
           <span aria-hidden="true">·</span>
           <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
           {data.updatedDate && (
@@ -114,6 +115,11 @@ const breadcrumbSchema = {
       <div class="prose">
         <Content />
       </div>
+
+      <section class="article__author" aria-label="Sobre quien escribe">
+        <p class="article__author-name">{data.author}</p>
+        <p>Parte del equipo fundador de Agencia Manglar. {authors[data.author].bio} <a href={authorPath(data.author)}>Ver perfil</a></p>
+      </section>
 
       <aside class="article__cta">
         <p class="article__cta-title">¿Quieres que operemos tu catálogo?</p>

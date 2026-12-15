@@ -1,0 +1,69 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import { site } from '../data/site';
+import { authors, authorNames, authorRef } from '../data/authors';
+import { getPublishedPosts, postPath } from '../lib/blog';
+
+const posts = await getPublishedPosts();
+const founders = authorNames.map((name) => ({
+  name,
+  ...authors[name],
+  posts: posts.filter((p) => p.data.author === name),
+}));
+
+const url = `${site.url}/nosotros/`;
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: `Quiénes somos | ${site.name}`,
+    inLanguage: 'es-MX',
+    isPartOf: { '@id': `${site.url}/#website` },
+    about: { '@id': `${site.url}/#organization` },
+  },
+  ...authorNames.map((name) => ({
+    '@context': 'https://schema.org',
+    ...authorRef(name),
+    description: authors[name].bio,
+    knowsAbout: authors[name].knowsAbout,
+    worksFor: { '@id': `${site.url}/#organization` },
+  })),
+];
+---
+
+<Layout
+  title="Quiénes somos: el equipo fundador | Manglar"
+  description="Conoce a Shel Amezcua y Claudio Guichard, fundadores de Agencia Manglar: live shopping en TikTok LIVE y gestión de catálogos en marketplaces en México."
+  path="/nosotros/"
+  breadcrumb="Nosotros"
+  nav="inner"
+  webPage={false}
+  schema={schema}
+>
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        as="h1"
+        eyebrow="Nosotros"
+        title="Quiénes están detrás de Manglar."
+        lead="Agencia Manglar es una empresa mexicana. Producimos y conducimos transmisiones de TikTok LIVE, y operamos catálogos en SHEIN, Mercado Libre y TikTok Shop para marcas, fabricantes, distribuidores e importadores."
+      />
+      <div class="founders">
+        {founders.map((f) => (
+          <article class="founder" id={f.id}>
+            <p class="founder__role">Equipo fundador · {f.topics}</p>
+            <h2 class="founder__name">{f.name}</h2>
+            <p class="founder__bio">{f.bio}</p>
+            <h3 class="founder__guides">Guías publicadas</h3>
+            <ul>
+              {f.posts.map((p) => <li><a href={postPath(p)}>{p.data.title}</a></li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

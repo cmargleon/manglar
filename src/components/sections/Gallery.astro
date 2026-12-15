@@ -89,7 +89,13 @@ import { stories } from './gallery-lab/items';
     // historias a la derecha de la activa (y a la izquierda al retroceder).
     const n = state.length;
     const domIndex = (s: number) => [...rail.children].indexOf(state[s].el);
-    const shift = (el: Element) => (el as HTMLElement).offsetWidth + (parseFloat(getComputedStyle(rail).columnGap) || 0);
+    // Al reordenar, la historia activa debe quedar donde estaba. Se fija su posición
+    // relativa en lugar de sumar anchos, porque el navegador puede reanclar por su cuenta.
+    const keepAnchor = () => {
+      const el = state[active].el;
+      const rel = el.offsetLeft - rail.scrollLeft;
+      return () => { rail.scrollLeft = el.offsetLeft - rel; };
+    };
     // Mueve historias del inicio al final hasta que, con `s` alineada al inicio,
     // haya historias cubriendo todo el ancho visible y una más.
     const rotateForward = (s = active) => {
@@ -98,25 +104,43 @@ import { stories } from './gallery-lab/items';
         const lastEl = rail.lastElementChild as HTMLElement;
         return lastEl.offsetLeft + lastEl.offsetWidth - target.offsetLeft < rail.clientWidth + target.offsetWidth;
       };
+      const anchor = keepAnchor();
       let guard = n;
+      let moved = false;
       while (guard-- > 0 && domIndex(s) > 0 && need()) {
         const first = rail.firstElementChild!;
         if (first === state[active].el) break;
-        const w = shift(first);
         rail.append(first);
-        rail.scrollLeft -= w;
+        moved = true;
       }
+      if (moved) anchor();
     };
     const rotateBackward = () => {
       if (domIndex(active) > 0) return;
-      const lastEl = rail.lastElementChild!;
-      rail.prepend(lastEl);
-      rail.scrollLeft += shift(lastEl);
+      const anchor = keepAnchor();
+      rail.prepend(rail.lastElementChild!);
+      anchor();
     };
 
+    // scroll-snap-stop: always impide que un desplazamiento suave salte historias
+    // intermedias; se suspende el anclaje mientras dura el desplazamiento programado.
+    let snapTimer = 0;
+    let goal = -1;
+    const restoreSnap = () => {
+      window.clearTimeout(snapTimer);
+      goal = -1;
+      rail.style.scrollSnapType = '';
+    };
+    rail.addEventListener('scrollend', () => {
+      if (goal >= 0 && Math.abs(rail.scrollLeft - goal) < 2) restoreSnap();
+    });
     const goStory = (s: number) => {
       const el = state[s].el;
-      rail.scrollTo({ left: el.offsetLeft - padStart(), behavior: 'smooth' });
+      goal = Math.min(el.offsetLeft - padStart(), rail.scrollWidth - rail.clientWidth);
+      rail.style.scrollSnapType = 'none';
+      window.clearTimeout(snapTimer);
+      snapTimer = window.setTimeout(restoreSnap, 1200);
+      rail.scrollTo({ left: goal, behavior: 'smooth' });
     };
 
     const next = () => {
@@ -211,7 +235,7 @@ import { stories } from './gallery-lab/items';
       const tap = (dir: 1 | -1) => (e: MouseEvent) => {
         const short = performance.now() - downAt < 260 && Math.abs(e.clientX - sx) < 10;
         if (e.detail !== 0 && !short) return; // fue pausa o arrastre
-        if (s !== active) { goStory(s); return; }
+        if (s !== active) { rotateForward(s); goStory(s); return; }
         dir === 1 ? next() : prev();
       };
       el.querySelector('[data-gst-next]')!.addEventListener('click', tap(1));
@@ -238,12 +262,16 @@ import { stories } from './gallery-lab/items';
     /* Inicio alineado con el contenedor; el carrusel es infinito (ver script) */
     .gst__rail {
       --gst-start: calc(max(0px, (100vw - var(--container)) / 2) + var(--gutter));
-      gap: 24px; padding-inline: var(--gst-start) var(--gutter);
+      /* Margen final: cualquier historia visible puede alinearse al inicio al tocarla */
+      gap: 24px; padding-inline: var(--gst-start) max(var(--gutter), calc(100% - var(--gst-start) - 360px));
       scroll-padding-inline: var(--gst-start) 0;
     }
     .gst__story { width: 360px; }
-    .gst__story:not(.is-active) { opacity: 0.45; transform: scale(0.9); }
-    .gst__story { transition: opacity 0.4s var(--ease), transform 0.5s var(--ease); }
+    /* La escala va en el marco, no en la historia: así el punto de anclaje coincide con su borde */
+    .gst__story:not(.is-active) { opacity: 0.45; }
+    .gst__story:not(.is-active) .gst__frame { transform: scale(0.9); }
+    .gst__story { transition: opacity 0.4s var(--ease); }
+    .gst__frame { transition: transform 0.5s var(--ease); }
   }
 
   .gst__frame {

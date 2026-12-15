@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { site, whatsappLink } from '../data/site';
+import { site, whatsappLinkFor } from '../data/site';
 
 const year = new Date().getFullYear();
 ---
@@ -45,10 +45,11 @@ const year = new Date().getFullYear();
           </a>
         </li>
         <li>
-          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" data-track-label="footer">
+          <a href={whatsappLinkFor(Astro.url.pathname)} target="_blank" rel="noopener noreferrer" data-track-label="footer">
             <Icon name="whatsapp" size={16} />WhatsApp {site.phoneDisplay}
           </a>
         </li>
+        <li><a href="/nosotros/">Nosotros</a></li>
         <li><a href="/#preguntas">Preguntas frecuentes</a></li>
       </ul>
     </div>

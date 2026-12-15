@@ -1,27 +1,28 @@
 ---
-// Hero «Historias»: cuatro pantallas que avanzan solas o con un toque (derecha avanza, izquierda regresa,
-// mantener presionado pausa). El CTA queda fijo abajo en las cuatro, fuera de las zonas de toque.
-// ≥900px las cuatro se ven a la vez como tarjetas 9:16; la activa es más ancha.
+// Hero «Historias»: tres pantallas con video que avanzan solas o con un toque (derecha avanza, izquierda regresa,
+// mantener presionado pausa). El CTA queda fijo abajo en todas, fuera de las zonas de toque.
+// ≥900px se ven todas a la vez como tarjetas 9:16; la activa es más ancha y es la única que reproduce su video.
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Icon from '../../Icon.astro';
-import LsVideo from './LsVideo.astro';
 import './screen.css';
 import { liveService, whatsappLink } from '../../../data/site';
 import { heroCopy } from './data';
 import imgPresenter from '../../../assets/images/manglar-live-presentadora.webp';
-import imgProduct from '../../../assets/images/manglar-galeria-sueter-navideno-mujer.webp';
-import imgChannels from '../../../assets/images/manglar-roles-canales.webp';
+import imgLabial from '../../../assets/images/manglar-labial-tiktok-live.webp';
+import imgSkincare from '../../../assets/images/manglar-skincare-serum-bano.webp';
 
 interface Props { as?: 'h1' | 'h2' }
 const { as: Tag = 'h2' } = Astro.props;
 
-const bg = async (src: ImageMetadata) => (await getImage({ src, width: 480, format: 'webp', quality: 68 })).src;
+const poster = async (src: ImageMetadata) => (await getImage({ src, width: 480, format: 'webp', quality: 70 })).src;
+// En el titular, «productos» va en el tinte rosa de la marca.
+const [leadBefore, leadAfter] = heroCopy.shortTitle.split('productos');
+// Cada historia lleva su video (5 s, igual que la barra); el póster se ve mientras carga o sin movimiento.
 const stories = [
-  { kind: 'video' as const, text: heroCopy.shortTitle, sub: heroCopy.shortLead },
-  { kind: 'img' as const, img: await bg(imgPresenter), pos: 'center 12%', text: liveService.highlights[0], sub: 'Tu empresa no necesita poner a nadie frente a la cámara.' },
-  { kind: 'img' as const, img: await bg(imgProduct), pos: 'center 30%', text: liveService.highlights[1], sub: 'Puedes comenzar con TikTok LIVE desde el primer mes del servicio.' },
-  { kind: 'img' as const, img: await bg(imgChannels), pos: 'center 60%', text: liveService.highlights[2], sub: 'Revisamos cada transmisión y ajustamos guion, productos y promociones para la siguiente.' },
+  { poster: await poster(imgPresenter), video: '/videos/manglar-live-mobile.mp4', pos: 'center 22%', text: heroCopy.shortTitle, sub: heroCopy.shortLead },
+  { poster: await poster(imgLabial), video: '/videos/manglar-labial-tiktok-live.mp4', pos: 'center 30%', text: liveService.highlights[0], sub: 'Tu empresa no necesita poner a nadie frente a la cámara.' },
+  { poster: await poster(imgSkincare), video: '/videos/manglar-skincare-serum-bano.mp4', pos: 'center 25%', text: liveService.highlights[2], sub: 'Revisamos cada transmisión y ajustamos guion, productos y promociones para la siguiente.' },
 ];
 ---
 
@@ -35,12 +36,13 @@ const stories = [
     <ul class="hs__list" role="list">
       {stories.map((s, i) => (
         <li class:list={['hs__story', i === 0 && 'is-active']} data-hs-story>
-          {s.kind === 'video'
-            ? <LsVideo eager={false} />
-            : <div class="ls-media"><img src={s.img} alt="" width="480" height="640" loading="lazy" decoding="async" style={`object-position:${s.pos}`} /></div>}
+          <div class="ls-media hs__media" style={`--poster:url(${s.poster})`}>
+            <img src={s.poster} alt="" width="480" height="853" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" style={`object-position:${s.pos}`} />
+            <video muted loop playsinline preload="none" data-hs-video data-src={s.video} aria-hidden="true" tabindex="-1" style={`object-position:${s.pos}`}></video>
+          </div>
           <div class="hs__copy">
             {i === 0
-              ? <Tag id="hs-title" class="hs__title hs__title--lead">{s.text}</Tag>
+              ? <Tag id="hs-title" class="hs__title hs__title--lead">{leadBefore}<em class="hs__hl">productos</em>{leadAfter}</Tag>
               : <p class="hs__title">{s.text}</p>}
             <p class="hs__sub">{s.sub}</p>
           </div>
@@ -68,18 +70,35 @@ const stories = [
 </section>
 
 <script>
-  import { motionOk, whileVisible, initVideos } from './lab';
-
-  initVideos();
+  import { motionOk, whileVisible } from './lab';
 
   document.querySelectorAll<HTMLElement>('[data-hs]').forEach((root) => {
     const stories = [...root.querySelectorAll<HTMLElement>('[data-hs-story]')];
     const bars = [...root.querySelectorAll<HTMLElement>('[data-hs-bar]')];
     const count = root.querySelector<HTMLElement>('[data-hs-count]')!;
+    const videos = stories.map((s) => s.querySelector<HTMLVideoElement>('[data-hs-video]'));
     const auto = motionOk();
     let idx = 0;
     let downAt = 0;
     let held = false;
+    let onScreen = false;
+
+    // Solo suena (sin audio) el video de la historia activa, y solo si la sección está a la vista.
+    const syncVideos = () => {
+      if (!auto) return;
+      videos.forEach((v, k) => {
+        if (!v) return;
+        const play = k === idx && onScreen && !document.hidden;
+        if (!play) { if (!v.paused) v.pause(); return; }
+        if (!v.dataset.loaded) {
+          v.dataset.loaded = '1';
+          v.src = v.dataset.src!;
+          v.addEventListener('playing', () => v.classList.add('is-playing'), { once: true });
+        }
+        v.currentTime = 0;
+        v.play().catch(() => {});
+      });
+    };
 
     const show = (i: number) => {
       idx = (i + stories.length) % stories.length;
@@ -91,13 +110,19 @@ const stories = [
       void bars[idx].offsetWidth; // reinicia la animación de la barra
       bars[idx].classList.add('is-active');
       count.textContent = String(idx + 1);
+      syncVideos();
     };
 
     if (auto) {
       root.classList.add('hs--auto');
       // Cada barra dura 5 s; al terminar pasa a la siguiente historia
       bars.forEach((b) => b.firstElementChild!.addEventListener('animationend', () => show(idx + 1)));
-      whileVisible(root, (visible) => root.classList.toggle('is-paused', !visible), 0.5);
+      whileVisible(root, (visible) => {
+        root.classList.toggle('is-paused', !visible);
+        onScreen = visible;
+        syncVideos();
+      }, 0.5);
+      document.addEventListener('visibilitychange', syncVideos);
     }
 
     // Toque corto: avanzar o regresar. Mantener presionado: pausa.
@@ -158,6 +183,7 @@ const stories = [
   .hs__copy { position: absolute; inset-inline: var(--gutter); bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 2; display: grid; gap: 12px; }
   .hs__title { color: #fff; font-family: var(--font-head); font-weight: 500; font-size: 1.875rem; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
   .hs__title--lead { font-family: var(--ls-anton); font-weight: 400; font-size: 2.5rem; line-height: 1; letter-spacing: 0.005em; text-transform: uppercase; }
+  .hs__hl { color: var(--brand-tint); font-style: normal; }
   .hs__sub { color: rgba(255, 255, 255, 0.86); font-size: 1rem; line-height: 1.5; }
 
   /* Zonas de toque: media pantalla cada una, sin cubrir el CTA */
@@ -182,7 +208,13 @@ const stories = [
     .hs__list { flex: 1; min-height: 0; display: flex; gap: 12px; }
     .hs__story { position: relative; inset: auto; flex: 1; opacity: 0.5; visibility: visible; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); cursor: pointer; transition: flex-grow 0.5s var(--ease), opacity 0.4s var(--ease); }
     .hs__story.is-active { flex-grow: 3.2; opacity: 1; cursor: default; }
-    .hs__copy { inset-inline: 28px; bottom: 28px; width: min(480px, calc(100% - 56px)); opacity: 0; transition: opacity 0.3s var(--ease); }
+    .hs__copy { inset-inline: 28px; bottom: 28px; width: min(440px, 44%); opacity: 0; transition: opacity 0.3s var(--ease); }
+    /* La tarjeta activa es horizontal: el video va completo en 9:16 a la derecha y el resto del ancho
+       lo llena su propio póster desenfocado, para no recortar la toma vertical. */
+    .hs__media::before { content: ''; position: absolute; inset: -40px; background: var(--poster) center / cover; filter: blur(28px) brightness(0.45); opacity: 0; transition: opacity 0.4s var(--ease); }
+    .hs__story.is-active .hs__media::before { opacity: 1; }
+    .hs__story.is-active .hs__media img, .hs__story.is-active .hs__media video { left: auto; width: auto; aspect-ratio: 9 / 16; max-width: 100%; }
+    .hs__story.is-active::after { background: linear-gradient(to right, rgba(14, 14, 16, 0.85) 0%, rgba(14, 14, 16, 0.5) 40%, transparent 62%), linear-gradient(to top, rgba(14, 14, 16, 0.7) 0%, transparent 35%); }
     .hs__story.is-active .hs__copy { opacity: 1; transition-delay: 0.25s; }
     .hs__title { font-size: 2.25rem; }
     .hs__title--lead { font-size: 3.25rem; }

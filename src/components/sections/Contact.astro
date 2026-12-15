@@ -5,6 +5,7 @@ import Icon from '../Icon.astro';
 import defaultContactImage from '../../assets/images/manglar-live-presentadora.webp';
 import { site, whatsappLink } from '../../data/site';
 
+// Formulario de diagnóstico en tres pasos. Sin JavaScript se ven los tres a la vez.
 type Interest = 'live' | 'catalogo' | 'ambos';
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
   lead?: string;
   /** Interés preseleccionado. Si se omite, se deduce de la página (TikTok LIVE o catálogo). */
   interest?: Interest;
-  /** Imagen de la columna izquierda (solo escritorio). Provisional: la presentadora de LIVE. */
+  /** Imagen vertical 9:16 de la columna izquierda (solo escritorio). */
   image?: ImageMetadata;
   imageAlt?: string;
 }
@@ -25,8 +26,8 @@ const inferredInterest: Interest | undefined = pathname.startsWith('/tiktok-live
     : undefined;
 
 const {
-  title = 'Cuéntanos sobre tu catálogo.',
-  lead = 'Escríbenos para agendar un diagnóstico sin costo y conversar sobre lo que necesitas delegar.',
+  title = '¿Qué quieres vender?',
+  lead,
   interest = inferredInterest,
   image = defaultContactImage,
   imageAlt = 'Presentadora de Manglar mostrando un suéter durante una transmisión en vivo',
@@ -35,78 +36,81 @@ const {
 // Se fija en el build: vacío = modo WhatsApp; con URL = envío por fetch (ver .env.example).
 const formEndpoint = (import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').trim();
 
-const interests: { value: Interest; label: string }[] = [
-  { value: 'live', label: 'TikTok LIVE' },
-  { value: 'catalogo', label: 'Catálogo en marketplaces' },
-  { value: 'ambos', label: 'Ambos' },
+const interests: { value: Interest; label: string; desc: string }[] = [
+  { value: 'live', label: 'TikTok LIVE', desc: 'Ponemos al presentador y operamos tus transmisiones.' },
+  { value: 'catalogo', label: 'Catálogo en marketplaces', desc: 'Fotos, fichas y publicación en SHEIN, Mercado Libre y TikTok Shop.' },
+  { value: 'ambos', label: 'Ambos', desc: 'LIVE y catálogo con el mismo equipo.' },
 ];
 ---
 
 <section id="contacto" class="section section--dark contact" aria-labelledby="contacto-title">
   <div class="container contact__grid">
-    <div class="contact__intro">
-      <p class="eyebrow">Diagnóstico gratuito</p>
-      <h2 id="contacto-title" class="section-title">{title}</h2>
-      <p class="section-lead">{lead}</p>
-    </div>
-
     <figure class="contact__media">
-      <Picture src={image} alt={imageAlt} widths={[480, 720]} sizes="(min-width: 960px) 40vw, 1px" formats={['avif', 'webp']} fallbackFormat="webp" quality={72} loading="lazy" />
+      <Picture src={image} alt={imageAlt} widths={[360, 720]} sizes="(min-width: 960px) 360px, 1px" formats={['avif', 'webp']} fallbackFormat="webp" quality={76} loading="lazy" />
     </figure>
 
-    <div class="contact__panel">
-      <form class="lead-form" data-lead-form data-endpoint={formEndpoint || undefined} novalidate aria-labelledby="lead-form-title">
-        <p id="lead-form-title" class="lead-form__title">Solicita tu diagnóstico</p>
-        <p class="lead-form__hint">Los campos marcados con <span aria-hidden="true">*</span><span class="sr-only">asterisco</span> son obligatorios.</p>
+    <div class="contact__main">
+      <p class="eyebrow">Diagnóstico gratuito</p>
+      <h2 id="contacto-title" class="section-title">{title}</h2>
+      {lead && <p class="section-lead">{lead}</p>}
 
-        <div class="lead-form__row">
-          <div class="lead-form__field">
-            <label for="lf-nombre">Nombre <span class="lead-form__req" aria-hidden="true">*</span></label>
-            <input id="lf-nombre" name="nombre" type="text" autocomplete="name" required maxlength="80" aria-describedby="lf-nombre-error" />
-            <p id="lf-nombre-error" class="lead-form__error" hidden></p>
-          </div>
+      <form class="lead-form" method="post" data-lead-form data-endpoint={formEndpoint || undefined} novalidate aria-labelledby="contacto-title">
+        <div class="lead-form__progress" aria-hidden="true"><span></span><span></span><span></span></div>
 
-          <div class="lead-form__field">
-            <label for="lf-empresa">Empresa o marca <span class="lead-form__opt">(opcional)</span></label>
-            <input id="lf-empresa" name="empresa" type="text" autocomplete="organization" maxlength="100" />
-          </div>
-        </div>
-
-        <div class="lead-form__field">
-          <label for="lf-contacto">Correo o WhatsApp <span class="lead-form__req" aria-hidden="true">*</span></label>
-          <input
-            id="lf-contacto"
-            name="contacto"
-            type="text"
-            inputmode="email"
-            autocomplete="email"
-            autocapitalize="off"
-            spellcheck="false"
-            required
-            maxlength="120"
-            aria-describedby="lf-contacto-help lf-contacto-error"
-          />
-          <p id="lf-contacto-help" class="lead-form__help">Ej.: nombre@empresa.mx o 55 1234 5678.</p>
-          <p id="lf-contacto-error" class="lead-form__error" hidden></p>
-        </div>
-
-        <fieldset class="lead-form__field lead-form__choices" aria-describedby="lf-interes-error">
-          <legend>¿Qué te interesa? <span class="lead-form__req" aria-hidden="true">*</span></legend>
-          <div class="lead-form__options">
+        <div class="lead-form__step" data-step>
+          <h3 class="lead-form__question" id="lf-interes-title" tabindex="-1"><span class="lead-form__count">Paso 1 de 3</span> ¿Qué te interesa?</h3>
+          <div role="radiogroup" aria-labelledby="lf-interes-title" aria-describedby="lf-interes-error">
             {interests.map((option) => (
               <label class="lead-form__option">
                 <input type="radio" name="interes" value={option.value} required checked={option.value === interest} />
-                <span>{option.label}</span>
+                <span class="lead-form__option-box">
+                  <span class="lead-form__option-title">{option.label}</span>
+                  <span class="lead-form__option-desc">{option.desc}</span>
+                </span>
               </label>
             ))}
+            <p id="lf-interes-error" class="lead-form__error" data-error="interes" hidden></p>
           </div>
-          <p id="lf-interes-error" class="lead-form__error" hidden></p>
-        </fieldset>
+        </div>
 
-        <div class="lead-form__field">
-          <label for="lf-producto">¿Qué vendes? <span class="lead-form__opt">(opcional)</span></label>
-          <textarea id="lf-producto" name="producto" rows="2" maxlength="400" aria-describedby="lf-producto-help"></textarea>
-          <p id="lf-producto-help" class="lead-form__help">Categoría, número aproximado de productos y dónde vendes hoy.</p>
+        <div class="lead-form__step" data-step>
+          <h3 class="lead-form__question" tabindex="-1"><span class="lead-form__count">Paso 2 de 3</span> Cuéntanos de ti</h3>
+          <div class="lead-form__row">
+            <div class="lead-form__field">
+              <label for="lf-nombre">Tu nombre</label>
+              <input id="lf-nombre" name="nombre" type="text" autocomplete="name" required maxlength="80" aria-describedby="lf-nombre-error" />
+              <p id="lf-nombre-error" class="lead-form__error" data-error="nombre" hidden></p>
+            </div>
+            <div class="lead-form__field">
+              <label for="lf-empresa">Empresa o marca <span class="lead-form__opt">(opcional)</span></label>
+              <input id="lf-empresa" name="empresa" type="text" autocomplete="organization" maxlength="100" />
+            </div>
+          </div>
+          <div class="lead-form__field">
+            <label for="lf-producto">¿Qué vendes? <span class="lead-form__opt">(opcional)</span></label>
+            <input id="lf-producto" name="producto" type="text" autocomplete="off" maxlength="340" placeholder="Ropa deportiva, unos 120 productos" />
+          </div>
+        </div>
+
+        <div class="lead-form__step" data-step>
+          <h3 class="lead-form__question" id="lf-contacto-title" tabindex="-1"><span class="lead-form__count">Paso 3 de 3</span> ¿Dónde te respondemos?</h3>
+          <p class="lead-form__help" id="lf-contacto-help">Déjanos al menos uno de los dos.</p>
+          <div class="lead-form__row" role="group" aria-labelledby="lf-contacto-title" aria-describedby="lf-contacto-help">
+            <div class="lead-form__field">
+              <label for="lf-whatsapp">WhatsApp</label>
+              <input id="lf-whatsapp" name="whatsapp" type="tel" autocomplete="tel" maxlength="30" placeholder="55 1234 5678" aria-describedby="lf-whatsapp-error lf-contacto-error" />
+              <p id="lf-whatsapp-error" class="lead-form__error" data-error="whatsapp" hidden></p>
+            </div>
+            <div class="lead-form__field">
+              <label for="lf-correo">Correo</label>
+              <input id="lf-correo" name="correo" type="email" autocomplete="email" maxlength="120" placeholder="nombre@empresa.mx" aria-describedby="lf-correo-error lf-contacto-error" />
+              <p id="lf-correo-error" class="lead-form__error" data-error="correo" hidden></p>
+            </div>
+          </div>
+          <p id="lf-contacto-error" class="lead-form__error" data-error="contacto" hidden></p>
+          <p class="lead-form__privacy">
+            Usamos tus datos solo para responder a tu solicitud. <a href="/aviso-de-privacidad/">Aviso de privacidad</a>
+          </p>
         </div>
 
         <div class="lead-form__trap" aria-hidden="true">
@@ -114,12 +118,13 @@ const interests: { value: Interest; label: string }[] = [
           <input id="lf-sitio" name="sitio_web" type="text" tabindex="-1" autocomplete="off" />
         </div>
 
-        <button class="btn btn--primary btn--lg lead-form__submit" type="submit" data-submit>
-          <span data-submit-label>Solicitar diagnóstico</span>
-        </button>
-        <p class="lead-form__privacy">
-          Usamos tus datos solo para responder a tu solicitud. Consulta el <a href="/aviso-de-privacidad/">aviso de privacidad</a>.
-        </p>
+        <div class="lead-form__nav">
+          <button class="btn btn--primary btn--lg" type="submit" data-submit>Solicitar diagnóstico</button>
+          <button class="lead-form__back" type="button" data-step-back hidden>Atrás</button>
+        </div>
+        <noscript>
+          <p class="lead-form__help">Para enviar el formulario necesitas JavaScript. También puedes escribirnos por <a href={whatsappLink()}>WhatsApp</a> o a <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+        </noscript>
       </form>
 
       <div class="lead-form__status" data-status role="status" aria-live="polite" tabindex="-1" hidden>
@@ -134,18 +139,6 @@ const interests: { value: Interest; label: string }[] = [
           </a>
         </div>
         <button class="lead-form__back" type="button" data-status-back hidden></button>
-      </div>
-    </div>
-
-    <div class="contact__alt">
-      <p class="contact__alt-label">¿Prefieres escribirnos directo?</p>
-      <div class="contact__direct">
-        <a class="contact__email" href={whatsappLink()} target="_blank" rel="noopener noreferrer" data-track-label="contacto">
-          <Icon name="whatsapp" size={18} /> WhatsApp {site.phoneDisplay}
-        </a>
-        <a class="contact__email" href={`mailto:${site.email}`} data-track-label="contacto">
-          <Icon name="mail" size={18} /> {site.email}
-        </a>
       </div>
     </div>
   </div>
@@ -165,22 +158,32 @@ const interests: { value: Interest; label: string }[] = [
   interface Lead {
     nombre: string;
     empresa: string;
-    contacto: string;
+    whatsapp: string;
+    correo: string;
     interes: string;
     producto: string;
   }
 
-  function isValidContact(value: string) {
-    if (value.includes('@')) return EMAIL_RE.test(value);
+  function isValidPhone(value: string) {
     const digits = value.replace(/\D/g, '');
     return /^[\d\s()+.-]+$/.test(value) && digits.length >= 10 && digits.length <= 15;
+  }
+
+  /**
+   * El servicio acepta un solo dato en `contacto`. Si dejaron los dos, va el correo (permite
+   * responder el aviso directamente) y el WhatsApp se agrega en su propia línea de `producto`.
+   */
+  function toPayload({ whatsapp, correo, ...lead }: Lead) {
+    const producto = correo && whatsapp ? `${lead.producto || '—'}\nWhatsApp: ${whatsapp}` : lead.producto;
+    return { ...lead, contacto: correo || whatsapp, producto, pagina: window.location.pathname };
   }
 
   function composeMessage(lead: Lead) {
     const details = [
       `Nombre: ${lead.nombre}`,
       lead.empresa ? `Empresa: ${lead.empresa}` : '',
-      `Contacto: ${lead.contacto}`,
+      lead.whatsapp ? `WhatsApp: ${lead.whatsapp}` : '',
+      lead.correo ? `Correo: ${lead.correo}` : '',
       `Me interesa: ${INTEREST_LABELS[lead.interes] ?? lead.interes}`,
       lead.producto ? `Qué vendo: ${lead.producto}` : '',
     ].filter(Boolean);
@@ -203,54 +206,53 @@ const interests: { value: Interest; label: string }[] = [
     const statusMail = status.querySelector<HTMLAnchorElement>('[data-status-mail]')!;
     const backButton = status.querySelector<HTMLButtonElement>('[data-status-back]')!;
     const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
-    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
-    const defaultSubmitLabel = submitLabel.textContent ?? '';
+    const back = form.querySelector<HTMLButtonElement>('[data-step-back]')!;
+    const steps = Array.from(form.querySelectorAll<HTMLElement>('[data-step]'));
+    const progress = form.querySelectorAll('.lead-form__progress span');
+    let step = 0;
 
     const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | null;
     const value = (name: string) => (field(name)?.value ?? '').trim();
     const interestValue = () => form.querySelector<HTMLInputElement>('input[name="interes"]:checked')?.value ?? '';
 
-    function setError(id: string, control: HTMLElement | null, message: string) {
-      const error = form.querySelector<HTMLElement>(`#${id}`);
-      if (!error) return;
-      error.textContent = message;
-      error.hidden = !message;
-      const targets = control instanceof HTMLFieldSetElement
-        ? Array.from(control.querySelectorAll('input'))
-        : control ? [control] : [];
-      targets.forEach((el) => {
-        if (message) el.setAttribute('aria-invalid', 'true');
-        else el.removeAttribute('aria-invalid');
-      });
+    /** Mensaje de error de cada dato; vacío si está bien. `contacto` = falta dejar al menos uno. */
+    function problem(name: string) {
+      const v = name === 'interes' || name === 'contacto' ? '' : value(name);
+      if (name === 'interes') return interestValue() ? '' : 'Elige qué te interesa.';
+      if (name === 'nombre') return v.length >= 2 ? '' : 'Escribe tu nombre.';
+      if (name === 'whatsapp') return !v || isValidPhone(v) ? '' : 'Escribe tu número a 10 dígitos.';
+      if (name === 'correo') return !v || EMAIL_RE.test(v) ? '' : 'Escribe un correo como nombre@empresa.mx.';
+      return value('whatsapp') || value('correo') ? '' : 'Escribe tu WhatsApp o tu correo para responderte.';
     }
 
-    function validate() {
-      const problems: HTMLElement[] = [];
-      const nombre = field('nombre');
-      const contacto = field('contacto');
-      const choices = form.querySelector<HTMLFieldSetElement>('.lead-form__choices');
+    const controlsOf = (name: string) =>
+      (name === 'contacto' ? ['whatsapp', 'correo'] : [name]).flatMap((n) =>
+        Array.from(form.querySelectorAll<HTMLInputElement>(`input[name="${n}"]`)));
+    const errorOf = (name: string) => form.querySelector<HTMLElement>(`[data-error="${name}"]`)!;
 
-      const nombreMsg = value('nombre').length < 2 ? 'Escribe tu nombre.' : '';
-      setError('lf-nombre-error', nombre, nombreMsg);
-      if (nombreMsg && nombre) problems.push(nombre);
+    /** Revisa los datos indicados, muestra sus errores y devuelve el primer control por corregir. */
+    function check(names: string[]) {
+      const failed = names.filter((name) => {
+        const message = problem(name);
+        errorOf(name).textContent = message;
+        errorOf(name).hidden = !message;
+        return message;
+      });
+      names.flatMap(controlsOf).forEach((el) => el.removeAttribute('aria-invalid'));
+      failed.flatMap(controlsOf).forEach((el) => el.setAttribute('aria-invalid', 'true'));
+      return failed.length ? controlsOf(failed[0])[0] : null;
+    }
 
-      const c = value('contacto');
-      const contactoMsg = !c
-        ? 'Escribe un correo o un número de WhatsApp para responderte.'
-        : !isValidContact(c)
-          ? 'Revisa el dato: escribe un correo (nombre@empresa.mx) o un número de 10 dígitos.'
-          : '';
-      setError('lf-contacto-error', contacto, contactoMsg);
-      if (contactoMsg && contacto) problems.push(contacto);
-
-      const interesMsg = interestValue() ? '' : 'Elige qué te interesa.';
-      setError('lf-interes-error', choices, interesMsg);
-      if (interesMsg) {
-        const first = form.querySelector<HTMLInputElement>('input[name="interes"]');
-        if (first) problems.push(first);
-      }
-
-      return problems;
+    function goTo(index: number, moveFocus = true) {
+      step = index;
+      steps.forEach((el, i) => { el.hidden = i !== index; });
+      progress.forEach((el, i) => el.classList.toggle('is-on', i <= index));
+      back.hidden = index === 0;
+      submit.textContent = index === steps.length - 1 ? 'Solicitar diagnóstico' : 'Continuar';
+      if (!moveFocus) return;
+      steps[index].querySelector<HTMLElement>('h3')?.focus({ preventScroll: true });
+      // En celular, al cambiar de paso la pregunta puede quedar arriba de la pantalla.
+      if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: 'start' });
     }
 
     function showStatus(opts: {
@@ -280,23 +282,25 @@ const interests: { value: Interest; label: string }[] = [
     function setSending(sending: boolean) {
       submit.disabled = sending;
       submit.setAttribute('aria-busy', String(sending));
-      submitLabel.textContent = sending ? 'Enviando…' : defaultSubmitLabel;
+      submit.textContent = sending ? 'Enviando…' : 'Solicitar diagnóstico';
+      back.disabled = sending;
     }
 
     backButton.addEventListener('click', () => {
       status.hidden = true;
       form.hidden = false;
       setSending(false);
-      field('nombre')?.focus();
+      goTo(step);
     });
 
-    // Limpia el error de un campo en cuanto se corrige.
+    back.addEventListener('click', () => goTo(step - 1));
+
+    // Limpia el error en cuanto se corrige el dato.
     form.addEventListener('input', (event) => {
-      const target = event.target as HTMLInputElement;
-      if (target.getAttribute('aria-invalid') !== 'true' && target.name !== 'interes') return;
-      if (target.name === 'nombre' && value('nombre').length >= 2) setError('lf-nombre-error', target, '');
-      if (target.name === 'contacto' && isValidContact(value('contacto'))) setError('lf-contacto-error', target, '');
-      if (target.name === 'interes') setError('lf-interes-error', form.querySelector('.lead-form__choices'), '');
+      const { name } = event.target as HTMLInputElement;
+      const related = name === 'whatsapp' || name === 'correo' ? ['contacto', 'whatsapp', 'correo'] : [name];
+      const shown = related.filter((n) => form.querySelector(`[data-error="${n}"]:not([hidden])`));
+      if (shown.some((n) => !problem(n))) check(shown);
     });
 
     form.addEventListener('submit', async (event) => {
@@ -304,16 +308,22 @@ const interests: { value: Interest; label: string }[] = [
       if (submit.disabled) return;
       const endpoint = form.dataset.endpoint?.trim() ?? '';
 
-      const problems = validate();
-      if (problems.length) {
-        problems[0].focus();
+      const names = Array.from(steps[step].querySelectorAll<HTMLElement>('[data-error]'), (el) => el.dataset.error!);
+      const invalid = check(names);
+      if (invalid) {
+        invalid.focus();
+        return;
+      }
+      if (step < steps.length - 1) {
+        goTo(step + 1);
         return;
       }
 
       const lead: Lead = {
         nombre: value('nombre'),
         empresa: value('empresa'),
-        contacto: value('contacto'),
+        whatsapp: value('whatsapp'),
+        correo: value('correo'),
         interes: interestValue(),
         producto: value('producto'),
       };
@@ -347,7 +357,7 @@ const interests: { value: Interest; label: string }[] = [
         const response = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ ...lead, pagina: window.location.pathname }),
+          body: JSON.stringify(toPayload(lead)),
           signal: controller.signal,
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -371,7 +381,17 @@ const interests: { value: Interest; label: string }[] = [
         window.clearTimeout(timeout);
       }
     });
+
+    goTo(0, false);
   }
 
   document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach(setupForm);
+
+  // En celular el botón flotante de WhatsApp taparía el botón del formulario.
+  const contact = document.querySelector('#contacto');
+  if (contact) {
+    new IntersectionObserver(([entry]) => document.body.classList.toggle('contact-in-view', entry.isIntersecting), {
+      rootMargin: '0px 0px -25% 0px',
+    }).observe(contact);
+  }
 </script>

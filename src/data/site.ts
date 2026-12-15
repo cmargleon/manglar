@@ -15,8 +15,18 @@ export const site = {
 } as const;
 
 export const whatsappLink = (
-  message = 'Hola, me gustaría conocer los servicios de Agencia Manglar para la operación de mi catálogo.'
+  message = 'Hola, me gustaría solicitar un diagnóstico con Agencia Manglar para TikTok LIVE o la gestión de mi catálogo.'
 ) => `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+/** Mensaje de los enlaces globales (menú, botón flotante y footer) según la página. Sin entrada: mensaje general. */
+const whatsappMessageByPath: Record<string, string> = {
+  '/tiktok-live/': 'Hola, me interesa el live shopping en TikTok LIVE con Agencia Manglar.',
+  '/tiktok-shop/': 'Hola, me interesa la gestión de mi catálogo en TikTok Shop con Agencia Manglar.',
+  '/gestion-shein/': 'Hola, me interesa la gestión de mi catálogo en SHEIN con Agencia Manglar.',
+  '/vender-en-shein/': 'Hola, quiero comenzar a vender en SHEIN con Agencia Manglar.',
+  '/mercado-libre/': 'Hola, me interesa la gestión de mi catálogo en Mercado Libre con Agencia Manglar.',
+};
+export const whatsappLinkFor = (pathname: string) => whatsappLink(whatsappMessageByPath[pathname]);
 
 export const marketplaces = [
   {
