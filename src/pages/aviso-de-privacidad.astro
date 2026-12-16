@@ -6,6 +6,7 @@ import { site } from '../data/site';
 // Datos legales que deben completarse antes de publicar el aviso definitivo.
 // Mientras alguno sea null, la página muestra el aviso de "pendiente" y no se indexa.
 const usesAnalytics = Boolean(import.meta.env.PUBLIC_GA4_ID || import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN);
+const usesGoogle = Boolean(import.meta.env.PUBLIC_GA4_ID);
 const legal = {
   razonSocial: null as string | null, // p. ej. "Nombre Legal, S.A. de C.V."
   domicilio: null as string | null, // domicilio fiscal o para oír y recibir notificaciones
@@ -102,7 +103,7 @@ const P = (value: string | null, label: string) => value ?? `[PENDIENTE: ${label
         si fue desde un anuncio, un buscador, un correo nuestro, otro sitio o escribiendo la dirección directamente.
         Para eso se leen los parámetros de campaña del enlace (por ejemplo, <code>utm_source</code> o <code>utm_campaign</code>)
         y el nombre del sitio del que venías. Si el enlace trae un identificador de anuncio, solo usamos su presencia para
-        clasificar la visita como anuncio; no guardamos su valor.
+        clasificar la visita como anuncio; este registro no guarda su valor.
       </p>
       <p>
         Este dato se guarda en tu propio navegador (almacenamiento de sesión, no es una cookie) y se borra al cerrar la
@@ -116,6 +117,15 @@ const P = (value: string | null, label: string) => value ?? `[PENDIENTE: ${label
           Además, usamos herramientas de analítica para medir visitas e interacciones con el sitio. Estas herramientas reciben
           por separado la página visitada, los parámetros del enlace y el sitio del que vienes, aunque no nos contactes.
           Puedes gestionar las cookies desde la configuración de tu navegador.
+        </p>
+      )}
+      {usesGoogle && (
+        <p>
+          También usamos Google Analytics y, si llegas desde uno de nuestros anuncios, Google Ads. Estos servicios de Google
+          usan cookies y pueden guardar el identificador del anuncio para saber si una visita terminó en un contacto. Google
+          recibe datos de tu navegación en este sitio; nosotros no le enviamos tu nombre, teléfono ni correo. Puedes bloquear o
+          borrar estas cookies en tu navegador, o usar el{' '}
+          <a href="https://tools.google.com/dlpage/gaoptout?hl=es" target="_blank" rel="noopener noreferrer">complemento de inhabilitación de Google Analytics</a>.
         </p>
       )}
 
