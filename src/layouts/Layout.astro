@@ -55,6 +55,7 @@ const canonicalHref = new URL(path, `${site.url}/`).href;
 const ogImage = ogImageProp ?? `${site.url}/og-image.jpg`;
 const ogImageAlt = ogImageAltProp ?? 'Agencia Manglar: TikTok LIVE con presentador y operación de catálogos para SHEIN, Mercado Libre y TikTok Shop';
 const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
+const bingSiteVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
 const ga4Id = import.meta.env.PUBLIC_GA4_ID as string | undefined;
 const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN as string | undefined;
 
@@ -170,6 +171,7 @@ const structuredData = [organizationSchema, websiteSchema, webPage ? webPageSche
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     <link rel="alternate" type="application/rss+xml" title="Blog de Agencia Manglar" href="/blog/rss.xml" />
     {googleSiteVerification && <meta name="google-site-verification" content={googleSiteVerification} />}
+    {bingSiteVerification && <meta name="msvalidate.01" content={bingSiteVerification} />}
 
     <meta property="og:type" content={ogType} />
     {canonical && <meta property="og:url" content={canonicalHref} />}

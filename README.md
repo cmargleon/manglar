@@ -20,6 +20,7 @@ Copia `.env.example` a `.env` y completa los valores antes de `npm run build`:
 | `PUBLIC_GA4_ID` | Opcional. ID de GA4 (`G-…`). Si falta, no se carga Google Analytics. |
 | `PUBLIC_PLAUSIBLE_DOMAIN` | Opcional. Dominio en Plausible. |
 | `PUBLIC_GOOGLE_SITE_VERIFICATION` | Opcional. Verificación de Search Console por meta tag. |
+| `PUBLIC_BING_SITE_VERIFICATION` | Opcional. Verificación de Bing Webmaster Tools por meta tag (`msvalidate.01`). |
 | `PUBLIC_FORM_ENDPOINT` | Opcional. URL que recibe el formulario de contacto (`POST` JSON: `nombre`, `empresa`, `contacto`, `interes`, `producto`, `pagina`; debe responder 2xx y permitir CORS desde el dominio). Si falta, el formulario abre WhatsApp con el mensaje ya redactado. |
 
 Las variables `PUBLIC_*` quedan visibles en el HTML: nunca pongas claves privadas.
