@@ -96,17 +96,30 @@ const P = (value: string | null, label: string) => value ?? `[PENDIENTE: ${label
         atenderlas y darles seguimiento, y después los eliminamos o bloqueamos conforme a la ley.
       </p>
 
+      <h2>7. Origen de la visita y tecnologías de medición</h2>
+      <p>
+        Para saber cómo nos encuentran, al entrar al sitio tu navegador anota de dónde llegaste y por qué página entraste:
+        si fue desde un anuncio, un buscador, un correo nuestro, otro sitio o escribiendo la dirección directamente.
+        Para eso se leen los parámetros de campaña del enlace (por ejemplo, <code>utm_source</code> o <code>utm_campaign</code>)
+        y el nombre del sitio del que venías. Si el enlace trae un identificador de anuncio, solo usamos su presencia para
+        clasificar la visita como anuncio; no guardamos su valor.
+      </p>
+      <p>
+        Este dato se guarda en tu propio navegador (almacenamiento de sesión, no es una cookie) y se borra al cerrar la
+        pestaña. No incluye tu nombre ni otros datos de contacto. Este registro solo se nos envía si nos contactas: se agrega a tu
+        solicitud del formulario y, como una referencia corta (por ejemplo, «Ref: G-LIVE»), al mensaje de WhatsApp que se
+        prepara para ti, que puedes revisar o borrar antes de enviarlo. Lo usamos únicamente para saber qué canales nos traen
+        solicitudes.
+      </p>
       {usesAnalytics && (
-        <section>
-          <h2>7. Cookies y tecnologías de medición</h2>
-          <p>
-          Usamos herramientas de analítica para medir visitas e interacciones con el sitio.
+        <p>
+          Además, usamos herramientas de analítica para medir visitas e interacciones con el sitio. Estas herramientas reciben
+          por separado la página visitada, los parámetros del enlace y el sitio del que vienes, aunque no nos contactes.
           Puedes gestionar las cookies desde la configuración de tu navegador.
-          </p>
-        </section>
+        </p>
       )}
 
-      <h2>{usesAnalytics ? 8 : 7}. Cambios al aviso de privacidad</h2>
+      <h2>8. Cambios al aviso de privacidad</h2>
       <p>Cualquier modificación a este aviso se publicará en esta misma página, indicando la fecha de la última actualización.</p>
     </div>
   </article>

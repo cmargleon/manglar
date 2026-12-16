@@ -38,12 +38,15 @@ export function initAnalytics() {
     const href = target.getAttribute('href') || '';
     const label = target.dataset.trackLabel;
 
-    if (explicit) {
-      track(explicit, label ? { label } : {});
-    } else if (href.startsWith('https://wa.me/')) {
-      track('whatsapp_click', label ? { label } : {});
-    } else if (href.startsWith('mailto:')) {
-      track('email_click', label ? { label } : {});
+    const labelProps = label ? { label } : {};
+    if (explicit) track(explicit, labelProps);
+
+    // Todo clic a WhatsApp cuenta como whatsapp_click, aunque el botón tenga su propio evento
+    // (cta_live_click, plan_click…). `via` dice qué evento lo acompañó. Sin datos personales.
+    if (href.startsWith('https://wa.me/')) {
+      if (explicit !== 'whatsapp_click') track('whatsapp_click', explicit ? { ...labelProps, via: explicit } : labelProps);
+    } else if (!explicit && href.startsWith('mailto:')) {
+      track('email_click', labelProps);
     }
   });
 }

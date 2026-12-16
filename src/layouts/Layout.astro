@@ -235,6 +235,8 @@ const structuredData = [organizationSchema, websiteSchema, webPage ? webPageSche
 
     <script>
       import { initAnalytics } from '../scripts/analytics';
+      import { initOrigin } from '../scripts/origin';
+      initOrigin();
       initAnalytics();
 
       // Aparición sutil de secciones (desactivada con prefers-reduced-motion en CSS).

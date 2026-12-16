@@ -60,7 +60,7 @@ const AVATARS = ['#f4a3b5', '#8fb3e8', '#f6c48a', '#9fd8b8'];
   <div class="live__glow" aria-hidden="true"></div>
   <div class="container">
     <div class="live__top">
-      <SectionHeader as={hero ? 'h1' : 'h2'} id="tiktok-live-title" eyebrow={eyebrow} title={title} lead={hero ? liveService.lead : 'En este ejemplo, mostramos cómo se aplica un sérum y qué ve el público mientras lo presentamos.'}>
+      <SectionHeader as={hero ? 'h1' : 'h2'} id="tiktok-live-title" eyebrow={eyebrow} title={title} lead={hero ? liveService.lead : undefined}>
         <ul class="check-list live__highlights" role="list">
           {(hero ? liveService.highlights : demoActions).map((h) => <li><Icon name="check" size={16} />{h}</li>)}
         </ul>
@@ -219,7 +219,7 @@ const AVATARS = ['#f4a3b5', '#8fb3e8', '#f6c48a', '#9fd8b8'];
       }
       li.append(av, txt);
       chat.append(li);
-      while (chat.children.length > 5) chat.firstElementChild!.remove();
+      while (chat.children.length > 4) chat.firstElementChild!.remove();
     };
 
     const addHeart = (boost = 1) => {

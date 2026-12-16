@@ -147,6 +147,7 @@ const interests: { value: Interest; label: string; desc: string }[] = [
 <script>
   import { site, whatsappLink } from '../../data/site';
   import { track } from '../../scripts/analytics';
+  import { getOrigin, originRef, originSummary, withRef } from '../../scripts/origin';
 
   const INTEREST_LABELS: Record<string, string> = {
     live: 'TikTok LIVE',
@@ -170,12 +171,24 @@ const interests: { value: Interest; label: string; desc: string }[] = [
   }
 
   /**
+   * `pagina` lleva también el origen de la visita, sin cambiar el contrato del servicio (que solo
+   * exige que empiece con «/» y la recorta a 200 caracteres en una línea). Ej.:
+   * «/tiktok-live/ · Ref G-LIVE · entrada /tiktok-live/ · Anuncio de Google, utm: google / cpc / live».
+   */
+  function pageWithOrigin() {
+    const origin = getOrigin();
+    return [window.location.pathname, `Ref ${originRef(origin)}`, `entrada ${origin.entrada}`, originSummary(origin)]
+      .join(' · ')
+      .slice(0, 200);
+  }
+
+  /**
    * El servicio acepta un solo dato en `contacto`. Si dejaron los dos, va el correo (permite
    * responder el aviso directamente) y el WhatsApp se agrega en su propia línea de `producto`.
    */
   function toPayload({ whatsapp, correo, ...lead }: Lead) {
     const producto = correo && whatsapp ? `${lead.producto || '—'}\nWhatsApp: ${whatsapp}` : lead.producto;
-    return { ...lead, contacto: correo || whatsapp, producto, pagina: window.location.pathname };
+    return { ...lead, contacto: correo || whatsapp, producto, pagina: pageWithOrigin() };
   }
 
   function composeMessage(lead: Lead) {
@@ -187,7 +200,8 @@ const interests: { value: Interest; label: string; desc: string }[] = [
       `Me interesa: ${INTEREST_LABELS[lead.interes] ?? lead.interes}`,
       lead.producto ? `Qué vendo: ${lead.producto}` : '',
     ].filter(Boolean);
-    return `Hola, quiero solicitar un diagnóstico con Agencia Manglar.\n\n${details.join('\n')}`;
+    // La línea «Ref: …» (origen y página de entrada) va al final, igual que en los demás enlaces de WhatsApp.
+    return withRef(`Hola, quiero solicitar un diagnóstico con Agencia Manglar.\n\n${details.join('\n')}`);
   }
 
   function mailtoHref(message: string) {
